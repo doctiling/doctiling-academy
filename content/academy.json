@@ -460,7 +460,7 @@
         { "term": "Escrituras verificadas", "text": "Después de escribir, el agente comprueba que el cambio quedó como dijo." }
       ],
       "doctiling": {
-        "text": "Pídele a Doctiling que corrija un dato: el agente lo busca en tu documento, lo corrige ahí mismo y te deja decidir entre mantener o deshacer.",
+        "text": "Pídele a Doctiling que corrija un dato: el agente lo busca en tu documento, lo corrige ahí mismo y, en el modo Edición del documento, te deja decidir entre mantener o deshacer; cada cambio queda en el historial del bloque para restaurarlo.",
         "path": ""
       },
       "resources": [],
