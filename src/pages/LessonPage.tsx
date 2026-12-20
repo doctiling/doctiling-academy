@@ -8,7 +8,7 @@ import { NotFound } from "./NotFound";
 export function LessonPage() {
   const { id = "" } = useParams();
   const l = getLesson(id);
-  const { isDone, toggle } = useProgress();
+  const { isDone, isLocked, toggle } = useProgress();
   if (!l) return <NotFound />;
   const p = pathwayOf(l.id)!;
   const m = moduleOf(p, l.id)!;
@@ -71,6 +71,11 @@ export function LessonPage() {
         >
           {done ? "✓ Completada · desmarcar" : "Marcar como completada"}
         </button>
+        {isLocked(l.id) && (
+          <p className="-mt-3 text-sm text-muted-ink" data-testid="wall-hint">
+            Ya hiciste las lecciones gratis de esta ruta sin cuenta: inicia sesión para seguir marcando tu avance.
+          </p>
+        )}
         <nav aria-label="Lecciones" className="grid gap-3 sm:grid-cols-2">
           {prev ? (
             <Link to={`/lecciones/${prev.id}`} className="rounded-xl border border-line p-4 hover:border-primary">

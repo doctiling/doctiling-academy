@@ -13,8 +13,12 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
   they drift); pages and components never hard-code a colour (lint `NO-HEX`). Fonts Fraunces + Inter, self-hosted.
 - **Videos** live on YouTube (@doctiling) and are embedded with `youtube-nocookie.com` behind a click facade.
   Uploading a video is publishing: only with the owner's explicit yes.
-- **Progress** lives only in the visitor's browser (`localStorage`, `academy.progress.v1`). No accounts, cookies or
-  analytics in v1; subscription is v2 and needs its own spec.
+- **Progress + sign-in** (spec 002): without a session, progress lives in the browser (`localStorage`,
+  `academy.progress.v1`) and stops at `FREE_LESSONS_PER_PATHWAY` (2) done lessons per pathway — lessons stay open to
+  read and watch. Beyond that, Google sign-in; progress then lives in Turso via `/api/*` (Vercel functions in `api/`,
+  one handler in `server/handlers.ts`). One cookie only: `academy_session` (HttpOnly, signed). Secrets
+  (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SESSION_SECRET`, `GOOGLE_CLIENT_ID`) live only in Vercel. The test
+  sign-in exists only in the Vite middleware (`server/vite-plugin.ts`), never in `api/`. Subscription needs its own spec.
 - **Deploy**: Vercel, only when the owner says so (skill `desplegar`). Local check first: `npm run build && npm run preview`.
 - **Gate (BLOCKING)**: `npm run gate` — content · typecheck · build + prerender · tests (+ the harness signals).
 - **Agent harness**: [raalzate/agent-harness](https://github.com/raalzate/agent-harness) — this repo's harness in
@@ -30,7 +34,8 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
 |---|---|
 | `content/academy.json` · `content/schema.json` | the site's content and its documented shape |
 | `src/content.ts` | typed access: lookups, order, neighbours, UTM links, every route |
-| `src/progress.tsx` | progress in localStorage (read after mount: hydration-safe) |
+| `src/progress.tsx` · `src/auth.tsx` | progress (local or account) + the wall; Google session |
+| `server/` · `api/` | the `/api/*` handler (session, progress, account) on libSQL/Turso; Vercel entry points |
 | `src/seo.ts` | title, description, canonical, OG, JSON-LD per route |
 | `src/pages/` · `src/components/` | Home, PathwayPage (map + badge), LessonPage (video, concepts, quiz), NotFound |
 | `src/entry-client.tsx` · `src/entry-server.tsx` · `scripts/prerender.mjs` | hydrate / render to string / write `dist/**.html`, sitemap, robots, 404 |

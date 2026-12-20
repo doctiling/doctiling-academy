@@ -6,6 +6,8 @@
     "marker": ".git/gate-dirty",
     "codeGlobs": [
       "src/",
+      "server/",
+      "api/",
       "tests/",
       "scripts/",
       ".claude/hooks/",

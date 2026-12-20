@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router";
 import type { ReactNode } from "react";
 import { Logo } from "./Logo";
+import { UserMenu } from "./UserMenu";
 import { pathways, productLink, site } from "../content";
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -30,9 +31,10 @@ export function Layout({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
           </nav>
+          <div className="ml-auto md:ml-2"><UserMenu /></div>
           <a
             href={productLink("header", "nav")}
-            className="ml-auto rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink transition hover:brightness-110 md:ml-2"
+            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink transition hover:brightness-110"
           >
             Probar Doctiling
           </a>

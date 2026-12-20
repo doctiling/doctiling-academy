@@ -5,6 +5,8 @@ import { Home } from "./pages/Home";
 import { LessonPage } from "./pages/LessonPage";
 import { NotFound } from "./pages/NotFound";
 import { PathwayPage } from "./pages/PathwayPage";
+import { AuthProvider } from "./auth";
+import { SignInDialog } from "./components/SignInDialog";
 import { ProgressProvider } from "./progress";
 import { metaFor } from "./seo";
 
@@ -19,16 +21,19 @@ function RouteEffects() {
 
 export function App() {
   return (
-    <ProgressProvider>
-      <RouteEffects />
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/rutas/:id" element={<PathwayPage />} />
-          <Route path="/lecciones/:id" element={<LessonPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Layout>
-    </ProgressProvider>
+    <AuthProvider>
+      <ProgressProvider>
+        <RouteEffects />
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/rutas/:id" element={<PathwayPage />} />
+            <Route path="/lecciones/:id" element={<LessonPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Layout>
+        <SignInDialog />
+      </ProgressProvider>
+    </AuthProvider>
   );
 }
