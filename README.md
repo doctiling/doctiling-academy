@@ -9,7 +9,9 @@ híbrida, agentes, MCP y seguridad — donde cada lección termina con «Así lo
 
 - Sitio estático: Vite + React + Tailwind, pre-renderizado por ruta (cada lección es una página HTML indexable).
 - Todo el contenido sale de [`content/academy.json`](content/academy.json); los videos están en YouTube.
-- El progreso se guarda solo en tu navegador. Sin cuentas, sin cookies.
+- Puedes hacer 2 lecciones por ruta sin cuenta (el progreso queda en tu navegador). Para seguir marcando tu avance
+  entras con Google y tu ruta se guarda en tu cuenta (Turso, vía funciones de Vercel). Las lecciones y los videos
+  son abiertos para todos.
 
 ## Desarrollo
 
@@ -17,7 +19,7 @@ híbrida, agentes, MCP y seguridad — donde cada lección termina con «Así lo
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # dist/ pre-renderizado + sitemap
-npm run preview    # http://localhost:4173, como en producción
+npm run preview    # http://localhost:4173, como en producción (con /api local y «estudiante de prueba»)
 npm run gate       # la verificación completa (igual que CI)
 ```
 

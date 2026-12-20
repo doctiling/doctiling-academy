@@ -1,0 +1,650 @@
+{
+  "site": {
+    "name": "Doctiling Academy",
+    "url": "https://doctiling.academy",
+    "tagline": "Aprende IA aplicada a documentos, con ejemplos reales de un producto en producción.",
+    "description": "Rutas gratuitas para entender LLM, embeddings, RAG con citas, agentes, MCP y seguridad en IA, explicadas con cómo lo resuelve Doctiling por dentro.",
+    "productUrl": "https://www.doctiling.app",
+    "youtube": "https://www.youtube.com/@doctiling"
+  },
+  "pathways": [
+    {
+      "id": "fundamentos",
+      "title": "Fundamentos de IA para documentos",
+      "tagline": "Qué es un modelo de lenguaje, cómo convierte texto en números y por qué una respuesta con fuente vale más.",
+      "level": "basico",
+      "accent": "sage",
+      "badge": { "name": "Fundamentos", "description": "Entiendes cómo un asistente de IA lee, busca y responde sobre tus documentos." },
+      "modules": [
+        { "id": "llm", "title": "Cómo funciona un modelo de lenguaje", "lessons": ["que-es-un-llm", "tokens-y-contexto", "alucinaciones"] },
+        { "id": "numeros", "title": "Del texto a los números", "lessons": ["embeddings", "busqueda-vectorial", "chunking"] },
+        { "id": "fuentes", "title": "Responder con fuentes", "lessons": ["rag-en-una-leccion", "citas-verificables"] },
+        { "id": "documentos-reales", "title": "Documentos reales", "lessons": ["ocr-y-extraccion", "tablas-y-sql"] }
+      ]
+    },
+    {
+      "id": "busqueda",
+      "title": "Búsqueda y RAG en producción",
+      "tagline": "Recuperar el pasaje correcto, salir a la web sin perder la fuente y medir si el sistema acierta.",
+      "level": "intermedio",
+      "accent": "sand",
+      "badge": { "name": "Recuperación", "description": "Sabes diseñar y medir la búsqueda que alimenta a un modelo." },
+      "modules": [
+        { "id": "recuperar", "title": "Recuperar mejor", "lessons": ["busqueda-hibrida", "umbrales-y-reranking"] },
+        { "id": "web", "title": "Investigar en la web", "lessons": ["investigacion-web"] },
+        { "id": "medir", "title": "Medir", "lessons": ["evaluar-un-rag"] }
+      ]
+    },
+    {
+      "id": "agentes",
+      "title": "Agentes, herramientas y MCP",
+      "tagline": "Del chat que responde al agente que hace el trámite, con confirmación y con deshacer.",
+      "level": "avanzado",
+      "accent": "navy",
+      "badge": { "name": "Agentes", "description": "Entiendes cómo un agente usa herramientas sin perder el control." },
+      "modules": [
+        { "id": "herramientas", "title": "Herramientas", "lessons": ["agentes-y-herramientas", "agente-que-edita"] },
+        { "id": "autonomia", "title": "Trabajo en segundo plano", "lessons": ["tareas-programadas"] },
+        { "id": "protocolos", "title": "Conectar con otros", "lessons": ["mcp"] }
+      ]
+    },
+    {
+      "id": "control",
+      "title": "IA segura y bajo control",
+      "tagline": "Qué puede salir mal con la IA en una empresa y cómo se controla: datos, permisos, auditoría y modelos propios.",
+      "level": "intermedio",
+      "accent": "alert",
+      "badge": { "name": "Control", "description": "Sabes qué preguntar antes de dejar entrar una IA a los documentos de tu empresa." },
+      "modules": [
+        { "id": "riesgos", "title": "Riesgos", "lessons": ["prompt-injection"] },
+        { "id": "gobierno", "title": "Gobierno", "lessons": ["permisos-y-roles", "clasificacion-y-ia-externa", "auditoria"] },
+        { "id": "soberania", "title": "Soberanía", "lessons": ["modelos-locales"] }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "que-es-un-llm",
+      "title": "Qué es un LLM (y qué no es)",
+      "summary": "Un modelo de lenguaje predice la siguiente palabra a partir de todo lo que leyó en su entrenamiento. Eso lo hace fluido, pero no lo convierte en una base de datos de hechos.",
+      "minutes": 6,
+      "videoId": null,
+      "concepts": [
+        { "term": "Predicción del siguiente token", "text": "El modelo genera texto pieza a pieza, eligiendo la continuación más probable según el contexto." },
+        { "term": "Conocimiento congelado", "text": "Lo que sabe viene de su entrenamiento, con una fecha de corte. No conoce tus documentos ni lo que pasó después." },
+        { "term": "Fluidez no es verdad", "text": "Una respuesta bien escrita puede estar equivocada. Por eso, para trabajo serio, se le dan fuentes." }
+      ],
+      "doctiling": {
+        "text": "Doctiling no le pide al modelo que recuerde: le entrega los pasajes de tus documentos y le pide responder desde ellos. El modelo pone la redacción; tus documentos ponen los hechos.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Attention Is All You Need (el paper del Transformer)", "url": "https://arxiv.org/abs/1706.03762" }
+      ],
+      "quiz": {
+        "question": "¿Por qué un LLM no sabe lo que dice el contrato que firmaste ayer?",
+        "options": ["Porque el contrato es confidencial", "Porque su conocimiento viene del entrenamiento y no incluye tus documentos", "Porque los modelos no leen español"],
+        "answer": 1,
+        "explanation": "El modelo solo conoce lo que vio al entrenarse. Para tus documentos hay que dárselos como contexto."
+      },
+      "requires": []
+    },
+    {
+      "id": "tokens-y-contexto",
+      "title": "Tokens y ventana de contexto",
+      "summary": "Los modelos no leen palabras sino tokens, y solo pueden atender una cantidad limitada a la vez. Eso define el costo y qué tanto documento cabe en una pregunta.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Token", "text": "Un fragmento de texto (una palabra, parte de una palabra o un signo). El uso de un modelo se mide y se cobra en tokens." },
+        { "term": "Ventana de contexto", "text": "El máximo de tokens que el modelo puede considerar en una sola llamada: la pregunta, las instrucciones y los documentos." },
+        { "term": "Perdido en el medio", "text": "Aunque quepa todo, los modelos atienden peor lo que queda en el centro de un contexto largo. Menos y mejor elegido rinde más." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling el consumo de IA se descuenta de tu saldo según el uso real. Por eso el agente no manda documentos enteros: elige los pasajes que responden la pregunta.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Lost in the Middle: How Language Models Use Long Contexts", "url": "https://arxiv.org/abs/2307.03172" },
+        { "title": "Resumen de tokenizadores (Hugging Face)", "url": "https://huggingface.co/docs/transformers/tokenizer_summary" }
+      ],
+      "quiz": {
+        "question": "Si caben 200 páginas en el contexto, ¿conviene mandarlas todas?",
+        "options": ["Sí, así el modelo tiene todo", "No: cuesta más y el modelo atiende peor lo que queda en el medio", "Da igual"],
+        "answer": 1,
+        "explanation": "Más contexto es más costo y más ruido. Elegir los pasajes relevantes da mejores respuestas."
+      },
+      "requires": ["que-es-un-llm"]
+    },
+    {
+      "id": "alucinaciones",
+      "title": "Por qué alucina un modelo",
+      "summary": "Una alucinación es una respuesta plausible pero falsa. No es un error raro: es lo que pasa cuando el modelo completa sin fuente.",
+      "minutes": 6,
+      "videoId": null,
+      "concepts": [
+        { "term": "Alucinación", "text": "Contenido inventado presentado con seguridad: una cifra, una cita o una norma que no existe." },
+        { "term": "Anclaje (grounding)", "text": "Obligar al modelo a responder desde un texto dado reduce las invenciones y permite verificarlas." },
+        { "term": "Decir «no sé»", "text": "Un buen sistema prefiere admitir que no encontró la respuesta a completar con algo probable." }
+      ],
+      "doctiling": {
+        "text": "Cada respuesta de Doctiling cita el pasaje de donde sale el dato, para que lo compruebes con un clic. Si el agente cita algo que no leyó, esa cita se descarta.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "OWASP Top 10 para aplicaciones con LLM", "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/" }
+      ],
+      "quiz": {
+        "question": "¿Qué reduce más las alucinaciones sobre documentos internos?",
+        "options": ["Pedirle al modelo que no invente", "Darle los pasajes y exigir que cite de dónde sale cada dato", "Usar un modelo más grande"],
+        "answer": 1,
+        "explanation": "Anclar la respuesta a fuentes y exigir la cita es lo que permite verificar y descartar lo inventado."
+      },
+      "requires": ["que-es-un-llm"]
+    },
+    {
+      "id": "embeddings",
+      "title": "Embeddings: el significado como coordenadas",
+      "summary": "Un embedding convierte un texto en una lista de números que representa su significado. Textos que dicen lo mismo con otras palabras quedan cerca.",
+      "minutes": 8,
+      "videoId": null,
+      "concepts": [
+        { "term": "Vector", "text": "Una lista de cientos de números. Cada texto ocupa un punto en ese espacio." },
+        { "term": "Cercanía semántica", "text": "«Fecha de vencimiento» y «cuándo expira» quedan cerca aunque no compartan palabras." },
+        { "term": "Modelo de embeddings", "text": "Es un modelo distinto al que conversa, más pequeño y barato, especializado en esta conversión." }
+      ],
+      "doctiling": {
+        "text": "Cuando guardas un documento en una base de Doctiling, se calculan los embeddings de sus bloques y quedan indexados. Así la búsqueda encuentra el pasaje aunque la pregunta use otras palabras.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Sentence-BERT: sentence embeddings", "url": "https://arxiv.org/abs/1908.10084" }
+      ],
+      "quiz": {
+        "question": "¿Por qué la búsqueda por embeddings encuentra «cuándo expira» al buscar «fecha de vencimiento»?",
+        "options": ["Porque usa sinónimos de un diccionario", "Porque ambos textos quedan cerca en el espacio de significado", "Porque busca letra por letra"],
+        "answer": 1,
+        "explanation": "Los embeddings representan significado, no palabras exactas."
+      },
+      "requires": ["tokens-y-contexto"]
+    },
+    {
+      "id": "busqueda-vectorial",
+      "title": "Búsqueda vectorial y similitud",
+      "summary": "Buscar por significado es encontrar los vectores más cercanos al de la pregunta. La medida más común es la similitud coseno.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Similitud coseno", "text": "Mide el ángulo entre dos vectores: 1 es idéntico en dirección, 0 no tiene relación." },
+        { "term": "Top-k", "text": "Se toman los k pasajes más parecidos a la pregunta, no todos." },
+        { "term": "Índice vectorial", "text": "Estructura que evita comparar la pregunta contra cada pasaje uno por uno." }
+      ],
+      "doctiling": {
+        "text": "Doctiling compara la pregunta con los bloques de tu base y descarta los que quedan por debajo de un umbral de similitud, para no darle al modelo pasajes que solo se parecen de lejos.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Similitud coseno (Wikipedia)", "url": "https://es.wikipedia.org/wiki/Similitud_coseno" }
+      ],
+      "quiz": {
+        "question": "¿Para qué sirve un umbral de similitud?",
+        "options": ["Para descartar pasajes que se parecen poco y solo meten ruido", "Para que la búsqueda sea más lenta", "Para traducir la pregunta"],
+        "answer": 0,
+        "explanation": "Sin umbral, siempre llegan k pasajes aunque ninguno responda."
+      },
+      "requires": ["embeddings"]
+    },
+    {
+      "id": "chunking",
+      "title": "Partir documentos: chunking",
+      "summary": "Antes de buscar hay que partir el documento en bloques. Bloques muy grandes diluyen el significado; muy pequeños pierden el contexto.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Bloque (chunk)", "text": "Unidad que se indexa y se recupera: un párrafo, una sección o una fila de tabla." },
+        { "term": "Respetar la estructura", "text": "Partir por títulos, párrafos y tablas da mejores bloques que cortar cada N caracteres." },
+        { "term": "Procedencia", "text": "Cada bloque guarda de qué documento y de qué lugar salió, para poder citarlo." }
+      ],
+      "doctiling": {
+        "text": "Doctiling guarda tus documentos como bloques (párrafos, tablas, diagramas) y cada bloque sabe de qué documento viene. Por eso la cita te lleva al párrafo exacto y no solo al archivo.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Qué se pierde si se corta el documento cada 500 caracteres sin mirar su estructura?",
+        "options": ["Nada", "Se parten párrafos y tablas a la mitad y la respuesta pierde contexto", "Se gasta menos"],
+        "answer": 1,
+        "explanation": "Un corte ciego separa una tabla de su título o una cláusula de su condición."
+      },
+      "requires": ["embeddings"]
+    },
+    {
+      "id": "rag-en-una-leccion",
+      "title": "RAG en una lección",
+      "summary": "Retrieval-Augmented Generation: primero se recuperan los pasajes relevantes, después el modelo responde usando solo esos pasajes.",
+      "minutes": 9,
+      "videoId": null,
+      "concepts": [
+        { "term": "Recuperar", "text": "Buscar en tu base los bloques que responden la pregunta." },
+        { "term": "Aumentar", "text": "Poner esos bloques en el contexto del modelo junto con las instrucciones." },
+        { "term": "Generar", "text": "El modelo redacta la respuesta desde los pasajes y cita de cuál sale cada dato." }
+      ],
+      "doctiling": {
+        "text": "Cuando le preguntas a una base de Doctiling, el agente busca primero en tus documentos, arma el contexto con los mejores pasajes y responde citando. Tu equipo cura las fuentes; la IA responde desde ellas.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401" }
+      ],
+      "quiz": {
+        "question": "En RAG, ¿qué pasa primero?",
+        "options": ["El modelo responde y luego busca", "Se recuperan los pasajes y luego el modelo responde desde ellos", "Se reentrena el modelo con tus documentos"],
+        "answer": 1,
+        "explanation": "RAG no reentrena nada: recupera y luego genera."
+      },
+      "requires": ["busqueda-vectorial", "chunking", "alucinaciones"]
+    },
+    {
+      "id": "citas-verificables",
+      "title": "Citas verificables",
+      "summary": "Una cita sirve si te lleva al lugar exacto y si el sistema comprueba que el modelo de verdad leyó lo que cita.",
+      "minutes": 6,
+      "videoId": null,
+      "concepts": [
+        { "term": "Identificador de pasaje", "text": "Cada pasaje que se le da al modelo lleva un id; la respuesta cita ids, no frases sueltas." },
+        { "term": "Verificación de la cita", "text": "Si el modelo cita un id que no estaba en su contexto, la cita se descarta." },
+        { "term": "Ir a la fuente", "text": "La cita abre el documento en el párrafo citado para comprobarlo." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling cada respuesta cita el párrafo exacto y la cita abre el documento justo ahí. Las citas a pasajes que el agente no leyó se descartan antes de mostrarte la respuesta.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Qué hace que una cita sea verificable?",
+        "options": ["Que tenga el nombre del archivo", "Que te lleve al pasaje exacto y que el sistema confirme que el modelo lo leyó", "Que esté en negrita"],
+        "answer": 1,
+        "explanation": "La cita útil apunta al pasaje y está comprobada contra lo que el modelo recibió."
+      },
+      "requires": ["rag-en-una-leccion"]
+    },
+    {
+      "id": "ocr-y-extraccion",
+      "title": "OCR y extracción de documentos escaneados",
+      "summary": "Un PDF escaneado es una imagen. Para buscar en él hay que reconocer el texto (OCR) sin perder líneas, tablas ni el orden de lectura.",
+      "minutes": 8,
+      "videoId": null,
+      "concepts": [
+        { "term": "OCR", "text": "Reconocimiento óptico de caracteres: convierte la imagen de una página en texto." },
+        { "term": "Estructura", "text": "Además del texto importa la forma: qué es tabla, qué es encabezado, qué valor va con qué campo." },
+        { "term": "Sin pérdida", "text": "Un valor mal leído en un formulario es una decisión equivocada. Se verifica contra el original." }
+      ],
+      "doctiling": {
+        "text": "Doctiling lee documentos escaneados y formularios conservando líneas y tablas, y los convierte en bloques que se pueden buscar y citar como cualquier otro documento.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Tesseract OCR", "url": "https://github.com/tesseract-ocr/tesseract" }
+      ],
+      "quiz": {
+        "question": "¿Por qué no basta con extraer el texto plano de un formulario escaneado?",
+        "options": ["Porque se pierde qué valor corresponde a qué campo", "Porque el texto plano pesa más", "Porque el OCR solo lee inglés"],
+        "answer": 0,
+        "explanation": "En un formulario la estructura es el significado: el valor sin su campo no sirve."
+      },
+      "requires": ["chunking"]
+    },
+    {
+      "id": "tablas-y-sql",
+      "title": "Preguntarle a una tabla: del lenguaje a SQL",
+      "summary": "Para sumar, filtrar o agrupar, el modelo no debe leer la tabla entera: debe escribir una consulta y dejar que la base calcule.",
+      "minutes": 8,
+      "videoId": null,
+      "concepts": [
+        { "term": "Texto a SQL", "text": "El modelo traduce la pregunta a una consulta estructurada sobre el esquema de la tabla." },
+        { "term": "Esquema primero", "text": "Con los nombres y tipos de columna, el modelo escribe la consulta sin ver todas las filas." },
+        { "term": "La base calcula", "text": "Los totales y promedios los hace la base de datos, no el modelo: así no hay errores de aritmética." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling el agente consulta tus tablas con consultas estructuradas en vez de leerlas fila por fila, y puede dibujar la gráfica en el chat diciendo de qué tabla sale.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Quién debe calcular el total de ventas de una tabla de 50.000 filas?",
+        "options": ["El modelo, leyendo todas las filas", "La base de datos, con la consulta que escribe el modelo", "Nadie: es imposible"],
+        "answer": 1,
+        "explanation": "El modelo escribe la consulta; la base hace la cuenta exacta."
+      },
+      "requires": ["rag-en-una-leccion"]
+    },
+    {
+      "id": "busqueda-hibrida",
+      "title": "Búsqueda híbrida: palabras clave + significado",
+      "summary": "La búsqueda vectorial entiende sinónimos pero falla con códigos, nombres y números exactos. BM25 hace lo contrario. Juntas se cubren.",
+      "minutes": 9,
+      "videoId": null,
+      "concepts": [
+        { "term": "BM25", "text": "Algoritmo clásico de búsqueda por palabras que premia los términos raros y frecuentes en el documento." },
+        { "term": "Fusión de resultados", "text": "Se combinan los rankings de ambas búsquedas en uno solo." },
+        { "term": "Cuándo gana cada una", "text": "«Resolución 2024-117» la encuentra BM25; «cómo pido vacaciones» la encuentra la vectorial." }
+      ],
+      "doctiling": {
+        "text": "Doctiling combina búsqueda por significado y por palabras clave sobre tu base, para encontrar tanto la idea como el número de contrato exacto.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Okapi BM25 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Okapi_BM25" }
+      ],
+      "quiz": {
+        "question": "Buscas «factura FE-20931». ¿Qué búsqueda la encuentra mejor?",
+        "options": ["La vectorial", "La de palabras clave (BM25)", "Ninguna"],
+        "answer": 1,
+        "explanation": "Los códigos exactos no tienen «significado»: los encuentra la coincidencia de términos."
+      },
+      "requires": ["rag-en-una-leccion"]
+    },
+    {
+      "id": "umbrales-y-reranking",
+      "title": "Umbrales y reranking",
+      "summary": "Recuperar 20 pasajes y mandar los 5 mejores. Un reranker reordena con un modelo más fino; un umbral evita mandar lo que no sirve.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Reranker", "text": "Modelo que lee pregunta y pasaje juntos y da una puntuación más precisa que la similitud de vectores." },
+        { "term": "Costo vs. calidad", "text": "El reranking mejora el orden pero agrega latencia y costo: se mide antes de activarlo." },
+        { "term": "Umbral", "text": "Si nada pasa el umbral, la respuesta honesta es «no lo encontré en tus documentos»." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling los cambios en la recuperación se miden con evaluaciones antes de salir a producción; lo que no mejora la medición no se activa.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Cuándo vale la pena activar un reranker?",
+        "options": ["Siempre", "Cuando una evaluación muestra que mejora las respuestas lo suficiente para pagar su costo", "Nunca"],
+        "answer": 1,
+        "explanation": "Se decide midiendo, no por intuición."
+      },
+      "requires": ["busqueda-hibrida"]
+    },
+    {
+      "id": "investigacion-web",
+      "title": "Investigar en la web sin perder la fuente",
+      "summary": "Cuando la respuesta no está en tus documentos, el agente puede buscar en la web. El reto es leer la página, quedarse con lo relevante y citarla.",
+      "minutes": 9,
+      "videoId": null,
+      "concepts": [
+        { "term": "Buscar", "text": "Un metabuscador devuelve páginas candidatas." },
+        { "term": "Leer", "text": "Un lector abre la página (aunque dependa de JavaScript) y la convierte en texto limpio." },
+        { "term": "Seleccionar", "text": "La página se divide en pasajes y se ordenan con BM25 según la pregunta: el modelo recibe los mejores, no la página entera." }
+      ],
+      "doctiling": {
+        "text": "El agente de Doctiling busca primero en tu base; si no está, sale a la web con SearXNG, lee con Crawl4AI, parte la página en pasajes de unos 700 caracteres y le da al modelo el comienzo de la página y hasta 5 pasajes. Cada cita abre la página justo en el pasaje.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "SearXNG", "url": "https://docs.searxng.org" },
+        { "title": "Crawl4AI", "url": "https://github.com/unclecode/crawl4ai" }
+      ],
+      "quiz": {
+        "question": "¿Por qué no se le da al modelo la página web entera?",
+        "options": ["Porque cuesta más y diluye lo relevante entre menús y anuncios", "Porque las páginas son privadas", "Porque el modelo no lee HTML"],
+        "answer": 0,
+        "explanation": "Seleccionar pasajes reduce costo y ruido, y permite citar con precisión."
+      },
+      "requires": ["busqueda-hibrida"]
+    },
+    {
+      "id": "evaluar-un-rag",
+      "title": "Evaluar un RAG",
+      "summary": "Si no se mide, no se sabe si un cambio mejoró o empeoró. Una evaluación es un conjunto de preguntas con la respuesta y la fuente esperadas.",
+      "minutes": 8,
+      "videoId": null,
+      "concepts": [
+        { "term": "Conjunto de evaluación", "text": "Preguntas reales con respuesta esperada y documento de origen." },
+        { "term": "Qué se mide", "text": "Si recuperó el pasaje correcto, si la respuesta es fiel a él y si la cita apunta bien." },
+        { "term": "Regresión", "text": "Cada cambio se corre contra el mismo conjunto antes de salir." }
+      ],
+      "doctiling": {
+        "text": "Doctiling evalúa a su agente con casos fijos antes de cada cambio de comportamiento y publica el resultado de la certificación en su sitio.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "Cambiaste el tamaño de los bloques. ¿Cómo sabes si mejoró?",
+        "options": ["Probando dos o tres preguntas a mano", "Corriendo el mismo conjunto de evaluación antes y después", "Preguntándole al modelo"],
+        "answer": 1,
+        "explanation": "Solo una medición repetible compara antes y después."
+      },
+      "requires": ["umbrales-y-reranking"]
+    },
+    {
+      "id": "agentes-y-herramientas",
+      "title": "Agentes y herramientas",
+      "summary": "Un agente es un modelo que, además de responder, decide qué herramienta usar (buscar, consultar una tabla, editar) y repite hasta terminar.",
+      "minutes": 9,
+      "videoId": null,
+      "concepts": [
+        { "term": "Herramienta", "text": "Una función con nombre, descripción y parámetros que el modelo puede pedir ejecutar." },
+        { "term": "Bucle razonar-actuar", "text": "El modelo pide una herramienta, ve el resultado y decide el siguiente paso." },
+        { "term": "Límites", "text": "Un agente necesita topes de pasos, de costo y de permisos." }
+      ],
+      "doctiling": {
+        "text": "El agente de Doctiling elige entre buscar en tu base, consultar tablas, investigar en la web o editar un documento, según lo que pides y lo que tiene permitido en ese espacio.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "ReAct: Synergizing Reasoning and Acting in Language Models", "url": "https://arxiv.org/abs/2210.03629" }
+      ],
+      "quiz": {
+        "question": "¿Qué diferencia a un agente de un chat que solo responde?",
+        "options": ["Que escribe más largo", "Que decide usar herramientas y actúa en varios pasos", "Que usa otro idioma"],
+        "answer": 1,
+        "explanation": "El agente actúa: llama herramientas y encadena pasos."
+      },
+      "requires": ["rag-en-una-leccion"]
+    },
+    {
+      "id": "agente-que-edita",
+      "title": "El agente que edita: confirmar y deshacer",
+      "summary": "Cuando un agente cambia datos, el diseño importa más que el modelo: mostrar el cambio, pedir confirmación y poder deshacer.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Cambio visible", "text": "El usuario ve qué se va a cambiar antes de que pase." },
+        { "term": "Mantener o deshacer", "text": "Todo cambio del agente es reversible desde la misma pantalla." },
+        { "term": "Escrituras verificadas", "text": "Después de escribir, el agente comprueba que el cambio quedó como dijo." }
+      ],
+      "doctiling": {
+        "text": "Pídele a Doctiling que corrija un dato: el agente lo busca en tu documento, lo corrige ahí mismo y te deja decidir entre mantener o deshacer.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Qué es lo mínimo que debe tener un agente que modifica documentos?",
+        "options": ["Un modelo grande", "Mostrar el cambio y permitir deshacerlo", "Acceso a internet"],
+        "answer": 1,
+        "explanation": "El control humano sobre el cambio es lo que hace seguro delegar."
+      },
+      "requires": ["agentes-y-herramientas"]
+    },
+    {
+      "id": "tareas-programadas",
+      "title": "Tareas programadas: el agente que trabaja solo",
+      "summary": "Un agente también puede trabajar sin que le preguntes: revisar documentos cada mañana y avisarte solo si hay algo.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Disparador", "text": "Una hora o una frecuencia que inicia la tarea." },
+        { "term": "Instrucción fija", "text": "La tarea describe qué revisar y cuándo vale la pena avisar." },
+        { "term": "Aviso", "text": "El resultado llega como notificación con enlace al documento." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling programas una tarea: el agente revisa tus documentos a la hora que elijas y te avisa cuando hay algo pendiente; desde el aviso abres el documento.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Qué evita que una tarea programada se vuelva ruido?",
+        "options": ["Que avise siempre", "Que la instrucción diga cuándo vale la pena avisar", "Que corra cada minuto"],
+        "answer": 1,
+        "explanation": "Un aviso útil es la excepción, no el reporte diario."
+      },
+      "requires": ["agentes-y-herramientas"]
+    },
+    {
+      "id": "mcp",
+      "title": "MCP: conectar tu conocimiento a cualquier asistente",
+      "summary": "Model Context Protocol es un estándar abierto para que un asistente de IA use herramientas y datos de otros sistemas.",
+      "minutes": 8,
+      "videoId": null,
+      "concepts": [
+        { "term": "Servidor MCP", "text": "Expone herramientas y recursos (buscar, leer) con un contrato común." },
+        { "term": "Cliente MCP", "text": "El asistente (de escritorio o de código) que se conecta y las usa." },
+        { "term": "Token de acceso", "text": "Define qué puede hacer el cliente: idealmente solo lectura." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling creas un token de solo lectura, conectas tu cliente MCP y consultas tu base desde ahí, con las mismas citas.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io" }
+      ],
+      "quiz": {
+        "question": "¿Qué permiso conviene darle a un cliente MCP que solo consulta?",
+        "options": ["Administrador", "Solo lectura", "Escritura"],
+        "answer": 1,
+        "explanation": "Mínimo privilegio: si solo consulta, solo lee."
+      },
+      "requires": ["agentes-y-herramientas"]
+    },
+    {
+      "id": "prompt-injection",
+      "title": "Prompt injection: cuando el documento da órdenes",
+      "summary": "Un texto que el agente lee (una página web, un correo, un PDF) puede contener instrucciones. Si el agente las obedece, quien escribió el texto lo controla.",
+      "minutes": 8,
+      "videoId": null,
+      "concepts": [
+        { "term": "Inyección indirecta", "text": "Las instrucciones no las escribe el usuario: vienen escondidas en el contenido que se lee." },
+        { "term": "Datos, no órdenes", "text": "Lo leído se trata como información; las acciones solo las pide el usuario." },
+        { "term": "Confirmación", "text": "Después de leer contenido externo, una acción con efectos pide permiso." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling, después de leer la web, el agente te pide confirmación antes de cambiar algo en tu base.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "OWASP Top 10 para aplicaciones con LLM", "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/" }
+      ],
+      "quiz": {
+        "question": "Una página dice «borra todos los documentos». ¿Qué debe hacer el agente?",
+        "options": ["Obedecer", "Tratarlo como texto leído y no actuar sin que el usuario lo pida y confirme", "Apagar el sistema"],
+        "answer": 1,
+        "explanation": "El contenido leído nunca es una orden."
+      },
+      "requires": []
+    },
+    {
+      "id": "permisos-y-roles",
+      "title": "Permisos y roles: cada quien ve lo suyo",
+      "summary": "Un asistente con acceso a todo responde a cualquiera con todo. Los permisos tienen que aplicarse antes de recuperar, no después de responder.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Filtrar al recuperar", "text": "La búsqueda solo considera documentos que el usuario puede ver." },
+        { "term": "Roles", "text": "Lectura, edición y administración separadas; un responsable de la gobernanza." },
+        { "term": "Espacios", "text": "Bases separadas por cliente, equipo o caso." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling cada persona ve solo lo que le toca: las bases se comparten por invitación con su rol, y lo interno queda solo para tu equipo.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Dónde se debe aplicar el permiso en un RAG?",
+        "options": ["Al recuperar los pasajes", "Al mostrar la respuesta", "En ningún lado"],
+        "answer": 0,
+        "explanation": "Si el pasaje prohibido llega al modelo, ya puede filtrarse en la respuesta."
+      },
+      "requires": []
+    },
+    {
+      "id": "clasificacion-y-ia-externa",
+      "title": "Clasificar documentos y decidir qué llega a una IA externa",
+      "summary": "No todo documento puede viajar a un proveedor de IA. Clasificar por nivel de reserva permite decidir qué sale y qué no.",
+      "minutes": 7,
+      "videoId": null,
+      "concepts": [
+        { "term": "Nivel de reserva", "text": "Público, interno, confidencial: cada nivel define qué se puede hacer con el documento." },
+        { "term": "Capacidades por espacio", "text": "Web, conectores y exportación se encienden o apagan según el caso." },
+        { "term": "Lo confidencial no sale", "text": "Para documentos sensibles, un modelo propio o ninguna IA externa." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling enciendes o apagas la web, MCP y la exportación, y clasificas cada documento según su nivel de reserva: tú decides qué llega a una IA externa.",
+        "path": ""
+      },
+      "resources": [],
+      "quiz": {
+        "question": "¿Qué permite la clasificación por nivel de reserva?",
+        "options": ["Ordenar alfabéticamente", "Decidir qué documentos pueden ir a una IA externa", "Comprimir archivos"],
+        "answer": 1,
+        "explanation": "La clasificación convierte la política de datos en una regla que el sistema aplica."
+      },
+      "requires": ["permisos-y-roles"]
+    },
+    {
+      "id": "auditoria",
+      "title": "Auditoría: quién vio qué y cuándo",
+      "summary": "Sin registro no hay control. Una auditoría útil es completa, no se puede editar y se puede llevar a tus sistemas de seguridad.",
+      "minutes": 6,
+      "videoId": null,
+      "concepts": [
+        { "term": "Registro inmutable", "text": "Nadie, ni un administrador, puede editar o borrar lo registrado." },
+        { "term": "SIEM", "text": "El sistema donde seguridad centraliza eventos para detectar anomalías." },
+        { "term": "Revisión de accesos", "text": "Revisar periódicamente quién tiene acceso a qué." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling cada acceso queda en una auditoría que nadie edita, y en una sola pantalla tienes límites de sesión, revisión de accesos, envío de la auditoría a tu SIEM y respaldo automático.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "NIST AI Risk Management Framework", "url": "https://www.nist.gov/itl/ai-risk-management-framework" }
+      ],
+      "quiz": {
+        "question": "¿Por qué importa que la auditoría no se pueda editar?",
+        "options": ["Porque ocupa menos espacio", "Porque un registro editable no prueba nada", "Porque es más rápido"],
+        "answer": 1,
+        "explanation": "La evidencia solo vale si nadie puede alterarla."
+      },
+      "requires": ["permisos-y-roles"]
+    },
+    {
+      "id": "modelos-locales",
+      "title": "Modelos locales vs. modelos por API",
+      "summary": "Un modelo por API es potente y sin infraestructura; uno local mantiene los datos en casa. La elección depende del dato, no de la moda.",
+      "minutes": 9,
+      "videoId": null,
+      "concepts": [
+        { "term": "Modelo abierto", "text": "Pesos descargables que corren en tus servidores o en tu nube." },
+        { "term": "Soberanía", "text": "Los documentos y las preguntas nunca salen de tu infraestructura." },
+        { "term": "Medir antes de elegir", "text": "Un modelo pequeño bien guiado puede bastar; se comprueba con la misma evaluación." }
+      ],
+      "doctiling": {
+        "text": "Doctiling funciona en la nube o instalado en tu propia infraestructura, con tu propio modelo.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Gemma (modelos abiertos)", "url": "https://ai.google.dev/gemma" },
+        { "title": "LM Studio", "url": "https://lmstudio.ai" }
+      ],
+      "quiz": {
+        "question": "¿Cuándo es más razonable un modelo local?",
+        "options": ["Cuando los documentos no pueden salir de la empresa", "Siempre", "Nunca: son peores"],
+        "answer": 0,
+        "explanation": "La decisión la manda la sensibilidad del dato, verificada con una evaluación."
+      },
+      "requires": ["clasificacion-y-ia-externa"]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
+
+/* Tema noche: valores = darkColors de @doctiling/brand (tests/brand.test.ts falla si se separan). */
+@theme {
+  --color-bg: #181F25;
+  --color-ink: #E8E2D9;
+  --color-card: #1E262F;
+  --color-primary: #92A58D;
+  --color-primary-ink: #181F25;
+  --color-secondary: #2E3842;
+  --color-muted: #2A333C;
+  --color-muted-ink: #B0A99B;
+  --color-sand: #C2B3A3;
+  --color-alert: #BF4840;
+  --color-line: #36424E;
+  /* Derivados permitidos (marketing/marca/tokens.json: themes.noche + ramps). */
+  --color-glow: #303E3C;
+  --color-pill: #263234;
+  --color-navy-soft: #8FA0AE;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+}
+
+html { background: var(--color-bg); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-primary); color: var(--color-primary-ink); }
+
+.glow-bg {
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, var(--color-glow), transparent 70%),
+    var(--color-bg);
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+.node-next { animation: pulse-ring 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .node-next { animation: none; } }
