@@ -17,6 +17,14 @@ const SCHEMA = [
      PRIMARY KEY (user_id, lesson_id)
    )`,
   ...EXAM_SCHEMA,
+  // Anonymous reading counters: no user, no IP — day, lesson, event, how many.
+  `CREATE TABLE IF NOT EXISTS lesson_events (
+     day TEXT NOT NULL,
+     lesson_id TEXT NOT NULL,
+     event TEXT NOT NULL,
+     n INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (day, lesson_id, event)
+   )`,
 ];
 
 /** One client per URL per process; the schema is created once (FR-005). */
@@ -78,4 +86,12 @@ export async function deleteUser(c: Client, userId: string): Promise<void> {
     ],
     "write",
   );
+}
+
+export async function countEvent(c: Client, day: string, lessonId: string, event: string): Promise<void> {
+  await c.execute({
+    sql: `INSERT INTO lesson_events (day, lesson_id, event, n) VALUES (?, ?, ?, 1)
+          ON CONFLICT(day, lesson_id, event) DO UPDATE SET n = n + 1`,
+    args: [day, lessonId, event],
+  });
 }

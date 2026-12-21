@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { DemoSteps, LessonArticle } from "../components/LessonArticle";
+import { DemoSteps, LessonArticle, slug } from "../components/LessonArticle";
 import { LessonSidebar, PlayerStage, usePlayer, type PlayRequest, type Which } from "../components/LessonPlayer";
 import { QuizCard } from "../components/QuizCard";
 import { ShareMenu } from "../components/ShareMenu";
@@ -43,6 +43,7 @@ export function LessonPage() {
   useEffect(() => {
     if (!watched || !l || autoFor.current === l.id) return;
     autoFor.current = l.id;
+    track(l.id, "tutorial_visto");
     if (isDone(l.id)) return;
     markDone(l.id);
     setJustDone(true);
@@ -54,18 +55,22 @@ export function LessonPage() {
     return () => clearTimeout(t);
   }, [justDone]);
 
-  // Reaching the end of the written lesson (its «Practica») counts once per lesson.
+  useEffect(() => { track(id, "vista"); }, [id]);
+
+  // How far the written lesson is read: its middle section and its end («Practica»), once per lesson.
   useEffect(() => {
     if (!extra || typeof IntersectionObserver === "undefined") return;
-    const el = document.getElementById("practica");
-    if (!el) return;
+    const marks: [string, "escrita_mitad" | "escrita_final"][] = [
+      [slug(extra.article[Math.floor(extra.article.length / 2)]?.title ?? ""), "escrita_mitad"],
+      ["practica", "escrita_final"],
+    ];
     const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting && el.closest("[data-tab]:not([hidden])"))) {
-        track("leccion_escrita_leida", { leccion: id });
-        io.disconnect();
+      for (const e of es) {
+        const ev = marks.find(([mid]) => mid === e.target.id)?.[1];
+        if (ev && e.isIntersecting && e.target.closest("[data-tab]:not([hidden])")) { track(id, ev); io.unobserve(e.target); }
       }
     });
-    io.observe(el);
+    for (const [mid] of marks) { const el = document.getElementById(mid); if (el) io.observe(el); }
     return () => io.disconnect();
   }, [extra, id]);
 
@@ -97,14 +102,14 @@ export function LessonPage() {
   };
   // Switching tabs while reading further down starts the new tab at its top, under the sticky bars.
   const openTab = (k: Tab) => {
-    if (k !== tab) track("pestana_leccion", { leccion: l.id, pestana: k });
+    if (k !== tab && k !== "escrita") track(l.id, `pestana_${k === "general" ? "resumen" : k}` as "pestana_resumen");
     setTab(k);
     const el = tabsAt.current;
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView?.({ block: "start" });
   };
   const tab: Tab = chosen ?? (extra ? "escrita" : "general");
   const readMin = extra ? readingMinutes(extra) : 0;
-  const read = () => { track("leccion_escrita_abierta", { leccion: l.id }); openTab("escrita"); tabsAt.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }); };
+  const read = () => { track(l.id, "boton_leer"); openTab("escrita"); tabsAt.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }); };
   const tabs: [Tab, string][] = [
     ...(extra ? ([["escrita", `📖 Lección escrita · ${readMin} min`]] as [Tab, string][]) : []),
     ["general", "Resumen y repaso"],

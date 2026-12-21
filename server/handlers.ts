@@ -1,7 +1,8 @@
 import raw from "../content/academy.json" with { type: "json" };
 import type { ServerConfig } from "./config.js";
-import { addDone, db, deleteUser, getUser, listDone, removeDone, upsertUser } from "./db.js";
+import { addDone, countEvent, db, deleteUser, getUser, listDone, removeDone, upsertUser } from "./db.js";
 import { verifyGoogleIdToken } from "./google.js";
+import { EVENTS } from "../src/analytics.js";
 import sample from "../content/examenes-ejemplo.json" with { type: "json" };
 import { certificatePage } from "./certificate-page.js";
 import {
@@ -129,6 +130,18 @@ export async function handle(request: Request, config: ServerConfig): Promise<Re
     }
 
     const now = config.now?.() ?? Date.now();
+
+    // Anonymous reading counters (no session, nothing personal): only known lessons and events.
+    if (route === "/api/events") {
+      if (method !== "POST") return fail(405, "método no permitido");
+      const b = await body(request);
+      const lesson = String(b.lesson ?? "");
+      const event = String(b.event ?? "");
+      if (!LESSON_IDS.has(lesson) || !(EVENTS as readonly string[]).includes(event)) return fail(400, "evento desconocido");
+      await countEvent(c, new Date(now).toISOString().slice(0, 10), lesson, event);
+      return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+    }
+
 
     // Spec 003 US4: anyone can verify a certificate; no session needed.
     // Vercel hands the rewritten function the ORIGINAL url (/certificados/<code>); local dev rewrites to the query.

@@ -13,7 +13,8 @@
     "content": "node scripts/validate-content.mjs",
     "gate": "node scripts/gate.mjs",
     "gate:fast": "node scripts/gate.mjs fast",
-    "hooks:install": "node scripts/hooks-install.mjs"
+    "hooks:install": "node scripts/hooks-install.mjs",
+    "lectura": "node scripts/lectura.mjs"
   },
   "license": "SEE LICENSE IN LICENSE",
   "repository": {

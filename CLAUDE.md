@@ -26,6 +26,9 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
   `content/examenes-ejemplo.json`. The browser never receives answers. Certificates are public at
   `/certificados/<código>` (a function: `vercel.json` rewrite → `api/certificate-page.ts`, `noindex`), printable to PDF,
   with «Agregar a LinkedIn». Lessons are marked only after watching the tutorial (≥ 90 %).
+- **Reading metrics**: page views from Vercel Web Analytics (cookie-less); how far lessons are read from our own
+  anonymous counters (`/api/events` → Turso `lesson_events`: day, lesson, event, n — no user, no IP), events listed in
+  `src/analytics.ts`. Report: `npm run lectura [días]` (uses the owner's `turso` CLI session).
 - **Deploy**: Vercel, only when the owner says so (skill `desplegar`). Local check first: `npm run build && npm run preview`.
 - **Gate (BLOCKING)**: `npm run gate` — content · typecheck · build + prerender · tests (+ the harness signals).
 - **Agent harness**: [raalzate/agent-harness](https://github.com/raalzate/agent-harness) — this repo's harness in
