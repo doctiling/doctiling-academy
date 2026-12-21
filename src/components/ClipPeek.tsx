@@ -6,28 +6,30 @@ import { track } from "../analytics";
 export type Peek = { videoId?: string | null; lesson: string };
 
 /**
- * «▶ 0:13» in the written lesson. With a mouse: resting on it opens a small card that plays the video from that
- * second, muted, right there — the reader keeps their place; a click still jumps to the main player. On a touch
- * screen (no hover) a tap opens the card. Keyboard: focus opens it, Enter jumps, Esc closes. One card at a time,
- * and the player loads only when the card opens.
+ * «▶ 0:13» in the written lesson. A click (tap, Enter) opens a small card that plays the video from that second WITH
+ * sound, right there — the reader keeps their place; resting the mouse on it (or focusing it) opens the same card
+ * muted, a quick look: browsers only allow sound after a click, and sound on a mere hover would startle. «Ver en el
+ * video principal» jumps to the main player. Esc, a click outside or leaving closes it. One card at a time, and the
+ * player loads only when the card opens.
  */
 export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) => void; peek?: Peek }) {
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [loud, setLoud] = useState(false); // opened by a click: starts with sound
   const timer = useRef<number | undefined>(undefined);
   const box = useRef<HTMLSpanElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const vid = peek?.videoId;
 
   const later = (fn: () => void, ms: number) => { window.clearTimeout(timer.current); timer.current = window.setTimeout(fn, ms); };
-  const show = () => { if (vid) later(() => setOpen(true), 300); };
+  const show = () => { if (vid && !open) later(() => { setLoud(false); setOpen(true); }, 300); };
   const hide = () => later(() => setOpen(false), 250);
   const stay = () => window.clearTimeout(timer.current);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
-    if (!open) { setSound(false); setPaused(false); return; }
+    if (!open) { setSound(false); setPaused(false); setLoud(false); return; }
     if (peek) track(peek.lesson, "clip_previa");
     window.dispatchEvent(new CustomEvent("academy:clip", { detail: box.current })); // one card at a time
     const others = (e: Event) => { if ((e as CustomEvent).detail !== box.current) setOpen(false); };
@@ -66,7 +68,7 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
       try { m = JSON.parse(e.data); } catch { return; }
       if (!started.current) {
         started.current = true;
-        command("mute"); command("seekTo", [t, true]); command("playVideo");
+        command(loud ? "unMute" : "mute"); command("seekTo", [t, true]); command("playVideo");
       }
       const state = typeof m.info === "object" && m.info ? m.info.playerState : undefined;
       if (state === 1) setPaused(false);
@@ -75,16 +77,20 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, t]);
+  }, [open, t, loud]);
   const toggleSound = () => { command(sound ? "mute" : "unMute"); command("playVideo"); setPaused(false); setSound(!sound); };
   const togglePlay = () => { command(paused ? "playVideo" : "pauseVideo"); setPaused(!paused); };
-  const touch = () => typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches;
 
   return (
     <span ref={box} className="relative shrink-0" onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) hide(); }}>
       <button
         type="button"
-        onClick={() => { if (vid && touch()) { stay(); setOpen((o) => !o); } else { setOpen(false); onSeek(t); } }}
+        onClick={() => {
+          if (!vid) return onSeek(t);
+          stay();
+          if (!open) { setLoud(true); setSound(true); setOpen(true); }
+          else if (!sound) toggleSound(); // opened muted by the hover: the click turns the sound on
+        }}
         className="text-sm tabular-nums text-primary hover:underline"
         aria-label={`Ver en el video desde ${clock(t)}`}
         aria-expanded={vid ? open : undefined}
@@ -101,7 +107,7 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
           <iframe
             ref={frame}
             title={`Video desde ${clock(t)}`}
-            src={`https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&enablejsapi=1&start=${Math.floor(t)}`}
+            src={`https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&mute=${loud ? 0 : 1}&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&enablejsapi=1&start=${Math.floor(t)}`}
             allow="autoplay; encrypted-media; picture-in-picture"
             onLoad={listen}
             className="block aspect-video w-full"

@@ -91,6 +91,7 @@ describe("lesson page (US3)", () => {
     expect(screen.getByRole("heading", { name: "Demo en vivo en Doctiling, paso a paso", hidden: true })).toBeInTheDocument();
     const sec = extra.article[1];
     await userEvent.click(screen.getAllByRole("button", { name: `Ver en el video desde ${clock(sec.t)}` })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Ver en el video principal →" }));
     expect(container.querySelector("iframe")!.getAttribute("src")).toContain(`&start=${sec.t}`);
   });
 
@@ -211,7 +212,7 @@ describe("lesson page (US3)", () => {
 });
 
 describe("timestamp preview in the written lesson", () => {
-  it("resting on «▶ m:ss» opens a muted player from that second; Esc closes; a click still jumps to the main player", async () => {
+  it("resting on «▶ m:ss» opens a muted player from that second; a click opens it with sound; Esc closes", async () => {
     const { lessonsOf, pathways } = await import("../src/content");
     const { getLessonExtra, clock } = await import("../src/lessonExtra");
     const l = lessonsOf(pathways[0]).find((x) => x.videoId && getLessonExtra(x.id))!;
@@ -230,6 +231,8 @@ describe("timestamp preview in the written lesson", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: /Vista previa del video/ })).toBeNull();
     await userEvent.click(link);
-    expect(screen.queryByRole("dialog", { name: /Vista previa del video/ })).toBeNull();
+    const loud = await screen.findByRole("dialog", { name: `Vista previa del video desde ${clock(sec.t)}` });
+    expect(loud.querySelector("iframe")!.getAttribute("src")).toContain("mute=0");
+    expect(screen.getByRole("button", { name: "🔇 Silenciar" })).toBeInTheDocument();
   });
 });
