@@ -1,0 +1,1022 @@
+{
+ "id": "chunking-en-produccion",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 59,
+    "title": "Cortar por caracteres"
+   },
+   {
+    "t": 94,
+    "title": "Estructural"
+   },
+   {
+    "t": 165,
+    "title": "Tamaño y solapamiento"
+   },
+   {
+    "t": 211,
+    "title": "Migas y tablas"
+   },
+   {
+    "t": 272,
+    "title": "Demo"
+   },
+   {
+    "t": 417,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 442,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a llevar el chunking a producción."
+   },
+   {
+    "t": 4.2,
+    "text": "Ya sabes que un RAG parte los documentos en bloques."
+   },
+   {
+    "t": 7.8,
+    "text": "Hoy vas a ver cómo partirlos bien: por la estructura del documento, con un tamaño controlado, sin perder el contexto y sin romper las tablas."
+   },
+   {
+    "t": 18.2,
+    "text": "Empecemos con un fallo real."
+   },
+   {
+    "t": 20.1,
+    "text": "Nortera Logística sube su contrato marco de transporte."
+   },
+   {
+    "t": 24.1,
+    "text": "Alguien pregunta: ¿cuánto dura la garantía?"
+   },
+   {
+    "t": 27,
+    "text": "El sistema encuentra un bloque que dice plazo treinta días."
+   },
+   {
+    "t": 31.2,
+    "text": "Pero ese bloque no dice de qué es el plazo."
+   },
+   {
+    "t": 34.3,
+    "text": "¿De pago?"
+   },
+   {
+    "t": 34.9,
+    "text": "¿De entrega?"
+   },
+   {
+    "t": 35.8,
+    "text": "¿De garantía?"
+   },
+   {
+    "t": 36.7,
+    "text": "El modelo adivina, y responde mal."
+   },
+   {
+    "t": 39.6,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 40.7,
+    "text": "Primero, por qué cortar cada cierta cantidad de caracteres rompe el sentido."
+   },
+   {
+    "t": 46.2,
+    "text": "Segundo, el chunking estructural."
+   },
+   {
+    "t": 48.6,
+    "text": "Tercero, tamaño y solapamiento."
+   },
+   {
+    "t": 50.8,
+    "text": "Cuarto, migas de pan y tablas enteras."
+   },
+   {
+    "t": 53.6,
+    "text": "Después, un chunker completo en Python."
+   },
+   {
+    "t": 56.4,
+    "text": "Y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 59.4,
+    "text": "Primer paso: ver el problema."
+   },
+   {
+    "t": 61.2,
+    "text": "La forma más fácil de partir un documento es cortarlo cada cierta cantidad de caracteres, por ejemplo cada quinientos."
+   },
+   {
+    "t": 68.7,
+    "text": "Es una línea de código."
+   },
+   {
+    "t": 70.2,
+    "text": "Y en producción, es la causa de muchas respuestas malas."
+   },
+   {
+    "t": 74.8,
+    "text": "Mira lo que pasa con el contrato."
+   },
+   {
+    "t": 76.8,
+    "text": "El corte fijo cae en medio de la sección de garantía, así que plazo treinta días queda en un bloque sin título."
+   },
+   {
+    "t": 83.6,
+    "text": "La tabla de tarifas se parte en dos, y la segunda mitad pierde el encabezado: son números sin columnas."
+   },
+   {
+    "t": 89.8,
+    "text": "Y una frase queda partida entre dos bloques, sin sentido en ninguno."
+   },
+   {
+    "t": 94.7,
+    "text": "Segundo paso: el chunking estructural."
+   },
+   {
+    "t": 97.2,
+    "text": "La idea es simple."
+   },
+   {
+    "t": 98.4,
+    "text": "Un documento ya trae sus propios límites: títulos, párrafos, tablas y bloques de código."
+   },
+   {
+    "t": 104.2,
+    "text": "En vez de cortar cada cierta cantidad de caracteres, se corta en esos límites naturales."
+   },
+   {
+    "t": 110.7,
+    "text": "El proceso tiene dos etapas."
+   },
+   {
+    "t": 112.4,
+    "text": "Primero se lee la estructura del documento y se convierte en una lista de elementos: este es un título, este un párrafo, esta una tabla."
+   },
+   {
+    "t": 120.4,
+    "text": "Cada elemento recuerda bajo qué títulos está."
+   },
+   {
+    "t": 123.9,
+    "text": "Luego, esos elementos se empaquetan en bloques."
+   },
+   {
+    "t": 126.6,
+    "text": "Varios párrafos cortos de la misma sección se juntan hasta un tamaño objetivo."
+   },
+   {
+    "t": 131,
+    "text": "Un cambio de sección siempre cierra el bloque."
+   },
+   {
+    "t": 133.6,
+    "text": "Y cada bloque final se convierte en un embedding y entra al índice."
+   },
+   {
+    "t": 138.3,
+    "text": "Y cada tipo de elemento tiene su regla."
+   },
+   {
+    "t": 140.7,
+    "text": "Los párrafos se pueden juntar."
+   },
+   {
+    "t": 142.5,
+    "text": "Una lista va entera con la frase que la introduce."
+   },
+   {
+    "t": 145.7,
+    "text": "El código no se parte en medio de una función."
+   },
+   {
+    "t": 148.5,
+    "text": "Y las tablas tienen su propia regla, que veremos en un momento."
+   },
+   {
+    "t": 152.5,
+    "text": "Fíjate en que ninguna regla habla de caracteres: todas hablan de la forma del documento."
+   },
+   {
+    "t": 157.9,
+    "text": "Para aplicarlas necesitas un lector que entienda el formato, sea Markdown, Word o un PDF ya convertido."
+   },
+   {
+    "t": 165.2,
+    "text": "Tercer paso: el tamaño."
+   },
+   {
+    "t": 166.6,
+    "text": "Respetar la estructura no basta, porque una sección puede tener una línea o veinte páginas."
+   },
+   {
+    "t": 172.6,
+    "text": "Por eso se define un tamaño objetivo, con un mínimo y un máximo."
+   },
+   {
+    "t": 177.5,
+    "text": "Los dos extremos fallan."
+   },
+   {
+    "t": 178.9,
+    "text": "Un bloque demasiado pequeño, como una línea suelta, no tiene contexto y su embedding dice poco."
+   },
+   {
+    "t": 184.6,
+    "text": "Uno demasiado grande mezcla muchas ideas: su embedding se vuelve un promedio difuso, y además gasta contexto del modelo con texto que no hacía falta."
+   },
+   {
+    "t": 194.5,
+    "text": "El solapamiento resuelve otro problema."
+   },
+   {
+    "t": 196.6,
+    "text": "Cuando una sección larga se tiene que partir, una idea puede quedar justo en la frontera."
+   },
+   {
+    "t": 201.3,
+    "text": "Si el bloque siguiente repite el último párrafo del anterior, esa idea queda completa en al menos uno de los dos."
+   },
+   {
+    "t": 207.4,
+    "text": "Basta con un poco: mucho solapamiento solo duplica texto en el índice."
+   },
+   {
+    "t": 211.8,
+    "text": "Cuarto paso: dos reglas que marcan la diferencia en producción."
+   },
+   {
+    "t": 215.3,
+    "text": "La primera son las migas de pan."
+   },
+   {
+    "t": 217.1,
+    "text": "Cada bloque lleva delante la ruta de títulos donde vive."
+   },
+   {
+    "t": 220.3,
+    "text": "Así, plazo treinta días nunca vuelve a estar solo."
+   },
+   {
+    "t": 223.9,
+    "text": "Fíjate en la diferencia."
+   },
+   {
+    "t": 225.3,
+    "text": "Sin miga, el bloque es una línea ambigua."
+   },
+   {
+    "t": 227.5,
+    "text": "Con miga, el texto que se convierte en embedding empieza por contrato marco de transporte, tres, garantía."
+   },
+   {
+    "t": 233.4,
+    "text": "Ahora la pregunta por la garantía encuentra este bloque, y el modelo sabe exactamente de qué plazo se trata."
+   },
+   {
+    "t": 240.1,
+    "text": "La segunda regla: las tablas van enteras."
+   },
+   {
+    "t": 242.4,
+    "text": "Una fila sin su encabezado es una lista de números sin significado."
+   },
+   {
+    "t": 246.1,
+    "text": "Pero ¿qué pasa con la tabla de tarifas de Nortera, que tiene dos mil filas, una por ruta?"
+   },
+   {
+    "t": 251,
+    "text": "No cabe en un bloque."
+   },
+   {
+    "t": 252.2,
+    "text": "La solución es dividirla por filas y repetir el encabezado en cada parte."
+   },
+   {
+    "t": 257.3,
+    "text": "El resultado: cuarenta partes de cincuenta filas, y cada una empieza con origen, destino y tarifa por kilo."
+   },
+   {
+    "t": 263.2,
+    "text": "Cualquiera de ellas, leída sola, se entiende."
+   },
+   {
+    "t": 265.8,
+    "text": "Y si además le pones la miga, la parte veinte sigue diciendo que es la tabla de tarifas del contrato marco."
+   },
+   {
+    "t": 272.5,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 273.8,
+    "text": "Vamos a escribir un chunker estructural para documentos en Markdown, en dos funciones."
+   },
+   {
+    "t": 278.8,
+    "text": "La primera recorre las líneas, lleva la ruta de títulos, la miga, y devuelve cada párrafo junto a su miga."
+   },
+   {
+    "t": 285,
+    "text": "Una línea en blanco o un título nuevo cierran el párrafo."
+   },
+   {
+    "t": 289,
+    "text": "Probémosla con un trozo del contrato."
+   },
+   {
+    "t": 291.3,
+    "text": "Cada párrafo sale acompañado de su ruta completa: contrato marco de transporte, uno, objeto; o contrato marco de transporte, tres, garantía."
+   },
+   {
+    "t": 299.7,
+    "text": "Eso lo hace la línea diez de la función que acabas de ver: cuando aparece un título de nivel dos, la miga conserva el de nivel uno y reemplaza el resto."
+   },
+   {
+    "t": 308.8,
+    "text": "Así la ruta siempre refleja dónde estás, aunque los títulos salten de nivel."
+   },
+   {
+    "t": 314.1,
+    "text": "La segunda función empaqueta."
+   },
+   {
+    "t": 315.8,
+    "text": "Junta párrafos de la misma sección hasta el máximo."
+   },
+   {
+    "t": 318.8,
+    "text": "Si cambia la sección, cierra el bloque sin solapamiento."
+   },
+   {
+    "t": 322.1,
+    "text": "Si solo se llenó, cierra el bloque y arrastra el último párrafo al siguiente: ese es el solapamiento."
+   },
+   {
+    "t": 327.9,
+    "text": "Aquí medimos en caracteres para simplificar; en producción se mide en tokens."
+   },
+   {
+    "t": 333.5,
+    "text": "Y este es el resultado sobre un trozo del contrato, con un máximo pequeño para que se vea el efecto."
+   },
+   {
+    "t": 339.1,
+    "text": "La sección de objeto se partió en dos bloques, y el segundo repite el primer párrafo: ese es el solapamiento."
+   },
+   {
+    "t": 345.3,
+    "text": "La garantía queda en su propio bloque, y cada uno empieza con su miga."
+   },
+   {
+    "t": 350.1,
+    "text": "Este chunker cabe en veinte líneas, y por eso tiene límites que conviene decir en voz alta."
+   },
+   {
+    "t": 355,
+    "text": "No aplica el mínimo: un párrafo suelto de una línea queda como bloque propio, cuando debería unirse a su vecino de la misma sección."
+   },
+   {
+    "t": 362.3,
+    "text": "Y trata las tablas y el código como texto."
+   },
+   {
+    "t": 364.6,
+    "text": "En producción se usa un lector de Markdown de verdad, que reconoce tablas y bloques de código, y se les aplica su regla."
+   },
+   {
+    "t": 372,
+    "text": "Un detalle más que vas a agradecer el día de una auditoría."
+   },
+   {
+    "t": 375.7,
+    "text": "Además del texto, cada bloque se guarda con sus metadatos: de qué documento viene, en qué sección, en qué posición y, si es un PDF, en qué página."
+   },
+   {
+    "t": 384.9,
+    "text": "Con eso, cada respuesta puede citar el bloque exacto, y un clic lleva a la persona al lugar del documento de donde salió."
+   },
+   {
+    "t": 393.2,
+    "text": "Antes de llevarlo a producción, mide."
+   },
+   {
+    "t": 395.4,
+    "text": "Arma veinte o treinta preguntas reales con su respuesta esperada, prueba dos o tres configuraciones de tamaño y solape, y quédate con la que recupera el bloque correcto más veces."
+   },
+   {
+    "t": 405.9,
+    "text": "Lo verás a fondo en la lección sobre cómo evaluar un RAG."
+   },
+   {
+    "t": 409.3,
+    "text": "Y cuando cambies las reglas, vuelve a indexar y repite la medición: un cambio pequeño en el chunker mueve todos los resultados."
+   },
+   {
+    "t": 417.7,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 419.3,
+    "text": "Doctiling parte cada documento por su estructura: títulos, párrafos, tablas y código, con un poco de solapamiento entre bloques."
+   },
+   {
+    "t": 427.4,
+    "text": "Las tablas no se cortan por la mitad: si son muy grandes, se dividen por filas repitiendo el encabezado."
+   },
+   {
+    "t": 434,
+    "text": "Y cada bloque lleva el título más cercano, para no perder de qué habla."
+   },
+   {
+    "t": 438.5,
+    "text": "Las imágenes y los escaneados pasan antes por OCR."
+   },
+   {
+    "t": 442.8,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 445,
+    "text": "Una tabla de dos mil filas no cabe en un bloque."
+   },
+   {
+    "t": 448,
+    "text": "¿Qué haces?"
+   },
+   {
+    "t": 448.7,
+    "text": "¿La cortas cada quinientos caracteres?"
+   },
+   {
+    "t": 451,
+    "text": "¿La divides por filas y repites el encabezado en cada parte?"
+   },
+   {
+    "t": 454.7,
+    "text": "¿O la dejas fuera del índice?"
+   },
+   {
+    "t": 456.5,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 458.7,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 460.5,
+    "text": "Sin encabezado, una fila es una lista de números sin significado."
+   },
+   {
+    "t": 464.3,
+    "text": "Repetirlo mantiene cada parte entendible por sí sola."
+   },
+   {
+    "t": 467.5,
+    "text": "Cortar por caracteres rompe filas por la mitad, y dejarla fuera del índice la vuelve invisible."
+   },
+   {
+    "t": 473.9,
+    "text": "En resumen."
+   },
+   {
+    "t": 474.6,
+    "text": "Corta en los límites naturales del documento, no cada cierta cantidad de caracteres."
+   },
+   {
+    "t": 480.2,
+    "text": "Usa un tamaño objetivo con mínimo y máximo, y un poco de solapamiento."
+   },
+   {
+    "t": 484.8,
+    "text": "Pon la miga de pan delante de cada bloque."
+   },
+   {
+    "t": 487.6,
+    "text": "Y nunca dejes una tabla sin su encabezado."
+   },
+   {
+    "t": 491.4,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 492.8,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: la base de datos detrás de un RAG."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 9,
+    "title": "Una cláusula con tabla"
+   },
+   {
+    "t": 30,
+    "title": "Tamaño de los fragmentos"
+   },
+   {
+    "t": 60,
+    "title": "Sin solapamiento aquí"
+   },
+   {
+    "t": 73,
+    "title": "La tabla, en un fragmento"
+   },
+   {
+    "t": 97,
+    "title": "Del fragmento a la tabla"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de chunking en producción: estructura, tamaño y tablas."
+   },
+   {
+    "t": 6.1,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 9.7,
+    "text": "En el contrato de transporte de Nortera Logística, una empresa ficticia, la cláusula 3, plazos de entrega, trae una tabla: tres rutas desde Funza, con su plazo máximo y su ventana de cargue."
+   },
+   {
+    "t": 22.3,
+    "text": "Un caso difícil para partir un documento: si la tabla se corta por la mitad, se pierde de qué habla cada fila."
+   },
+   {
+    "t": 30,
+    "text": "Abrimos la radiografía, en contenido y estructura."
+   },
+   {
+    "t": 34.4,
+    "text": "Tamaño del fragmento: 2262 caracteres en total, con una media de 206 y un máximo de 312."
+   },
+   {
+    "t": 42.1,
+    "text": "En tokens, unos 568, con una media de 52 y un máximo de 78."
+   },
+   {
+    "t": 47.3,
+    "text": "Y los metadatos de posición: bloques indexados del 1 al 11, ningún bloque partido en varios fragmentos, y como máximo un fragmento por bloque."
+   },
+   {
+    "t": 60,
+    "text": "Superposiciones: no hay fragmentos contiguos que comparar, porque en este contrato cada bloque es un solo fragmento."
+   },
+   {
+    "t": 67.7,
+    "text": "Al lado, los términos clave detectados, como Transportador, Funza o Nortera."
+   },
+   {
+    "t": 73.2,
+    "text": "Pasamos a Fragmentos y bajamos hasta el bloque 4, la cláusula 3."
+   },
+   {
+    "t": 78.3,
+    "text": "Fragmento 1 de 1, de 235 caracteres, unos 59 tokens."
+   },
+   {
+    "t": 82.5,
+    "text": "Y se lee entero: el título, plazos de entrega, el encabezado, ruta, plazo máximo y ventana de cargue, y las tres filas, Medellín, Cali y Bucaramanga."
+   },
+   {
+    "t": 94.3,
+    "text": "La tabla no se cortó por la mitad."
+   },
+   {
+    "t": 97.5,
+    "text": "Al pulsar el fragmento, el documento marca su bloque: la cláusula 3, con su tabla completa."
+   },
+   {
+    "t": 103.6,
+    "text": "Así se parte en producción: Doctiling parte cada documento por su estructura, títulos, párrafos, tablas y código."
+   },
+   {
+    "t": 110.9,
+    "text": "Las tablas no se cortan por la mitad: si son muy grandes se dividen por filas repitiendo el encabezado, y cada bloque lleva el título más cercano."
+   },
+   {
+    "t": 120.5,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 18,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«Plazo: 30 días»",
+     "text": "Un bloque cortado sin su título no sabe de qué habla. El buscador lo encuentra, pero el modelo no puede usarlo con seguridad.",
+     "example": "Contrato marco de transporte de Nortera: plazo de pago, plazo de entrega y plazo de garantía."
+    }
+   ]
+  },
+  {
+   "title": "Cortar por caracteres",
+   "t": 59,
+   "intro": "El corte cae donde cae: en medio de una frase, de una lista o de una tabla.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Tres daños del corte fijo",
+     "items": [
+      {
+       "k": "Bloques huérfanos",
+       "v": "«Plazo: 30 días» queda lejos de «3. Garantía»."
+      },
+      {
+       "k": "Tablas sin encabezado",
+       "v": "la segunda mitad de las tarifas son números sin columnas."
+      },
+      {
+       "k": "Frases partidas",
+       "v": "media idea en un bloque, la otra media en el siguiente."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Estructural",
+   "t": 94,
+   "intro": "Cortar donde el autor ya cortó: en títulos, párrafos, tablas y bloques de código.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Etapa 2: empaquetar en bloques",
+     "caption": "Un bloque nunca mezcla dos secciones.",
+     "nodes": [
+      {
+       "label": "Contrato marco",
+       "sub": "títulos, párrafos, tabla de tarifas"
+      },
+      {
+       "label": "Leer la estructura",
+       "sub": "títulos, párrafos, tablas, código"
+      },
+      {
+       "label": "Elementos",
+       "sub": "cada uno con su miga de pan"
+      },
+      {
+       "label": "Empaquetar",
+       "sub": "tamaño objetivo, máximo, solape"
+      },
+      {
+       "label": "Bloques",
+       "sub": "miga + texto → embedding e índice"
+      }
+     ],
+     "links": [
+      {
+       "from": "Contrato marco",
+       "to": "Leer la estructura",
+       "label": ""
+      },
+      {
+       "from": "Leer la estructura",
+       "to": "Elementos",
+       "label": ""
+      },
+      {
+       "from": "Elementos",
+       "to": "Empaquetar",
+       "label": ""
+      },
+      {
+       "from": "Empaquetar",
+       "to": "Bloques",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Una regla por tipo de elemento",
+     "cols": [
+      "Elemento",
+      "Regla"
+     ],
+     "rows": [
+      [
+       "Título",
+       "abre una sección nueva y cierra el bloque"
+      ],
+      [
+       "Párrafo",
+       "se junta con sus vecinos de la misma sección"
+      ],
+      [
+       "Lista",
+       "entera, con la frase que la introduce"
+      ],
+      [
+       "Código",
+       "nunca se parte en medio de una función"
+      ],
+      [
+       "Tabla",
+       "entera; si es enorme, por filas con encabezado"
+      ]
+     ],
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Tamaño y solapamiento",
+   "t": 165,
+   "intro": "Un tamaño objetivo con mínimo y máximo, y un poco de solapamiento entre bloques vecinos.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "Ni muy chico ni muy grande",
+     "left": {
+      "title": "Muy pequeño",
+      "items": [
+       "Una línea suelta",
+       "Sin contexto alrededor",
+       "Embedding pobre"
+      ]
+     },
+     "right": {
+      "title": "Muy grande",
+      "items": [
+       "Muchas ideas juntas",
+       "Embedding difuso, promedio de todo",
+       "Gasta contexto del modelo"
+      ]
+     },
+     "win": "",
+     "verdict": "El mínimo junta lo suelto; el máximo parte lo enorme."
+    },
+    {
+     "type": "points",
+     "title": "Solapamiento: un poco, no mucho",
+     "items": [
+      {
+       "k": "Para qué",
+       "v": "una idea partida en la frontera sigue completa en algún bloque."
+      },
+      {
+       "k": "Cuánto",
+       "v": "un párrafo o unas frases; no la mitad del bloque."
+      },
+      {
+       "k": "Cuándo no",
+       "v": "entre secciones distintas no hay solapamiento: el título cambió."
+      }
+     ],
+     "note": "El tamaño y el solape no se adivinan: se miden con preguntas reales."
+    }
+   ]
+  },
+  {
+   "title": "Migas y tablas",
+   "t": 211,
+   "intro": "Cada bloque sabe de qué sección viene, y ninguna tabla pierde su encabezado.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "El mismo bloque, con y sin miga",
+     "left": {
+      "title": "Sin miga",
+      "items": [
+       "Plazo: 30 días.",
+       "Cubre daños en tránsito reportados por escrito."
+      ]
+     },
+     "right": {
+      "title": "Con miga",
+      "items": [
+       "Contrato marco de transporte › 3. Garantía",
+       "Plazo: 30 días.",
+       "Cubre daños en tránsito…"
+      ]
+     },
+     "win": "right",
+     "verdict": "La miga entra al embedding y al índice de palabras."
+    },
+    {
+     "type": "code",
+     "title": "Tablas grandes: por filas, con encabezado",
+     "lang": "python",
+     "file": "tablas.py",
+     "code": "def partir_tabla(tabla, max_filas=50):\n    lineas = tabla.strip().splitlines()\n    encabezado, filas = lineas[:2], lineas[2:]   # títulos + separador\n    return [\"\\n\".join(encabezado + filas[i:i + max_filas])\n            for i in range(0, len(filas), max_filas)]",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Cada parte se entiende sola",
+     "lines": [
+      "Contrato marco de transporte › 2. Tarifas (parte 20 de 40)",
+      "| Origen   | Destino     | Tarifa por kg |",
+      "|----------|-------------|---------------|",
+      "| Bogotá   | Pereira     | 1.850         |",
+      "| Bogotá   | Pasto       | 2.400         |",
+      "| …        | …           | …             |"
+     ],
+     "caption": "Tabla ficticia de 2.000 rutas: 40 partes de 50 filas."
+    }
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 272,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Etapa 1: elementos con su miga",
+     "lang": "python",
+     "file": "chunker.py",
+     "code": "import re\n\ndef elementos(md):\n    miga, parrafo = [], []\n    for linea in md.splitlines() + [\"\"]:\n        m = re.match(r\"(#{1,6}) (.+)\", linea)\n        if m or not linea.strip():              # título o línea en blanco\n            if parrafo: yield \" › \".join(miga), \"\\n\".join(parrafo)\n            parrafo = []\n        if m: miga = miga[:len(m.group(1)) - 1] + [m.group(2)]\n        elif linea.strip(): parrafo.append(linea)",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Cada párrafo con su miga",
+     "lines": [
+      ">>> for miga, texto in elementos(md): print(miga, \"|\", texto[:34])",
+      "Contrato marco de transporte › 1. Objeto | Nortera Logística transporta merca",
+      "Contrato marco de transporte › 1. Objeto | Las condiciones de cada envío se p",
+      "Contrato marco de transporte › 3. Garantía | Plazo: 30 días.",
+      "Contrato marco de transporte › 3. Garantía | Cubre daños en tránsito reportados"
+     ],
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Etapa 2: empaquetar con solape",
+     "lang": "python",
+     "file": "chunker.py",
+     "code": "def empaquetar(elems, maximo=1200, solape=1):\n    bloques, actual, miga_act = [], [], None\n    for miga, texto in elems:\n        largo = sum(map(len, actual)) + len(texto)\n        if actual and (miga != miga_act or largo > maximo):\n            bloques.append((miga_act, actual))\n            sigue = miga == miga_act          # misma sección: solapar\n            actual = actual[len(actual) - solape:] if sigue else []\n        actual, miga_act = actual + [texto], miga\n    if actual: bloques.append((miga_act, actual))\n    return [m + \"\\n\" + \"\\n\\n\".join(t) for m, t in bloques]",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Bloques con miga y solape",
+     "lines": [
+      "$ python3 demo.py",
+      "Contrato marco de transporte › 1. Objeto",
+      "Nortera Logística transporta mercancía seca entre sus bodegas y los clientes.",
+      "---",
+      "Contrato marco de transporte › 1. Objeto",
+      "Nortera Logística transporta mercancía seca entre sus bodegas y los clientes.",
+      "Las condiciones de cada envío se pactan en la orden de servicio.",
+      "---",
+      "Contrato marco de transporte › 3. Garantía",
+      "Plazo: 30 días.",
+      "Cubre daños en tránsito reportados por escrito."
+     ],
+     "caption": "Máximo de 90 caracteres solo para la demo."
+    },
+    {
+     "type": "points",
+     "title": "Lo que le falta a esta versión",
+     "items": [
+      {
+       "k": "El mínimo",
+       "v": "un bloque muy corto se une al vecino de su misma sección."
+      },
+      {
+       "k": "Tablas y código",
+       "v": "un lector de Markdown real los reconoce y aplica su regla."
+      },
+      {
+       "k": "Tokens, no caracteres",
+       "v": "el máximo se mide con el tokenizador del modelo de embeddings."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "table",
+     "title": "Cada bloque con sus metadatos",
+     "cols": [
+      "Campo",
+      "Ejemplo"
+     ],
+     "rows": [
+      [
+       "documento",
+       "Contrato marco de transporte"
+      ],
+      [
+       "miga",
+       "Contrato marco › 3. Garantía"
+      ],
+      [
+       "posición",
+       "bloque 7 de 31"
+      ],
+      [
+       "página",
+       "4"
+      ],
+      [
+       "texto",
+       "Plazo: 30 días. Cubre daños…"
+      ]
+     ],
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "Antes de producción: medir",
+     "items": [
+      {
+       "k": "Preguntas reales",
+       "v": "veinte o treinta, cada una con el bloque que debería salir."
+      },
+      {
+       "k": "Pocas variantes",
+       "v": "dos o tres tamaños y solapes, no cien."
+      },
+      {
+       "k": "Una métrica",
+       "v": "cuántas veces el bloque correcto aparece entre los primeros."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 473,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Corta por estructura: títulos, párrafos, tablas y código",
+      "Tamaño objetivo con mínimo y máximo, y un poco de solape",
+      "Migas de pan: cada bloque lleva la ruta de sus títulos",
+      "Tablas enteras o por filas, repitiendo el encabezado"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 9,
+   "title": "Una cláusula con tabla",
+   "text": "En el contrato de transporte de Nortera Logística, una empresa ficticia, la cláusula 3, plazos de entrega, trae una tabla: tres rutas desde Funza, con su plazo máximo y su ventana de cargue. Un caso difícil para partir un documento: si la tabla se corta por la mitad, se pierde de qué habla cada fila."
+  },
+  {
+   "t": 30,
+   "title": "Tamaño de los fragmentos",
+   "text": "Abrimos la radiografía, en contenido y estructura. Tamaño del fragmento: 2262 caracteres en total, con una media de 206 y un máximo de 312. En tokens, unos 568, con una media de 52 y un máximo de 78. Y los metadatos de posición: bloques indexados del 1 al 11, ningún bloque partido en varios fragmentos, y como máximo un fragmento por bloque."
+  },
+  {
+   "t": 60,
+   "title": "Sin solapamiento aquí",
+   "text": "Superposiciones: no hay fragmentos contiguos que comparar, porque en este contrato cada bloque es un solo fragmento. Al lado, los términos clave detectados, como Transportador, Funza o Nortera."
+  },
+  {
+   "t": 73,
+   "title": "La tabla, en un fragmento",
+   "text": "Pasamos a Fragmentos y bajamos hasta el bloque 4, la cláusula 3. Fragmento 1 de 1, de 235 caracteres, unos 59 tokens. Y se lee entero: el título, plazos de entrega, el encabezado, ruta, plazo máximo y ventana de cargue, y las tres filas, Medellín, Cali y Bucaramanga. La tabla no se cortó por la mitad."
+  },
+  {
+   "t": 97,
+   "title": "Del fragmento a la tabla",
+   "text": "Al pulsar el fragmento, el documento marca su bloque: la cláusula 3, con su tabla completa."
+  }
+ ]
+}

@@ -1,0 +1,813 @@
+{
+ "id": "agente-que-edita",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 49,
+    "title": "Cambio visible"
+   },
+   {
+    "t": 108,
+    "title": "Mantener o deshacer"
+   },
+   {
+    "t": 183,
+    "title": "Escrituras verificadas"
+   },
+   {
+    "t": 220,
+    "title": "Demo"
+   },
+   {
+    "t": 304,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 325,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.2,
+    "text": "En este tutorial vas a ver cómo se diseña un agente que modifica datos: cómo mostrar el cambio, cómo dejar que la persona lo mantenga o lo deshaga, y cómo comprobar que lo que escribió quedó como dijo."
+   },
+   {
+    "t": 12.1,
+    "text": "Cuando un agente cambia datos, el diseño importa más que el modelo."
+   },
+   {
+    "t": 17,
+    "text": "Empecemos con el caso."
+   },
+   {
+    "t": 18.2,
+    "text": "En Nortera Logística, alguien de contabilidad nota que el total de la factura FE dos cero nueve tres uno quedó mal digitado: dice cuatro millones ciento veinte mil, y debería decir cuatro millones doscientos diez mil."
+   },
+   {
+    "t": 30.5,
+    "text": "Le pide al agente que lo corrija."
+   },
+   {
+    "t": 32.4,
+    "text": "¿Qué tiene que pasar para que eso sea seguro?"
+   },
+   {
+    "t": 36,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 37,
+    "text": "Primero, el cambio visible."
+   },
+   {
+    "t": 38.8,
+    "text": "Segundo, mantener o deshacer."
+   },
+   {
+    "t": 40.8,
+    "text": "Tercero, las escrituras verificadas."
+   },
+   {
+    "t": 43.1,
+    "text": "Después, el código de punta a punta con SQLite, y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 49.4,
+    "text": "Primer paso: el cambio visible."
+   },
+   {
+    "t": 51.1,
+    "text": "La persona tiene que ver exactamente qué cambia, sin leer un párrafo."
+   },
+   {
+    "t": 55.3,
+    "text": "No basta con que el agente diga listo, corregí la factura."
+   },
+   {
+    "t": 58.7,
+    "text": "Tiene que mostrar el antes y el después, en el lugar donde vive el dato."
+   },
+   {
+    "t": 63.7,
+    "text": "Así."
+   },
+   {
+    "t": 63.9,
+    "text": "A la izquierda, el valor actual."
+   },
+   {
+    "t": 66.3,
+    "text": "A la derecha, el nuevo."
+   },
+   {
+    "t": 67.9,
+    "text": "Solo cambia una celda, y se ve cuál."
+   },
+   {
+    "t": 70.5,
+    "text": "Si el agente se hubiera equivocado de fila, la persona lo notaría en un segundo."
+   },
+   {
+    "t": 76.3,
+    "text": "Un mensaje que solo dice corregido, en cambio, esconde ese error."
+   },
+   {
+    "t": 81.7,
+    "text": "Hay dos formas de hacerlo, y no son excluyentes."
+   },
+   {
+    "t": 85,
+    "text": "Confirmar antes: el agente propone y espera un sí."
+   },
+   {
+    "t": 88.4,
+    "text": "Es lo correcto para lo que no se puede deshacer, como enviar un correo, pagar o borrar."
+   },
+   {
+    "t": 94.4,
+    "text": "Aplicar con deshacer: el agente hace el cambio y deja a la vista mantener o deshacer."
+   },
+   {
+    "t": 100.2,
+    "text": "Es más fluido para correcciones reversibles, como esta, porque no interrumpe a la persona por cada cambio."
+   },
+   {
+    "t": 108.5,
+    "text": "Segundo paso: mantener o deshacer."
+   },
+   {
+    "t": 110.5,
+    "text": "Todo cambio del agente tiene que ser reversible desde la misma pantalla donde se ve."
+   },
+   {
+    "t": 115.6,
+    "text": "Sin buscar en un historial, sin pedirle ayuda a soporte y sin escribirle otra vez al agente."
+   },
+   {
+    "t": 121.7,
+    "text": "El flujo completo se ve así."
+   },
+   {
+    "t": 123.6,
+    "text": "La persona pide la corrección."
+   },
+   {
+    "t": 125.5,
+    "text": "El agente busca la celda en la tabla; no la adivina."
+   },
+   {
+    "t": 128.8,
+    "text": "Antes de escribir, guarda el valor anterior, y ese es el secreto del deshacer."
+   },
+   {
+    "t": 133.9,
+    "text": "Aplica el cambio y lo muestra."
+   },
+   {
+    "t": 135.8,
+    "text": "Y la persona decide: mantener, y queda el valor nuevo, o deshacer, y vuelve exactamente el anterior."
+   },
+   {
+    "t": 142.9,
+    "text": "Para que deshacer sea real, necesitas tres cosas."
+   },
+   {
+    "t": 146,
+    "text": "Guardar el valor anterior en el mismo momento de escribir, dentro de la misma transacción."
+   },
+   {
+    "t": 151.6,
+    "text": "Llevar un registro de cada cambio, con quién lo pidió y cuándo."
+   },
+   {
+    "t": 155.5,
+    "text": "Y una regla para un caso delicado: si alguien cambió el dato después, deshacer no debe pisarlo a ciegas."
+   },
+   {
+    "t": 162,
+    "text": "Debe avisar."
+   },
+   {
+    "t": 163.3,
+    "text": "Y un detalle de pantalla que hace toda la diferencia."
+   },
+   {
+    "t": 166.5,
+    "text": "Los botones de mantener y deshacer aparecen junto al cambio, no en otro menú, y siguen ahí hasta que decides."
+   },
+   {
+    "t": 173.1,
+    "text": "Si el agente hizo tres cambios, cada uno tiene su propio deshacer, para que puedas quedarte con dos y revertir uno."
+   },
+   {
+    "t": 180,
+    "text": "Deshacer todo o nada obliga a empezar de nuevo."
+   },
+   {
+    "t": 183.5,
+    "text": "Tercer paso: las escrituras verificadas."
+   },
+   {
+    "t": 185.9,
+    "text": "Después de escribir, el agente vuelve a leer el dato y comprueba que quedó como dijo."
+   },
+   {
+    "t": 190.9,
+    "text": "Parece obvio, pero es lo que más se olvida, porque cuando la herramienta no lanza un error, todos asumen que funcionó."
+   },
+   {
+    "t": 197.9,
+    "text": "Y no siempre es así: una condición mal escrita puede no tocar ninguna fila, sin fallar."
+   },
+   {
+    "t": 203.7,
+    "text": "Este error es más común de lo que parece."
+   },
+   {
+    "t": 206,
+    "text": "El modelo responde corregido, pero la llamada a la herramienta falló, o nunca se hizo."
+   },
+   {
+    "t": 210.8,
+    "text": "Para la persona, el mensaje dice una cosa y la tabla dice otra."
+   },
+   {
+    "t": 214.4,
+    "text": "La solución no es confiar más en el modelo: es que el código lea de nuevo y compare."
+   },
+   {
+    "t": 220,
+    "text": "Pasemos al código, con SQLite."
+   },
+   {
+    "t": 221.8,
+    "text": "Primero, la tabla de cambios: un registro por cada escritura del agente, con la factura, el valor de antes, el de después y una marca de deshecho."
+   },
+   {
+    "t": 230.2,
+    "text": "Esta tabla es la memoria que hace posible el deshacer."
+   },
+   {
+    "t": 234.3,
+    "text": "La función corregir total lee primero el valor actual."
+   },
+   {
+    "t": 237.4,
+    "text": "Luego, dentro de una sola transacción, actualiza la factura e inserta en la tabla de cambios el antes y el después."
+   },
+   {
+    "t": 244,
+    "text": "Si algo falla en medio, no queda nada a medias: o se hacen las dos cosas, o ninguna."
+   },
+   {
+    "t": 249.5,
+    "text": "Y aquí está la verificación."
+   },
+   {
+    "t": 251.2,
+    "text": "Después de escribir, volvemos a leer el total."
+   },
+   {
+    "t": 254.1,
+    "text": "Si no es el valor pedido, lanzamos un error que el agente ve y tiene que reportar."
+   },
+   {
+    "t": 259.1,
+    "text": "Si todo está bien, devolvemos el antes, el después y el número del cambio: justo lo que la pantalla necesita para mostrar mantener o deshacer."
+   },
+   {
+    "t": 268.5,
+    "text": "Deshacer usa ese registro."
+   },
+   {
+    "t": 270,
+    "text": "Busca el cambio por su número y comprueba que el valor actual siga siendo el que dejó el agente."
+   },
+   {
+    "t": 275.6,
+    "text": "Si alguien lo cambió después, se detiene y avisa, en lugar de pisar el trabajo de otra persona."
+   },
+   {
+    "t": 281.2,
+    "text": "Si no, restaura el valor anterior y marca el cambio como deshecho, sin borrar el registro."
+   },
+   {
+    "t": 287,
+    "text": "Veámoslo corriendo."
+   },
+   {
+    "t": 288.3,
+    "text": "Corregimos la factura: antes, cuatro millones ciento veinte mil; después, cuatro millones doscientos diez mil; cambio número uno."
+   },
+   {
+    "t": 296.6,
+    "text": "La persona elige deshacer, y el total vuelve a su valor original."
+   },
+   {
+    "t": 300.9,
+    "text": "Y el registro conserva las dos cosas."
+   },
+   {
+    "t": 304.1,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 305.8,
+    "text": "Pídele que corrija un dato: el agente lo busca en tu documento, lo corrige ahí mismo y te deja decidir entre mantener o deshacer."
+   },
+   {
+    "t": 313.9,
+    "text": "Además, borrar lo aprueba siempre una persona, y después de leer la web, todo cambio se confirma."
+   },
+   {
+    "t": 320,
+    "text": "Y si el agente promete un cambio que no hizo, el sistema se lo recuerda."
+   },
+   {
+    "t": 325.8,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 328,
+    "text": "¿Qué es lo mínimo que debe tener un agente que modifica documentos?"
+   },
+   {
+    "t": 332.1,
+    "text": "¿Un modelo grande, mostrar el cambio y permitir deshacerlo, o acceso a internet?"
+   },
+   {
+    "t": 336.9,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 339.8,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 341.5,
+    "text": "El control humano sobre el cambio es lo que hace seguro delegar."
+   },
+   {
+    "t": 345.1,
+    "text": "Un modelo más grande se equivoca menos, pero se equivoca."
+   },
+   {
+    "t": 348.2,
+    "text": "Y el acceso a internet no tiene nada que ver con poder revertir un error."
+   },
+   {
+    "t": 353.2,
+    "text": "En resumen."
+   },
+   {
+    "t": 353.9,
+    "text": "Muestra el cambio con el antes y el después, donde vive el dato."
+   },
+   {
+    "t": 358.1,
+    "text": "Confirma antes lo irreversible, y deja mantener o deshacer lo reversible."
+   },
+   {
+    "t": 362.9,
+    "text": "Guarda el valor anterior en la misma transacción."
+   },
+   {
+    "t": 366.1,
+    "text": "Y después de escribir, lee otra vez y comprueba."
+   },
+   {
+    "t": 369.9,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 371.3,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: la ingeniería del bucle del agente."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 17,
+    "title": "Le pides una corrección"
+   },
+   {
+    "t": 26,
+    "title": "Busca el bloque y lo edita"
+   },
+   {
+    "t": 37,
+    "title": "Te dice qué cambió"
+   },
+   {
+    "t": 48,
+    "title": "Acciones aplicadas"
+   },
+   {
+    "t": 57,
+    "title": "Abrimos el contrato"
+   },
+   {
+    "t": 66,
+    "title": "La cláusula 9, corregida"
+   },
+   {
+    "t": 74,
+    "title": "Cambias de idea"
+   },
+   {
+    "t": 82,
+    "title": "Vuelve a 60 días"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección del agente que edita."
+   },
+   {
+    "t": 3.7,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.4,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 12.2,
+    "text": "Esta vez no le hacemos una pregunta al agente: le pedimos que corrija un dato."
+   },
+   {
+    "t": 17.5,
+    "text": "En el contrato CT cero cuatro doce, cambia el preaviso de terminación de la cláusula nueve, de sesenta a noventa días."
+   },
+   {
+    "t": 26,
+    "text": "El agente busca el contrato y la cláusula."
+   },
+   {
+    "t": 28.6,
+    "text": "Arriba de la respuesta ves el paso que dio: editando un documento, el contrato de Transportes Andinos, en el bloque de la cláusula nueve."
+   },
+   {
+    "t": 37.3,
+    "text": "Y te cuenta qué hizo: en la cláusula nueve, el preaviso escrito quedó en noventa días, antes sesenta."
+   },
+   {
+    "t": 44.2,
+    "text": "El resto del bloque no cambió."
+   },
+   {
+    "t": 46.3,
+    "text": "Debajo, la fuente: el contrato."
+   },
+   {
+    "t": 48.8,
+    "text": "Y abajo queda el registro: acciones aplicadas, uno."
+   },
+   {
+    "t": 52.5,
+    "text": "Ahí ves la acción, editando un documento, y el bloque que tocó."
+   },
+   {
+    "t": 57.5,
+    "text": "Comprobémoslo en el documento."
+   },
+   {
+    "t": 59.4,
+    "text": "Abrimos el contrato de Transportes Andinos desde la lista y bajamos hasta la cláusula nueve, la de terminación."
+   },
+   {
+    "t": 66.8,
+    "text": "Ahí está, en el documento mismo: cualquiera de las partes puede terminar el contrato con un preaviso escrito de noventa días."
+   },
+   {
+    "t": 74.8,
+    "text": "¿Y si te arrepientes?"
+   },
+   {
+    "t": 76.2,
+    "text": "Se lo pides igual: mejor déjalo como estaba, vuelve a poner sesenta días en la cláusula nueve."
+   },
+   {
+    "t": 82.8,
+    "text": "El agente edita otra vez el mismo bloque y confirma: la cláusula nueve vuelve a decir sesenta días de preaviso escrito, tal como estaba."
+   },
+   {
+    "t": 91.3,
+    "text": "Y acciones aplicadas ahora cuenta dos."
+   },
+   {
+    "t": 94.1,
+    "text": "Así trabaja el agente que edita: busca el dato en tu documento, lo corrige ahí mismo y te dice qué cambió, y si cambias de idea, lo vuelve a dejar como estaba."
+   },
+   {
+    "t": 104.7,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 17,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El caso",
+     "term": "«Corrige el total de la FE-20931»",
+     "text": "Un dato mal digitado en la tabla de facturas. El agente puede corregirlo, pero ¿cómo lo hace seguro?",
+     "example": "4.120.000 → 4.210.000: dos dígitos invertidos. Datos ficticios de Nortera Logística."
+    }
+   ]
+  },
+  {
+   "title": "Cambio visible",
+   "t": 49,
+   "intro": "La persona ve qué cambia, con el antes y el después, donde vive el dato.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "El cambio, en su lugar",
+     "left": {
+      "title": "Antes",
+      "items": [
+       "FE-20931 · Empaques del Valle",
+       "Total: 4.120.000"
+      ]
+     },
+     "right": {
+      "title": "Después",
+      "items": [
+       "FE-20931 · Empaques del Valle",
+       "Total: 4.210.000"
+      ]
+     },
+     "win": "right",
+     "verdict": "Una celda, en su lugar, con el antes y el después."
+    },
+    {
+     "type": "compare",
+     "title": "Dos patrones",
+     "left": {
+      "title": "Confirmar antes",
+      "items": [
+       "Propone y espera un sí",
+       "Para lo irreversible: pagar, enviar, borrar"
+      ]
+     },
+     "right": {
+      "title": "Aplicar y deshacer",
+      "items": [
+       "Cambia y muestra Mantener · Deshacer",
+       "Para lo reversible: corregir un dato"
+      ]
+     },
+     "win": "",
+     "verdict": "Lo irreversible se confirma; lo reversible se puede deshacer."
+    }
+   ]
+  },
+  {
+   "title": "Mantener o deshacer",
+   "t": 108,
+   "intro": "Todo cambio del agente es reversible desde la misma pantalla.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Pedir, aplicar, decidir",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Persona",
+       "sub": "«corrige el total de la FE-20931»"
+      },
+      {
+       "label": "Agente",
+       "sub": "busca la celda, no la adivina"
+      },
+      {
+       "label": "Aplica",
+       "sub": "guarda antes el valor anterior"
+      },
+      {
+       "label": "Mantener",
+       "sub": "queda 4.210.000"
+      },
+      {
+       "label": "Deshacer",
+       "sub": "vuelve 4.120.000"
+      }
+     ],
+     "links": [
+      {
+       "from": "Persona",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Agente",
+       "to": "Aplica",
+       "label": ""
+      },
+      {
+       "from": "Aplica",
+       "to": "Mantener",
+       "label": ""
+      },
+      {
+       "from": "Aplica",
+       "to": "Deshacer",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Lo que necesita un deshacer real",
+     "items": [
+      {
+       "k": "El valor anterior",
+       "v": "guardado al escribir, en la misma transacción."
+      },
+      {
+       "k": "Un registro de cambios",
+       "v": "qué, quién y cuándo, para cada escritura del agente."
+      },
+      {
+       "k": "Cuidado con lo que vino después",
+       "v": "si el dato cambió otra vez, avisa en lugar de pisarlo."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "points",
+     "title": "Deshacer, en la pantalla",
+     "items": [
+      {
+       "k": "Junto al cambio",
+       "v": "no en un menú ni en un historial aparte."
+      },
+      {
+       "k": "Hasta que decidas",
+       "v": "los botones no desaparecen a los pocos segundos."
+      },
+      {
+       "k": "Uno por cambio",
+       "v": "con tres cambios, puedes mantener dos y deshacer uno."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Escrituras verificadas",
+   "t": 183,
+   "intro": "Después de escribir, leer otra vez y comprobar que quedó como se dijo.",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El riesgo",
+     "term": "«Listo, corregido»… pero no",
+     "text": "El agente afirma un cambio que no hizo, o que hizo en otra fila.",
+     "example": "La herramienta falló, el modelo no lo notó y respondió como si hubiera funcionado."
+    }
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 220,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: la tabla de cambios",
+     "lang": "python",
+     "file": "editar.py",
+     "code": "import sqlite3\ndb = sqlite3.connect(\"nortera.db\")\ndb.execute(\"\"\"CREATE TABLE IF NOT EXISTS cambios (\n    id INTEGER PRIMARY KEY, numero TEXT, antes, despues,\n    deshecho INTEGER DEFAULT 0)\"\"\")\nLEER = \"SELECT total FROM facturas WHERE numero = ?\"",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Aplicar el cambio, todo o nada",
+     "lang": "python",
+     "file": "editar.py",
+     "code": "def corregir_total(numero, nuevo):\n    antes = db.execute(LEER, (numero,)).fetchone()[0]\n    with db:                                         # todo o nada\n        db.execute(\"UPDATE facturas SET total = ? WHERE numero = ?\",\n                   (nuevo, numero))\n        cur = db.execute(\"INSERT INTO cambios (numero, antes, despues) \"\n                         \"VALUES (?, ?, ?)\", (numero, antes, nuevo))\n    quedo = db.execute(LEER, (numero,)).fetchone()[0]       # verificar\n    if quedo != nuevo:\n        raise RuntimeError(f\"{numero}: esperaba {nuevo}, quedó {quedo}\")\n    return {\"cambio\": cur.lastrowid, \"antes\": antes, \"despues\": quedo}",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Leer otra vez y comparar",
+     "lang": "python",
+     "file": "editar.py",
+     "code": "def corregir_total(numero, nuevo):\n    antes = db.execute(LEER, (numero,)).fetchone()[0]\n    with db:                                         # todo o nada\n        db.execute(\"UPDATE facturas SET total = ? WHERE numero = ?\",\n                   (nuevo, numero))\n        cur = db.execute(\"INSERT INTO cambios (numero, antes, despues) \"\n                         \"VALUES (?, ?, ?)\", (numero, antes, nuevo))\n    quedo = db.execute(LEER, (numero,)).fetchone()[0]       # verificar\n    if quedo != nuevo:\n        raise RuntimeError(f\"{numero}: esperaba {nuevo}, quedó {quedo}\")\n    return {\"cambio\": cur.lastrowid, \"antes\": antes, \"despues\": quedo}",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Deshacer sin pisar a nadie",
+     "lang": "python",
+     "file": "editar.py",
+     "code": "def deshacer(cambio):\n    fila = \"SELECT numero, antes, despues FROM cambios WHERE id = ?\"\n    numero, antes, despues = db.execute(fila, (cambio,)).fetchone()\n    if db.execute(LEER, (numero,)).fetchone()[0] != despues:\n        raise RuntimeError(\"el dato cambió después; revísalo\")\n    with db:\n        db.execute(\"UPDATE facturas SET total = ? WHERE numero = ?\",\n                   (antes, numero))\n        db.execute(\"UPDATE cambios SET deshecho = 1 WHERE id = ?\",\n                   (cambio,))",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Corregir y deshacer",
+     "lines": [
+      "$ python3 -i editar.py",
+      ">>> corregir_total(\"FE-20931\", 4210000)",
+      "{'cambio': 1, 'antes': 4120000, 'despues': 4210000}",
+      ">>> deshacer(1)",
+      ">>> db.execute(LEER, (\"FE-20931\",)).fetchone()[0]",
+      "4120000"
+     ],
+     "caption": "Datos ficticios de Nortera Logística."
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 353,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Cambio visible: el antes y el después, en su lugar",
+      "Lo irreversible se confirma; lo reversible se puede deshacer",
+      "Deshacer real: valor anterior y registro, en la misma transacción",
+      "Escritura verificada: leer otra vez y comparar"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. Esta vez no le hacemos una pregunta al agente: le pedimos que corrija un dato."
+  },
+  {
+   "t": 17,
+   "title": "Le pides una corrección",
+   "text": "En el contrato CT cero cuatro doce, cambia el preaviso de terminación de la cláusula nueve, de sesenta a noventa días."
+  },
+  {
+   "t": 26,
+   "title": "Busca el bloque y lo edita",
+   "text": "El agente busca el contrato y la cláusula. Arriba de la respuesta ves el paso que dio: editando un documento, el contrato de Transportes Andinos, en el bloque de la cláusula nueve."
+  },
+  {
+   "t": 37,
+   "title": "Te dice qué cambió",
+   "text": "Y te cuenta qué hizo: en la cláusula nueve, el preaviso escrito quedó en noventa días, antes sesenta. El resto del bloque no cambió. Debajo, la fuente: el contrato."
+  },
+  {
+   "t": 48,
+   "title": "Acciones aplicadas",
+   "text": "Y abajo queda el registro: acciones aplicadas, uno. Ahí ves la acción, editando un documento, y el bloque que tocó."
+  },
+  {
+   "t": 57,
+   "title": "Abrimos el contrato",
+   "text": "Comprobémoslo en el documento. Abrimos el contrato de Transportes Andinos desde la lista y bajamos hasta la cláusula nueve, la de terminación."
+  },
+  {
+   "t": 66,
+   "title": "La cláusula 9, corregida",
+   "text": "Ahí está, en el documento mismo: cualquiera de las partes puede terminar el contrato con un preaviso escrito de noventa días."
+  },
+  {
+   "t": 74,
+   "title": "Cambias de idea",
+   "text": "¿Y si te arrepientes? Se lo pides igual: mejor déjalo como estaba, vuelve a poner sesenta días en la cláusula nueve."
+  },
+  {
+   "t": 82,
+   "title": "Vuelve a 60 días",
+   "text": "El agente edita otra vez el mismo bloque y confirma: la cláusula nueve vuelve a decir sesenta días de preaviso escrito, tal como estaba. Y acciones aplicadas ahora cuenta dos."
+  }
+ ]
+}

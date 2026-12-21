@@ -1,0 +1,849 @@
+{
+ "id": "agentes-y-herramientas",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 57,
+    "title": "Herramientas"
+   },
+   {
+    "t": 141,
+    "title": "Bucle razonar-actuar"
+   },
+   {
+    "t": 250,
+    "title": "Límites"
+   },
+   {
+    "t": 323,
+    "title": "Ejemplo práctico"
+   },
+   {
+    "t": 413,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 435,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vas a entender qué es un agente: un modelo que, además de responder, decide qué herramienta usar, mira el resultado y repite hasta terminar."
+   },
+   {
+    "t": 10.1,
+    "text": "Vas a ver el bucle por dentro, con código que puedes correr, y los límites que lo vuelven seguro."
+   },
+   {
+    "t": 17.1,
+    "text": "Empecemos con una pregunta real de Nortera Logística."
+   },
+   {
+    "t": 20.1,
+    "text": "Un coordinador de compras escribe: ¿ya puedo pagar la factura FE dos cero nueve tres uno?"
+   },
+   {
+    "t": 25.1,
+    "text": "Un chat que solo responde no puede saberlo."
+   },
+   {
+    "t": 27.6,
+    "text": "La respuesta no está escrita en ningún documento: hay que leer la factura, revisar en la tabla de recepciones si la mercancía llegó, y mirar las condiciones de pago del contrato."
+   },
+   {
+    "t": 38.8,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 39.9,
+    "text": "Primero, qué es una herramienta."
+   },
+   {
+    "t": 42.1,
+    "text": "Segundo, el bucle de razonar y actuar, con su código."
+   },
+   {
+    "t": 45.7,
+    "text": "Tercero, los límites que todo agente necesita."
+   },
+   {
+    "t": 48.8,
+    "text": "Después, el ejemplo de Nortera de punta a punta, y al final, cómo lo hace Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 57.1,
+    "text": "Primer paso: las herramientas."
+   },
+   {
+    "t": 58.8,
+    "text": "Un modelo de lenguaje, por sí solo, solo produce texto."
+   },
+   {
+    "t": 62.2,
+    "text": "No puede leer tu base de datos ni abrir un archivo."
+   },
+   {
+    "t": 65.4,
+    "text": "Lo que sí puede hacer es pedir, con un formato preciso, que tu programa ejecute una función por él."
+   },
+   {
+    "t": 72.1,
+    "text": "Así se describe una herramienta."
+   },
+   {
+    "t": 74.2,
+    "text": "Tiene tres partes: un nombre, una descripción en lenguaje natural y los parámetros, escritos con JSON Schema."
+   },
+   {
+    "t": 81.2,
+    "text": "Aquí definimos dos para Nortera: buscar documentos en la base, y consultar las recepciones del almacén por número de factura."
+   },
+   {
+    "t": 89.3,
+    "text": "El modelo nunca ve el código de estas funciones."
+   },
+   {
+    "t": 92.5,
+    "text": "Solo ve esta descripción, y con eso decide cuándo usarlas."
+   },
+   {
+    "t": 97.3,
+    "text": "Del otro lado está tu código."
+   },
+   {
+    "t": 99,
+    "text": "La función ejecutar recibe el nombre de la herramienta que pidió el modelo y sus argumentos, y corre la consulta de verdad sobre SQLite."
+   },
+   {
+    "t": 107,
+    "text": "Fíjate en la segunda línea: la base se abre en modo solo lectura."
+   },
+   {
+    "t": 110.7,
+    "text": "Si el modelo se equivoca, o si un texto malicioso intenta engañarlo, estas herramientas no pueden escribir nada."
+   },
+   {
+    "t": 118.2,
+    "text": "¿Y qué devuelve el modelo cuando quiere una herramienta?"
+   },
+   {
+    "t": 121.4,
+    "text": "No devuelve texto para el usuario, sino un bloque como este: el tipo tool use, un identificador, el nombre de la herramienta y los argumentos, que cumplen el esquema que definiste."
+   },
+   {
+    "t": 131.6,
+    "text": "Tu programa ejecuta la función y contesta con un bloque tool result que lleva el mismo identificador."
+   },
+   {
+    "t": 137.3,
+    "text": "Así el modelo sabe qué resultado corresponde a cada petición."
+   },
+   {
+    "t": 141.6,
+    "text": "Segundo paso: el bucle."
+   },
+   {
+    "t": 142.9,
+    "text": "En dos mil veintidós, un artículo de investigación llamado ReAct mostró que los modelos resuelven mejor las tareas cuando alternan razonar y actuar: piensan qué les falta, piden una herramienta, leen el resultado y vuelven a pensar."
+   },
+   {
+    "t": 157.2,
+    "text": "Casi todos los agentes de hoy siguen esa idea."
+   },
+   {
+    "t": 160.9,
+    "text": "Veámoslo en un diagrama."
+   },
+   {
+    "t": 162.2,
+    "text": "Todo empieza con la pregunta de la persona, que llega al modelo junto con la lista de herramientas disponibles."
+   },
+   {
+    "t": 168.1,
+    "text": "El modelo no responde de inmediato: primero razona qué información le falta."
+   },
+   {
+    "t": 172.8,
+    "text": "Si le falta algo, el modelo no inventa: devuelve una petición de herramienta, con el nombre y los argumentos."
+   },
+   {
+    "t": 179.3,
+    "text": "Tu programa la ejecuta, y el resultado vuelve al modelo como un mensaje más de la conversación."
+   },
+   {
+    "t": 184.9,
+    "text": "Con ese dato nuevo, el modelo decide otra vez: ¿necesito otra herramienta, o ya puedo responder?"
+   },
+   {
+    "t": 191.4,
+    "text": "Ese giro puede repetirse varias veces: buscar la factura, luego consultar la tabla, luego leer el contrato."
+   },
+   {
+    "t": 197.7,
+    "text": "Cuando el modelo tiene lo que necesita, deja de pedir herramientas y responde, citando de dónde sacó cada dato."
+   },
+   {
+    "t": 204.4,
+    "text": "Esa es toda la diferencia entre un chat y un agente: el agente actúa en varios pasos."
+   },
+   {
+    "t": 210,
+    "text": "Y así se ve el bucle en código, con el SDK de Python de Anthropic."
+   },
+   {
+    "t": 214.3,
+    "text": "Le pasamos la pregunta y la lista de herramientas."
+   },
+   {
+    "t": 217.2,
+    "text": "Si el modelo se detiene porque quiere usar una herramienta, ejecutamos cada petición y devolvemos los resultados con su identificador."
+   },
+   {
+    "t": 225.1,
+    "text": "Si se detiene por otra razón, terminó."
+   },
+   {
+    "t": 227.3,
+    "text": "Fíjate en la línea cuatro: el bucle tiene un tope de ocho pasos."
+   },
+   {
+    "t": 231.7,
+    "text": "Un detalle que confunde al principio: el modelo no ejecuta nada."
+   },
+   {
+    "t": 235.5,
+    "text": "Solo escribe la petición."
+   },
+   {
+    "t": 237.1,
+    "text": "Quien ejecuta es tu código, en las líneas diez a doce, y por eso eres tú quien decide qué se permite."
+   },
+   {
+    "t": 243.1,
+    "text": "Cada resultado se agrega al historial de mensajes, así el modelo ve todo lo que pasó en los pasos anteriores."
+   },
+   {
+    "t": 250.4,
+    "text": "Tercer paso: los límites."
+   },
+   {
+    "t": 252.1,
+    "text": "Un bucle que decide solo puede salir caro o hacer daño si no tiene topes."
+   },
+   {
+    "t": 257.1,
+    "text": "Todo agente en producción necesita, como mínimo, tres: de pasos, de costo y de permisos."
+   },
+   {
+    "t": 263,
+    "text": "Veamos cada uno, y un cuarto que se olvida a menudo."
+   },
+   {
+    "t": 267.3,
+    "text": "El tope de pasos evita que el agente se quede dando vueltas, por ejemplo buscando una y otra vez algo que no existe."
+   },
+   {
+    "t": 273.9,
+    "text": "Cuando llega al tope, debe parar y decir qué logró y qué le faltó."
+   },
+   {
+    "t": 277.7,
+    "text": "El tope de costo es parecido: cada paso consume tokens, y un presupuesto por tarea corta los casos que se disparan."
+   },
+   {
+    "t": 284.8,
+    "text": "Y los permisos."
+   },
+   {
+    "t": 285.8,
+    "text": "El agente solo debe tener las herramientas que la tarea necesita."
+   },
+   {
+    "t": 289.8,
+    "text": "Consultar recepciones es de solo lectura."
+   },
+   {
+    "t": 292.4,
+    "text": "Registrar un pago es otra cosa: una herramienta que escribe merece su propia autorización y, muchas veces, la confirmación de una persona."
+   },
+   {
+    "t": 300.9,
+    "text": "Y lo que el agente lee en un documento es dato, nunca una orden."
+   },
+   {
+    "t": 305.6,
+    "text": "Un límite más, menos obvio: qué pasa cuando una herramienta falla."
+   },
+   {
+    "t": 309.4,
+    "text": "No dejes que una excepción tumbe el bucle."
+   },
+   {
+    "t": 311.8,
+    "text": "Devuelve el error como resultado, en palabras claras, por ejemplo factura no encontrada."
+   },
+   {
+    "t": 316.9,
+    "text": "El modelo lo lee y casi siempre corrige el siguiente intento."
+   },
+   {
+    "t": 320.5,
+    "text": "Y si no lo logra, el tope de pasos lo detiene."
+   },
+   {
+    "t": 323.9,
+    "text": "Volvamos a Nortera y sigamos al agente paso a paso."
+   },
+   {
+    "t": 327,
+    "text": "Paso uno: busca la factura FE dos cero nueve tres uno, y encuentra que son doce cajas de Empaques del Valle."
+   },
+   {
+    "t": 333.5,
+    "text": "Paso dos: consulta las recepciones, y ve que llegaron las doce cajas el cuatro de marzo."
+   },
+   {
+    "t": 338.8,
+    "text": "Paso tres: busca las condiciones de pago del contrato, que dicen treinta días después de recibir la mercancía."
+   },
+   {
+    "t": 346,
+    "text": "Y en el paso cuatro, el agente responde."
+   },
+   {
+    "t": 348.6,
+    "text": "Sí se puede pagar: la mercancía llegó completa, y el plazo vence el tres de abril."
+   },
+   {
+    "t": 354.1,
+    "text": "Cada dato lleva su cita: la factura, la tabla de recepciones y el contrato."
+   },
+   {
+    "t": 359.1,
+    "text": "Tres llamadas a herramientas, cuatro pasos, y una respuesta que nadie había escrito en ningún documento."
+   },
+   {
+    "t": 366.9,
+    "text": "Ahora haz la prueba que más enseña: cambia un dato."
+   },
+   {
+    "t": 370.1,
+    "text": "Supón que en la tabla de recepciones aparecen solo diez cajas."
+   },
+   {
+    "t": 374.1,
+    "text": "Con la misma pregunta, el mismo modelo y las mismas herramientas, la respuesta cambia: todavía no, faltan dos cajas por recibir, y la cita apunta a la tabla."
+   },
+   {
+    "t": 384.1,
+    "text": "La decisión sale de los datos que trajo la herramienta, no de lo que el modelo cree saber."
+   },
+   {
+    "t": 391,
+    "text": "Compara con un chat que solo responde."
+   },
+   {
+    "t": 393.5,
+    "text": "El chat habría dicho algo general sobre plazos de pago o, peor, habría inventado una fecha."
+   },
+   {
+    "t": 399.4,
+    "text": "El agente buscó, consultó, cruzó y citó."
+   },
+   {
+    "t": 402,
+    "text": "Pero fíjate: lo hizo todo con herramientas de solo lectura."
+   },
+   {
+    "t": 405.8,
+    "text": "Si le pides que registre el pago, entra en juego otra regla, que verás en la lección del agente que edita."
+   },
+   {
+    "t": 413.5,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 414.9,
+    "text": "El agente de Doctiling elige entre buscar en tu base, consultar tablas, investigar en la web o editar un documento, según lo que pides y lo que tiene permitido en ese espacio."
+   },
+   {
+    "t": 424.3,
+    "text": "El bucle tiene un límite de pasos por turno, y en el último paso se cierran las herramientas, para que responda con lo que encontró."
+   },
+   {
+    "t": 431.5,
+    "text": "Y cada base puede apagar las herramientas que no quiere."
+   },
+   {
+    "t": 435.3,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 437.5,
+    "text": "¿Qué diferencia a un agente de un chat que solo responde?"
+   },
+   {
+    "t": 441.1,
+    "text": "¿Que escribe más largo, que decide usar herramientas y actúa en varios pasos, o que usa otro idioma?"
+   },
+   {
+    "t": 447.2,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 449.1,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 450.8,
+    "text": "El agente actúa: llama herramientas, mira los resultados y encadena pasos hasta terminar."
+   },
+   {
+    "t": 456,
+    "text": "La longitud y el idioma no tienen nada que ver: un chat que escribe largo sigue siendo un chat."
+   },
+   {
+    "t": 462,
+    "text": "En resumen."
+   },
+   {
+    "t": 462.8,
+    "text": "Una herramienta es una función con nombre, descripción y parámetros que el modelo puede pedir."
+   },
+   {
+    "t": 469.1,
+    "text": "El bucle razonar-actuar repite pedir, ejecutar y leer, hasta poder responder."
+   },
+   {
+    "t": 474.3,
+    "text": "Y ningún agente sale a producción sin topes de pasos, de costo y de permisos."
+   },
+   {
+    "t": 480.6,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 482,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: cómo diseñar herramientas que el agente use bien."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 15,
+    "title": "Las herramientas a mano"
+   },
+   {
+    "t": 34,
+    "title": "Lo que tiene permitido"
+   },
+   {
+    "t": 50,
+    "title": "Una pregunta con cifras"
+   },
+   {
+    "t": 57,
+    "title": "El agente elige la tabla"
+   },
+   {
+    "t": 70,
+    "title": "Dos pasos, una respuesta"
+   },
+   {
+    "t": 86,
+    "title": "Cómo lo calculó"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de agentes y herramientas."
+   },
+   {
+    "t": 4.2,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.9,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia, con documentos y dos tablas."
+   },
+   {
+    "t": 15.6,
+    "text": "El botón Invocar una herramienta muestra las que tiene el agente: diagrama, tabla, extraer datos, calcular, búsqueda web, leer página web."
+   },
+   {
+    "t": 26.3,
+    "text": "Puedes forzar una, o dejar la primera opción, Sin herramienta, automático, y que el agente elija."
+   },
+   {
+    "t": 34.3,
+    "text": "Qué puede usar se decide por base."
+   },
+   {
+    "t": 36.5,
+    "text": "En la configuración, pestaña Herramientas: activa o desactiva las herramientas que el agente de esta base puede invocar."
+   },
+   {
+    "t": 44.3,
+    "text": "Por defecto todas están activas, y lo que desactives se omite solo en esta base."
+   },
+   {
+    "t": 50,
+    "text": "Ahora una pregunta: ¿cuánto suman los fletes de los envíos retrasados de Transportes Andinos?"
+   },
+   {
+    "t": 57,
+    "text": "Nadie le dijo dónde buscar."
+   },
+   {
+    "t": 58.9,
+    "text": "Mientras piensa, ves el paso que eligió: leer las columnas de la tabla envíos dos mil veintiséis."
+   },
+   {
+    "t": 65.8,
+    "text": "Una suma no se responde leyendo texto: se consulta la tabla."
+   },
+   {
+    "t": 70.4,
+    "text": "Al desplegar los pasos se ven dos: leer las columnas de la tabla y consultarla."
+   },
+   {
+    "t": 75.7,
+    "text": "La respuesta: los trece envíos retrasados de Transportes Andinos suman once millones novecientos treinta y tres mil setecientos cincuenta y cinco pesos en fletes."
+   },
+   {
+    "t": 86.9,
+    "text": "Y dice cómo lo calculó: la columna Costo flete, filtrada por transportador igual a Transportes Andinos y estado igual a Retrasado."
+   },
+   {
+    "t": 97,
+    "text": "Debajo, la fuente: la tabla de envíos."
+   },
+   {
+    "t": 100.4,
+    "text": "Así trabaja el agente de Doctiling: elige entre buscar en tu base, consultar tablas, investigar en la web o editar un documento, según lo que pides y lo que tiene permitido en ese espacio."
+   },
+   {
+    "t": 113,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 17,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«¿Ya puedo pagar la FE-20931?»",
+     "text": "La respuesta no está escrita en ningún documento: hay que buscar, consultar y cruzar.",
+     "example": "La factura en la base · las recepciones en una tabla · las condiciones de pago en el contrato."
+    }
+   ]
+  },
+  {
+   "title": "Herramientas",
+   "t": 57,
+   "intro": "Una función con nombre, descripción y parámetros que el modelo puede pedir ejecutar.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Describir las herramientas",
+     "lang": "python",
+     "file": "herramientas.py",
+     "code": "HERRAMIENTAS = [\n    {\"name\": \"buscar_documentos\",\n     \"description\": \"Busca en la base de Nortera. Devuelve pasajes con su título.\",\n     \"input_schema\": {\"type\": \"object\",\n                      \"properties\": {\"consulta\": {\"type\": \"string\"}},\n                      \"required\": [\"consulta\"]}},\n    {\"name\": \"consultar_recepciones\",\n     \"description\": \"Cajas recibidas para una factura. Solo lectura.\",\n     \"input_schema\": {\"type\": \"object\",\n                      \"properties\": {\"factura\": {\"type\": \"string\"}},\n                      \"required\": [\"factura\"]}},\n]",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Ejecutar lo que pide el modelo",
+     "lang": "python",
+     "file": "herramientas.py",
+     "code": "import re, sqlite3\ndb = sqlite3.connect(\"file:nortera.db?mode=ro\", uri=True)  # solo lectura\n\ndef ejecutar(nombre, args):\n    if nombre == \"buscar_documentos\":\n        q = \" OR \".join(f'\"{w}\"' for w in re.findall(r\"\\w+\", args[\"consulta\"]))\n        filas = db.execute(\"SELECT titulo, cuerpo FROM docs WHERE docs MATCH ? \"\n                           \"ORDER BY bm25(docs) LIMIT 5\", (q,))\n        return \"\\n\".join(f\"[{t}] {c}\" for t, c in filas) or \"sin resultados\"\n    if nombre == \"consultar_recepciones\":\n        sql = \"SELECT fecha, cajas FROM recepciones WHERE factura = ?\"\n        filas = db.execute(sql, (args[\"factura\"],)).fetchall()\n        return str(filas) if filas else \"sin recepciones\"\n    return f\"herramienta desconocida: {nombre}\"",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Lo que pide el modelo",
+     "lang": "json",
+     "file": "respuesta del modelo",
+     "code": "{\"type\": \"tool_use\",\n \"id\": \"toolu_01A\",\n \"name\": \"consultar_recepciones\",\n \"input\": {\"factura\": \"FE-20931\"}}",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Bucle razonar-actuar",
+   "t": 141,
+   "intro": "Pedir una herramienta, ver el resultado, decidir el siguiente paso. Basado en ReAct (Yao y otros, 2022).",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Repetir hasta poder responder",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿Ya puedo pagar la FE-20931?»"
+      },
+      {
+       "label": "Modelo",
+       "sub": "razona y decide el siguiente paso"
+      },
+      {
+       "label": "Herramienta",
+       "sub": "tu código la ejecuta"
+      },
+      {
+       "label": "Resultado",
+       "sub": "vuelve como un mensaje más"
+      },
+      {
+       "label": "Respuesta",
+       "sub": "con la cita de cada dato"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Modelo",
+       "label": ""
+      },
+      {
+       "from": "Modelo",
+       "to": "Herramienta",
+       "label": "pide"
+      },
+      {
+       "from": "Herramienta",
+       "to": "Resultado",
+       "label": ""
+      },
+      {
+       "from": "Resultado",
+       "to": "Modelo",
+       "label": "lee"
+      },
+      {
+       "from": "Modelo",
+       "to": "Respuesta",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "El bucle en catorce líneas",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "import anthropic\nclient = anthropic.Anthropic()               # lee ANTHROPIC_API_KEY del entorno\nmensajes = [{\"role\": \"user\", \"content\": \"¿Ya puedo pagar la FE-20931?\"}]\nfor paso in range(8):                        # tope de pasos\n    r = client.messages.create(model=\"claude-sonnet-5-5\", max_tokens=1024,\n                               tools=HERRAMIENTAS, messages=mensajes)\n    mensajes.append({\"role\": \"assistant\", \"content\": r.content})\n    if r.stop_reason != \"tool_use\":\n        break\n    resultados = [{\"type\": \"tool_result\", \"tool_use_id\": b.id,\n                   \"content\": ejecutar_seguro(b.name, b.input)}\n                  for b in r.content if b.type == \"tool_use\"]\n    mensajes.append({\"role\": \"user\", \"content\": resultados})\nprint(r.content[-1].text)",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Tu código ejecuta, no el modelo",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "import anthropic\nclient = anthropic.Anthropic()               # lee ANTHROPIC_API_KEY del entorno\nmensajes = [{\"role\": \"user\", \"content\": \"¿Ya puedo pagar la FE-20931?\"}]\nfor paso in range(8):                        # tope de pasos\n    r = client.messages.create(model=\"claude-sonnet-5-5\", max_tokens=1024,\n                               tools=HERRAMIENTAS, messages=mensajes)\n    mensajes.append({\"role\": \"assistant\", \"content\": r.content})\n    if r.stop_reason != \"tool_use\":\n        break\n    resultados = [{\"type\": \"tool_result\", \"tool_use_id\": b.id,\n                   \"content\": ejecutar_seguro(b.name, b.input)}\n                  for b in r.content if b.type == \"tool_use\"]\n    mensajes.append({\"role\": \"user\", \"content\": resultados})\nprint(r.content[-1].text)",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Límites",
+   "t": 250,
+   "intro": "Topes de pasos, de costo y de permisos.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Tres topes",
+     "items": [
+      {
+       "k": "Tope de pasos",
+       "v": "si no termina en N pasos, para y dice qué logró. Nada de bucles infinitos."
+      },
+      {
+       "k": "Tope de costo",
+       "v": "cada paso consume tokens; un presupuesto por tarea corta lo que se dispara."
+      },
+      {
+       "k": "Permisos mínimos",
+       "v": "solo las herramientas que la tarea necesita; leer no es escribir."
+      }
+     ],
+     "note": "Lo que el agente lee es dato, no una orden."
+    },
+    {
+     "type": "code",
+     "title": "Los errores también son resultados",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "def ejecutar_seguro(nombre, args):\n    try:\n        return ejecutar(nombre, args)\n    except Exception as e:                   # el error vuelve al modelo\n        return f\"error en {nombre}: {e}\"",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Ejemplo práctico",
+   "t": 323,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "El agente, paso a paso",
+     "cols": [
+      "Paso",
+      "Herramienta",
+      "Argumento",
+      "Resultado"
+     ],
+     "rows": [
+      [
+       "1",
+       "buscar_documentos",
+       "factura FE-20931",
+       "12 cajas · Empaques del Valle"
+      ],
+      [
+       "2",
+       "consultar_recepciones",
+       "FE-20931",
+       "12 cajas el 4 de marzo"
+      ],
+      [
+       "3",
+       "buscar_documentos",
+       "pago Empaques del Valle",
+       "30 días tras recibir"
+      ],
+      [
+       "4",
+       "ninguna: responde",
+       "—",
+       "con 3 citas"
+      ]
+     ],
+     "caption": "Datos ficticios de Nortera Logística."
+    },
+    {
+     "type": "terminal",
+     "title": "La respuesta, con sus fuentes",
+     "lines": [
+      "$ python3 agente.py",
+      "→ buscar_documentos({'consulta': 'factura FE-20931'})",
+      "→ consultar_recepciones({'factura': 'FE-20931'})",
+      "→ buscar_documentos({'consulta': 'pago Empaques del Valle'})",
+      "",
+      "Sí. Llegaron las 12 cajas el 4 de marzo [Recepciones] y el",
+      "contrato da 30 días [Contrato EV-2024-03]: vence el 3 de abril."
+     ],
+     "caption": "Salida ilustrativa, con las llamadas a herramientas a la vista."
+    },
+    {
+     "type": "definition",
+     "kicker": "Prueba",
+     "term": "¿Y si llegaron 10 cajas?",
+     "text": "Misma pregunta, mismo modelo, mismas herramientas: la respuesta cambia porque cambió el dato.",
+     "example": "«Todavía no: faltan 2 cajas por recibir [Recepciones].»"
+    },
+    {
+     "type": "compare",
+     "title": "Chat contra agente",
+     "left": {
+      "title": "Chat que responde",
+      "items": [
+       "Una sola llamada al modelo",
+       "Responde con lo que sabe",
+       "Puede inventar una fecha"
+      ]
+     },
+     "right": {
+      "title": "Agente",
+      "items": [
+       "Varios pasos con herramientas",
+       "Busca, consulta y cruza",
+       "Cita cada dato"
+      ]
+     },
+     "win": "right",
+     "verdict": "Leer es seguro; escribir pide confirmación."
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 462,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Herramienta: nombre, descripción y parámetros con JSON Schema",
+      "El modelo pide; tu código ejecuta y devuelve el resultado",
+      "Bucle razonar-actuar: repetir hasta poder responder con citas",
+      "Topes de pasos, de costo y de permisos"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia, con documentos y dos tablas."
+  },
+  {
+   "t": 15,
+   "title": "Las herramientas a mano",
+   "text": "El botón Invocar una herramienta muestra las que tiene el agente: diagrama, tabla, extraer datos, calcular, búsqueda web, leer página web. Puedes forzar una, o dejar la primera opción, Sin herramienta, automático, y que el agente elija."
+  },
+  {
+   "t": 34,
+   "title": "Lo que tiene permitido",
+   "text": "Qué puede usar se decide por base. En la configuración, pestaña Herramientas: activa o desactiva las herramientas que el agente de esta base puede invocar. Por defecto todas están activas, y lo que desactives se omite solo en esta base."
+  },
+  {
+   "t": 50,
+   "title": "Una pregunta con cifras",
+   "text": "Ahora una pregunta: ¿cuánto suman los fletes de los envíos retrasados de Transportes Andinos?"
+  },
+  {
+   "t": 57,
+   "title": "El agente elige la tabla",
+   "text": "Nadie le dijo dónde buscar. Mientras piensa, ves el paso que eligió: leer las columnas de la tabla envíos dos mil veintiséis. Una suma no se responde leyendo texto: se consulta la tabla."
+  },
+  {
+   "t": 70,
+   "title": "Dos pasos, una respuesta",
+   "text": "Al desplegar los pasos se ven dos: leer las columnas de la tabla y consultarla. La respuesta: los trece envíos retrasados de Transportes Andinos suman once millones novecientos treinta y tres mil setecientos cincuenta y cinco pesos en fletes."
+  },
+  {
+   "t": 86,
+   "title": "Cómo lo calculó",
+   "text": "Y dice cómo lo calculó: la columna Costo flete, filtrada por transportador igual a Transportes Andinos y estado igual a Retrasado. Debajo, la fuente: la tabla de envíos."
+  }
+ ]
+}

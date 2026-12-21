@@ -1,0 +1,1017 @@
+{
+ "id": "rag-en-una-leccion",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 98,
+    "title": "Recuperar"
+   },
+   {
+    "t": 165,
+    "title": "Aumentar"
+   },
+   {
+    "t": 248,
+    "title": "Generar"
+   },
+   {
+    "t": 297,
+    "title": "Ejemplo práctico"
+   },
+   {
+    "t": 434,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 458,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vas a armar, de punta a punta, la técnica que hay detrás de casi todos los asistentes que responden sobre documentos de empresa: RAG."
+   },
+   {
+    "t": 11.3,
+    "text": "Vas a ver sus tres pasos, recuperar, aumentar y generar, con un ejemplo real y código que puedes correr en tu portátil."
+   },
+   {
+    "t": 20.9,
+    "text": "Empecemos con el problema."
+   },
+   {
+    "t": 22.6,
+    "text": "En Nortera Logística, alguien de compras pregunta a un chat de inteligencia artificial general: ¿cuál es la penalidad por retraso del contrato CT cero cuatro uno dos?"
+   },
+   {
+    "t": 33.1,
+    "text": "El modelo nunca vio ese contrato."
+   },
+   {
+    "t": 35.2,
+    "text": "No está en sus datos de entrenamiento."
+   },
+   {
+    "t": 37.7,
+    "text": "Pero igual responde algo que suena razonable, como suele ser del diez por ciento."
+   },
+   {
+    "t": 42.9,
+    "text": "Y eso es una alucinación."
+   },
+   {
+    "t": 45.4,
+    "text": "Hay dos caminos para que el modelo sepa de tus documentos."
+   },
+   {
+    "t": 49,
+    "text": "El primero es reentrenarlo con ellos: es caro, tarda, y cada vez que cambia un contrato hay que repetirlo."
+   },
+   {
+    "t": 55.5,
+    "text": "El segundo es más simple: no tocar el modelo, y en cada pregunta darle los pasajes que la responden."
+   },
+   {
+    "t": 61.7,
+    "text": "Ese segundo camino es RAG."
+   },
+   {
+    "t": 63.9,
+    "text": "RAG son las siglas de Retrieval Augmented Generation: generación aumentada por recuperación."
+   },
+   {
+    "t": 69.3,
+    "text": "El nombre viene de un artículo de Lewis y otros, de dos mil veinte."
+   },
+   {
+    "t": 73.2,
+    "text": "La idea cabe en una frase: primero se recuperan los pasajes relevantes, y después el modelo responde usando solo esos pasajes."
+   },
+   {
+    "t": 81.3,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 82.4,
+    "text": "Primero, recuperar: buscar los bloques que responden."
+   },
+   {
+    "t": 86.1,
+    "text": "Segundo, aumentar: armar el contexto del modelo."
+   },
+   {
+    "t": 89.4,
+    "text": "Tercero, generar: la respuesta con citas."
+   },
+   {
+    "t": 92.2,
+    "text": "Después, el ejemplo completo en Python, y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 98.2,
+    "text": "Primer paso: recuperar."
+   },
+   {
+    "t": 99.5,
+    "text": "Buscar en tu base los bloques que responden la pregunta."
+   },
+   {
+    "t": 102.8,
+    "text": "Todo lo demás depende de esto: si el pasaje correcto no llega, el mejor modelo del mundo no puede responder bien."
+   },
+   {
+    "t": 110.3,
+    "text": "Para poder recuperar, los documentos se preparan una sola vez, antes de la primera pregunta."
+   },
+   {
+    "t": 115.3,
+    "text": "Se parten en bloques respetando su estructura, cada bloque se convierte en un vector con un modelo de embeddings, y todo se guarda en un índice."
+   },
+   {
+    "t": 123.2,
+    "text": "Es lo que viste en las lecciones de búsqueda vectorial y de chunking."
+   },
+   {
+    "t": 127.6,
+    "text": "Al preguntar, conviene buscar de dos formas."
+   },
+   {
+    "t": 130.6,
+    "text": "Por significado, para encontrar la política de vacaciones aunque la pregunta diga días libres."
+   },
+   {
+    "t": 136.9,
+    "text": "Y por palabras, para encontrar exacto el código CT cero cuatro uno dos."
+   },
+   {
+    "t": 141.7,
+    "text": "Después, top ka y un umbral: pocos pasajes, y solo los que de verdad se parecen."
+   },
+   {
+    "t": 147.6,
+    "text": "Para nuestra pregunta, la búsqueda devuelve esto."
+   },
+   {
+    "t": 150.5,
+    "text": "El bloque be siete, la cláusula siete del contrato, queda primero."
+   },
+   {
+    "t": 154.3,
+    "text": "El be nueve, la tabla de tarifas del mismo contrato, queda segundo."
+   },
+   {
+    "t": 158.2,
+    "text": "Y un bloque de la política de calidad queda por debajo del umbral, así que se descarta y no llega al modelo."
+   },
+   {
+    "t": 165.4,
+    "text": "Segundo paso: aumentar."
+   },
+   {
+    "t": 166.7,
+    "text": "Ya tenemos los pasajes."
+   },
+   {
+    "t": 168.1,
+    "text": "Ahora hay que ponerlos en el contexto del modelo, junto con las instrucciones."
+   },
+   {
+    "t": 172.8,
+    "text": "Es la parte que más se subestima, y la que decide si el modelo se queda en tus documentos o se sale a improvisar."
+   },
+   {
+    "t": 179.9,
+    "text": "El contexto tiene tres partes."
+   },
+   {
+    "t": 182,
+    "text": "Las instrucciones: responde solo con estos pasajes, cita cada dato y, si no está, dilo."
+   },
+   {
+    "t": 188.1,
+    "text": "Los pasajes, cada uno con un identificador corto y su fuente."
+   },
+   {
+    "t": 192.4,
+    "text": "Y al final, la pregunta, tal como la escribió la persona."
+   },
+   {
+    "t": 197.2,
+    "text": "En código es una función pequeña."
+   },
+   {
+    "t": 199.2,
+    "text": "Une los pasajes, cada uno con su identificador entre corchetes y el documento del que sale, y los mete en una plantilla con las instrucciones y la pregunta."
+   },
+   {
+    "t": 208.3,
+    "text": "Fíjate en la línea seis: decirle al modelo qué hacer cuando no sabe es tan importante como decirle qué hacer cuando sabe."
+   },
+   {
+    "t": 215.9,
+    "text": "Este es el contexto que sale para nuestra pregunta."
+   },
+   {
+    "t": 218.9,
+    "text": "Instrucciones arriba, los dos pasajes con sus identificadores be siete y be nueve, y la pregunta al final."
+   },
+   {
+    "t": 225.2,
+    "text": "Esto, y nada más, es lo que el modelo va a leer."
+   },
+   {
+    "t": 228.6,
+    "text": "Una tentación común es meter más pasajes, por si acaso."
+   },
+   {
+    "t": 232,
+    "text": "Pero más contexto no es mejor contexto."
+   },
+   {
+    "t": 234.5,
+    "text": "Diez pasajes regulares cuestan más, tardan más, y esconden el pasaje bueno entre el ruido."
+   },
+   {
+    "t": 240,
+    "text": "Cuatro pasajes buenos, con su fuente, suelen dar una respuesta más precisa."
+   },
+   {
+    "t": 244.7,
+    "text": "Por eso el umbral y el top ka trabajan juntos."
+   },
+   {
+    "t": 248.2,
+    "text": "Tercer paso: generar."
+   },
+   {
+    "t": 249.5,
+    "text": "El modelo redacta la respuesta desde los pasajes, y cita de cuál sale cada dato."
+   },
+   {
+    "t": 254.8,
+    "text": "Aquí el modelo ya no tiene que recordar nada: solo leer, entender y redactar."
+   },
+   {
+    "t": 260.5,
+    "text": "Una buena generación cumple tres reglas."
+   },
+   {
+    "t": 263.1,
+    "text": "Solo usa lo que está en los pasajes."
+   },
+   {
+    "t": 265.4,
+    "text": "Cada dato lleva su cita, para que quien lee pueda comprobarlo."
+   },
+   {
+    "t": 269.5,
+    "text": "Y si los pasajes no alcanzan, dice que no lo sabe."
+   },
+   {
+    "t": 272.7,
+    "text": "Esa tercera regla es la que separa un asistente útil de uno peligroso."
+   },
+   {
+    "t": 277.6,
+    "text": "Y esta es una respuesta típica."
+   },
+   {
+    "t": 279.6,
+    "text": "La penalidad es del cinco por ciento del valor del flete, y solo aplica si la entrega se retrasa más de cuarenta y ocho horas."
+   },
+   {
+    "t": 287.4,
+    "text": "Las dos afirmaciones citan be siete."
+   },
+   {
+    "t": 289.7,
+    "text": "Compárala con el diez por ciento inventado del principio: ahora el dato es correcto, y además se puede comprobar."
+   },
+   {
+    "t": 297.7,
+    "text": "Ahora, todo junto en Python."
+   },
+   {
+    "t": 299.4,
+    "text": "La función responder hace los tres pasos."
+   },
+   {
+    "t": 301.9,
+    "text": "Recupera con la función buscar de la lección de búsqueda vectorial, que aquí devuelve cada bloque con su identificador y su documento."
+   },
+   {
+    "t": 310.1,
+    "text": "Si no hay pasajes por encima del umbral, responde que no lo encontró, sin llamar al modelo."
+   },
+   {
+    "t": 315.6,
+    "text": "Si los hay, arma el contexto y lo envía a un modelo local que corre con Ollama, en tu propia máquina."
+   },
+   {
+    "t": 322.5,
+    "text": "Este es el recorrido completo."
+   },
+   {
+    "t": 324.6,
+    "text": "La pregunta entra, se recuperan los mejores bloques, se arma el contexto con instrucciones y pasajes, el modelo genera, y la respuesta sale con sus citas."
+   },
+   {
+    "t": 335.3,
+    "text": "Tres pasos, siempre en ese orden: primero buscar, después responder."
+   },
+   {
+    "t": 340.9,
+    "text": "Probemos dos preguntas."
+   },
+   {
+    "t": 342.4,
+    "text": "La primera, la penalidad del contrato: responde con el dato y la cita."
+   },
+   {
+    "t": 346.6,
+    "text": "La segunda, qué hay de almuerzo en el casino: ningún bloque supera el umbral, así que la función responde que no lo encontró, sin gastar una llamada al modelo y sin darle la oportunidad de inventar."
+   },
+   {
+    "t": 359.9,
+    "text": "Ahora una pregunta que cruza dos pasajes: si un envío de Bogotá a Cali llega tres días tarde, ¿qué cobra Nortera?"
+   },
+   {
+    "t": 366.9,
+    "text": "El modelo combina los dos bloques: tres días superan las cuarenta y ocho horas, así que aplica la penalidad del cinco por ciento del flete, que be siete define, y el flete se calcula con la tarifa de cuatrocientos cincuenta y cinco pesos por kilo, que viene de be nueve."
+   },
+   {
+    "t": 383.5,
+    "text": "Cada parte de la respuesta cita su pasaje."
+   },
+   {
+    "t": 387.1,
+    "text": "Una aclaración importante: RAG no reentrena nada."
+   },
+   {
+    "t": 390.3,
+    "text": "El modelo es el mismo antes y después."
+   },
+   {
+    "t": 392.8,
+    "text": "Si mañana Nortera firma un contrato nuevo, basta con indexarlo, y la siguiente pregunta ya lo encuentra."
+   },
+   {
+    "t": 399.6,
+    "text": "Si un contrato vence, lo retiras de la base, y deja de aparecer."
+   },
+   {
+    "t": 403.8,
+    "text": "Tu equipo cura las fuentes, y el modelo responde desde ellas."
+   },
+   {
+    "t": 408.8,
+    "text": "¿Dónde falla un RAG?"
+   },
+   {
+    "t": 410.1,
+    "text": "En cualquiera de sus tres pasos."
+   },
+   {
+    "t": 412.2,
+    "text": "Al recuperar, si el pasaje correcto nunca llega: se arregla con mejores bloques y búsqueda híbrida."
+   },
+   {
+    "t": 418.6,
+    "text": "Al aumentar, si llega con demasiado ruido: se arregla con un umbral."
+   },
+   {
+    "t": 423,
+    "text": "Y al generar, si el modelo inventa o cita mal: se arregla verificando las citas, que es justo la siguiente lección."
+   },
+   {
+    "t": 430.4,
+    "text": "Para saber cuál falla, hay que medir con preguntas reales."
+   },
+   {
+    "t": 434.9,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 436.5,
+    "text": "Cuando le preguntas a una base de Doctiling, el agente busca primero en tus documentos, con búsqueda híbrida, por palabras y por significado."
+   },
+   {
+    "t": 444.9,
+    "text": "Arma el contexto con los mejores pasajes y responde citando cada afirmación."
+   },
+   {
+    "t": 449.5,
+    "text": "Si la respuesta no está en tus fuentes, lo dice."
+   },
+   {
+    "t": 452.4,
+    "text": "Tu equipo cura las fuentes; la inteligencia artificial responde desde ellas."
+   },
+   {
+    "t": 458,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 460.5,
+    "text": "En RAG, ¿qué pasa primero?"
+   },
+   {
+    "t": 462.3,
+    "text": "¿El modelo responde y luego busca?"
+   },
+   {
+    "t": 464.6,
+    "text": "¿Se recuperan los pasajes y luego el modelo responde desde ellos?"
+   },
+   {
+    "t": 469.1,
+    "text": "¿O se reentrena el modelo con tus documentos?"
+   },
+   {
+    "t": 472.2,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 474.6,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 476.8,
+    "text": "Primero se recupera, después se genera."
+   },
+   {
+    "t": 479.6,
+    "text": "Y RAG no reentrena nada: el modelo es el mismo, lo único que cambia es lo que lee en cada pregunta."
+   },
+   {
+    "t": 487.5,
+    "text": "En resumen."
+   },
+   {
+    "t": 488.3,
+    "text": "Recuperar es buscar en tu base los bloques que responden, por significado y por palabras, con top ka y umbral."
+   },
+   {
+    "t": 496.1,
+    "text": "Aumentar es ponerlos en el contexto, con identificadores e instrucciones claras."
+   },
+   {
+    "t": 501.9,
+    "text": "Generar es redactar solo desde esos pasajes, citando cada dato, y decir no lo sé cuando no alcanzan."
+   },
+   {
+    "t": 508.9,
+    "text": "Sin reentrenar nada."
+   },
+   {
+    "t": 511.2,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 512.5,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: citas verificables."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 20,
+    "title": "Una pregunta de operación"
+   },
+   {
+    "t": 26,
+    "title": "Primero, buscar"
+   },
+   {
+    "t": 35,
+    "title": "Después, responder citando"
+   },
+   {
+    "t": 46,
+    "title": "Dos pasajes en una cita"
+   },
+   {
+    "t": 56,
+    "title": "Lo que trajo la búsqueda"
+   },
+   {
+    "t": 65,
+    "title": "Abrir y comprobar"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección RAG en una lección."
+   },
+   {
+    "t": 3.9,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.9,
+    "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+   },
+   {
+    "t": 20.1,
+    "text": "Le preguntamos: ¿qué temperatura debe tener la mercancía refrigerada al recibirla en bodega?"
+   },
+   {
+    "t": 26.4,
+    "text": "Así se ve RAG en Doctiling."
+   },
+   {
+    "t": 28.1,
+    "text": "Primero, el agente busca en tus documentos: arriba ves el paso, buscando en la base de conocimiento."
+   },
+   {
+    "t": 35.1,
+    "text": "Después arma el contexto con los mejores pasajes y responde citando: entre dos y ocho grados; si se supera el rango en medio grado, la mercancía se pone en cuarentena."
+   },
+   {
+    "t": 46.1,
+    "text": "Al pasar sobre la cita, aparece una lista con dos pasajes: Pasos tres y Pasos cuatro."
+   },
+   {
+    "t": 52.1,
+    "text": "La cita puede tener más de una fuente; eliges cuál abrir."
+   },
+   {
+    "t": 56.5,
+    "text": "En Consultados ves otros pasajes que trajo la búsqueda: el proyecto de bodega refrigerada, un alcance y la cláusula cinco, de seguros."
+   },
+   {
+    "t": 65.9,
+    "text": "Abrimos la cláusula cinco y se abre el contrato de transporte."
+   },
+   {
+    "t": 70.1,
+    "text": "En pantalla quedan sus cláusulas de vigencia, plazos de entrega y tarifas: nada sobre temperatura."
+   },
+   {
+    "t": 76.6,
+    "text": "Ese pasaje no quedó entre las fuentes de la respuesta."
+   },
+   {
+    "t": 80.7,
+    "text": "Eso es RAG en una lección: el agente busca primero en tus documentos, arma el contexto con los mejores pasajes y responde citando."
+   },
+   {
+    "t": 89.7,
+    "text": "Tu equipo cura las fuentes; la IA responde desde ellas."
+   },
+   {
+    "t": 93.6,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 20,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«¿Penalidad por retraso del CT-0412?»",
+     "text": "El modelo nunca leyó tu contrato. Si responde de memoria, inventa algo que suena razonable.",
+     "example": "«Suele ser del 10 %». El contrato real dice otra cosa, y nadie lo nota."
+    },
+    {
+     "type": "compare",
+     "title": "Dos caminos",
+     "left": {
+      "title": "Reentrenar el modelo",
+      "items": [
+       "Caro y lento",
+       "Cada cambio obliga a repetirlo",
+       "No dice de dónde sacó el dato"
+      ]
+     },
+     "right": {
+      "title": "Darle los pasajes al preguntar",
+      "items": [
+       "El modelo no se toca",
+       "Un documento nuevo sirve al instante",
+       "Cada dato puede citar su fuente"
+      ]
+     },
+     "win": "right",
+     "verdict": ""
+    },
+    {
+     "type": "definition",
+     "kicker": "Concepto",
+     "term": "RAG",
+     "text": "Retrieval-Augmented Generation: primero se recuperan los pasajes relevantes; después el modelo responde usando solo esos pasajes.",
+     "example": "Lewis y otros, 2020 · arXiv 2005.11401."
+    }
+   ]
+  },
+  {
+   "title": "Recuperar",
+   "t": 98,
+   "intro": "Buscar en tu base los bloques que responden la pregunta.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Antes de preguntar: indexar una vez",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Documentos",
+       "sub": "contratos, políticas, facturas"
+      },
+      {
+       "label": "Partir",
+       "sub": "bloques por estructura"
+      },
+      {
+       "label": "Embeddings",
+       "sub": "un vector por bloque"
+      },
+      {
+       "label": "Índice",
+       "sub": "vectores + texto completo"
+      }
+     ],
+     "links": [
+      {
+       "from": "Documentos",
+       "to": "Partir",
+       "label": ""
+      },
+      {
+       "from": "Partir",
+       "to": "Embeddings",
+       "label": ""
+      },
+      {
+       "from": "Embeddings",
+       "to": "Índice",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Recuperar bien",
+     "items": [
+      {
+       "k": "Por significado",
+       "v": "«días libres» encuentra la política de vacaciones."
+      },
+      {
+       "k": "Por palabras",
+       "v": "«CT-0412» o «FE-20931» se encuentran exactos."
+      },
+      {
+       "k": "Top-k + umbral",
+       "v": "pocos pasajes, y solo los que de verdad se parecen."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "table",
+     "title": "Recuperar: «¿Penalidad por retraso del CT-0412?»",
+     "cols": [
+      "Id",
+      "Fuente",
+      "Similitud",
+      "¿Llega al modelo?"
+     ],
+     "rows": [
+      [
+       "B7",
+       "CT-0412 · Cláusula 7",
+       "0,81",
+       "sí"
+      ],
+      [
+       "B9",
+       "CT-0412 · Cláusula 8",
+       "0,55",
+       "sí"
+      ],
+      [
+       "B31",
+       "Política de calidad",
+       "0,38",
+       "no: bajo el umbral"
+      ]
+     ],
+     "caption": "Valores ilustrativos."
+    }
+   ]
+  },
+  {
+   "title": "Aumentar",
+   "t": 165,
+   "intro": "Poner los pasajes en el contexto del modelo, junto con las instrucciones.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Qué recibe el modelo",
+     "items": [
+      {
+       "k": "Instrucciones",
+       "v": "responde solo con los pasajes, cita cada dato, y si no está, dilo."
+      },
+      {
+       "k": "Pasajes con id y fuente",
+       "v": "[B7] (CT-0412) Si la entrega se retrasa más de 48 horas…"
+      },
+      {
+       "k": "La pregunta",
+       "v": "al final, tal como la escribió la persona."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "code",
+     "title": "Armar el contexto",
+     "lang": "python",
+     "file": "rag.py",
+     "code": "def armar_prompt(pregunta, pasajes):\n    fuentes = \"\\n\".join(\n        f\"[{p['id']}] ({p['doc']}) {p['texto']}\" for p in pasajes)\n    return f\"\"\"Responde SOLO con los pasajes de abajo.\nCita el id de cada dato entre corchetes, por ejemplo [B7].\nSi los pasajes no responden la pregunta, di que no lo sabes.\n\nPASAJES:\n{fuentes}\n\nPREGUNTA: {pregunta}\"\"\"",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "El contexto que recibe el modelo",
+     "lines": [
+      "Responde SOLO con los pasajes de abajo.",
+      "Cita el id de cada dato entre corchetes, por ejemplo [B7].",
+      "Si los pasajes no responden la pregunta, di que no lo sabes.",
+      "",
+      "PASAJES:",
+      "[B7] (CT-0412) Si la entrega se retrasa más de 48 horas, el proveedor…",
+      "[B9] (CT-0412) Ruta | Tarifa por kg | Bogotá–Cali | 455 COP",
+      "",
+      "PREGUNTA: ¿Cuál es la penalidad por retraso del contrato CT-0412?"
+     ],
+     "caption": ""
+    },
+    {
+     "type": "compare",
+     "title": "Más contexto no es mejor contexto",
+     "left": {
+      "title": "Diez pasajes «por si acaso»",
+      "items": [
+       "Más tokens y más espera",
+       "El pasaje bueno, escondido en el ruido",
+       "Más material para mezclar mal"
+      ]
+     },
+     "right": {
+      "title": "Pocos pasajes buenos",
+      "items": [
+       "Solo lo que supera el umbral",
+       "Cada uno con id y fuente",
+       "Respuesta más precisa y verificable"
+      ]
+     },
+     "win": "right",
+     "verdict": ""
+    }
+   ]
+  },
+  {
+   "title": "Generar",
+   "t": 248,
+   "intro": "El modelo redacta desde los pasajes y cita de cuál sale cada dato.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Las tres reglas de una buena respuesta",
+     "items": [
+      {
+       "k": "Solo desde los pasajes",
+       "v": "lo que no está en el contexto no entra en la respuesta."
+      },
+      {
+       "k": "Cada dato con su cita",
+       "v": "[B7] dice de qué pasaje salió; quien lee puede comprobarlo."
+      },
+      {
+       "k": "Saber decir «no lo sé»",
+       "v": "si los pasajes no alcanzan, la respuesta honesta es esa."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "terminal",
+     "title": "La respuesta",
+     "lines": [
+      "PREGUNTA: ¿Cuál es la penalidad por retraso del contrato CT-0412?",
+      "",
+      "La penalidad es del 5 % del valor del flete [B7].",
+      "Solo aplica si la entrega se retrasa más de 48 horas [B7]."
+     ],
+     "caption": "Respuesta de ejemplo: la redacción cambia con cada modelo."
+    }
+   ]
+  },
+  {
+   "title": "Ejemplo práctico",
+   "t": 297,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "RAG de punta a punta",
+     "lang": "python",
+     "file": "rag.py",
+     "code": "import requests\n\ndef responder(pregunta):\n    pasajes = buscar(pregunta, k=4)              # 1. recuperar\n    if not pasajes:\n        return \"No encontré eso en los documentos.\"\n    prompt = armar_prompt(pregunta, pasajes)     # 2. aumentar\n    r = requests.post(\"http://localhost:11434/api/chat\", json={\n        \"model\": \"gemma3\", \"stream\": False,\n        \"messages\": [{\"role\": \"user\", \"content\": prompt}]})\n    return r.json()[\"message\"][\"content\"]        # 3. generar",
+     "caption": ""
+    },
+    {
+     "type": "diagram",
+     "title": "Recuperar → aumentar → generar",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿Penalidad del CT-0412?»"
+      },
+      {
+       "label": "Recuperar",
+       "sub": "top-k + umbral"
+      },
+      {
+       "label": "Aumentar",
+       "sub": "instrucciones + pasajes con id"
+      },
+      {
+       "label": "Generar",
+       "sub": "el LLM redacta"
+      },
+      {
+       "label": "Respuesta",
+       "sub": "con citas [B7]"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Recuperar",
+       "label": ""
+      },
+      {
+       "from": "Recuperar",
+       "to": "Aumentar",
+       "label": ""
+      },
+      {
+       "from": "Aumentar",
+       "to": "Generar",
+       "label": ""
+      },
+      {
+       "from": "Generar",
+       "to": "Respuesta",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "terminal",
+     "title": "Dos preguntas",
+     "lines": [
+      "$ ollama pull gemma3",
+      "$ python",
+      ">>> responder(\"¿Cuál es la penalidad por retraso del contrato CT-0412?\")",
+      "'La penalidad es del 5 % del valor del flete [B7]…'",
+      ">>> responder(\"¿Qué hay de almuerzo en el casino?\")",
+      "'No encontré eso en los documentos.'"
+     ],
+     "caption": "Sin pasajes sobre el umbral, el modelo ni siquiera se llama."
+    },
+    {
+     "type": "terminal",
+     "title": "Una respuesta que combina dos pasajes",
+     "lines": [
+      ">>> responder(\"Un envío Bogotá–Cali llegó 3 días tarde. ¿Qué cobramos?\")",
+      "'Tres días superan las 48 horas, así que aplica la penalidad",
+      " del 5 % del valor del flete [B7]. El flete de esa ruta se",
+      " calcula a 455 COP por kg [B9].'"
+     ],
+     "caption": "Respuesta de ejemplo: cada dato apunta al pasaje del que salió."
+    },
+    {
+     "type": "points",
+     "title": "RAG no reentrena nada",
+     "items": [
+      {
+       "k": "Documento nuevo",
+       "v": "se indexa y la siguiente pregunta ya lo encuentra."
+      },
+      {
+       "k": "Documento vencido",
+       "v": "se retira de la base y deja de aparecer."
+      },
+      {
+       "k": "El modelo",
+       "v": "es el mismo antes y después; solo cambia lo que lee."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "points",
+     "title": "Dónde falla un RAG",
+     "items": [
+      {
+       "k": "Recuperar",
+       "v": "el pasaje correcto nunca llega. Se arregla con mejores bloques y búsqueda híbrida."
+      },
+      {
+       "k": "Aumentar",
+       "v": "llega con mucho ruido. Se arregla con un umbral y menos pasajes."
+      },
+      {
+       "k": "Generar",
+       "v": "el modelo inventa o cita mal. Se arregla verificando las citas (siguiente lección)."
+      }
+     ],
+     "note": "Para saber cuál paso falla, se mide con preguntas reales."
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 487,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Recuperar: los bloques que responden (híbrida, top-k, umbral)",
+      "Aumentar: instrucciones + pasajes con id + pregunta",
+      "Generar: solo desde los pasajes, con cita, o «no lo sé»",
+      "RAG no reentrena: cambias las fuentes, no el modelo"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+  },
+  {
+   "t": 20,
+   "title": "Una pregunta de operación",
+   "text": "Le preguntamos: ¿qué temperatura debe tener la mercancía refrigerada al recibirla en bodega?"
+  },
+  {
+   "t": 26,
+   "title": "Primero, buscar",
+   "text": "Así se ve RAG en Doctiling. Primero, el agente busca en tus documentos: arriba ves el paso, buscando en la base de conocimiento."
+  },
+  {
+   "t": 35,
+   "title": "Después, responder citando",
+   "text": "Después arma el contexto con los mejores pasajes y responde citando: entre dos y ocho grados; si se supera el rango en medio grado, la mercancía se pone en cuarentena."
+  },
+  {
+   "t": 46,
+   "title": "Dos pasajes en una cita",
+   "text": "Al pasar sobre la cita, aparece una lista con dos pasajes: Pasos tres y Pasos cuatro. La cita puede tener más de una fuente; eliges cuál abrir."
+  },
+  {
+   "t": 56,
+   "title": "Lo que trajo la búsqueda",
+   "text": "En Consultados ves otros pasajes que trajo la búsqueda: el proyecto de bodega refrigerada, un alcance y la cláusula cinco, de seguros."
+  },
+  {
+   "t": 65,
+   "title": "Abrir y comprobar",
+   "text": "Abrimos la cláusula cinco y se abre el contrato de transporte. En pantalla quedan sus cláusulas de vigencia, plazos de entrega y tarifas: nada sobre temperatura. Ese pasaje no quedó entre las fuentes de la respuesta."
+  }
+ ]
+}

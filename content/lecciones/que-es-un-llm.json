@@ -1,0 +1,750 @@
+{
+ "id": "que-es-un-llm",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 47,
+    "title": "El siguiente token"
+   },
+   {
+    "t": 121,
+    "title": "Conocimiento congelado"
+   },
+   {
+    "t": 169,
+    "title": "Fluidez no es verdad"
+   },
+   {
+    "t": 213,
+    "title": "Demo"
+   },
+   {
+    "t": 284,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 301,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.2,
+    "text": "En este tutorial vamos a ver qué es un modelo de lenguaje, un LLM, por dentro: qué hace exactamente cuando te responde, de dónde sale lo que sabe, y por qué una respuesta muy bien escrita puede estar equivocada."
+   },
+   {
+    "t": 13.4,
+    "text": "Empecemos con una prueba real."
+   },
+   {
+    "t": 15.2,
+    "text": "Le dimos a un modelo pequeño y abierto este comienzo: según el contrato de Nortera Logística con Transportes Andinos, la tarifa por kilómetro es de."
+   },
+   {
+    "t": 24.2,
+    "text": "Ese contrato no existe."
+   },
+   {
+    "t": 25.6,
+    "text": "Y aun así, el modelo completó sin dudar: mil quinientos pesos."
+   },
+   {
+    "t": 29.5,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 30.5,
+    "text": "Primero, cómo genera texto un modelo, token a token."
+   },
+   {
+    "t": 34,
+    "text": "Segundo, de dónde sale lo que sabe y por qué está congelado."
+   },
+   {
+    "t": 38,
+    "text": "Tercero, por qué fluidez no es verdad, y cómo se corrige dándole fuentes."
+   },
+   {
+    "t": 42.9,
+    "text": "Luego una demo en Python, y al final cómo lo hace Doctiling."
+   },
+   {
+    "t": 47.2,
+    "text": "Vamos con el primer paso."
+   },
+   {
+    "t": 48.6,
+    "text": "Un LLM hace, en esencia, una sola cosa: dado un texto, calcula qué fragmento es más probable que venga después."
+   },
+   {
+    "t": 55.1,
+    "text": "A esos fragmentos se les llama tokens, y pueden ser una palabra o un pedazo de palabra."
+   },
+   {
+    "t": 60.9,
+    "text": "Míralo como un ciclo."
+   },
+   {
+    "t": 62.2,
+    "text": "Entra el texto hasta ahora: el plazo para pagar la factura es de treinta."
+   },
+   {
+    "t": 66.6,
+    "text": "El modelo lo lee completo y produce una probabilidad para cada token posible de su vocabulario."
+   },
+   {
+    "t": 73,
+    "text": "Se elige uno, en este caso días, se añade al texto, y el ciclo vuelve a empezar con el texto un poco más largo."
+   },
+   {
+    "t": 80,
+    "text": "Así, pieza a pieza, sale cada respuesta de un chat de inteligencia artificial."
+   },
+   {
+    "t": 86.5,
+    "text": "Para elegir el token, puedes tomar siempre el más probable: estable, pero repetitivo."
+   },
+   {
+    "t": 91.8,
+    "text": "O puedes sortear según las probabilidades, controlado por un parámetro llamado temperatura."
+   },
+   {
+    "t": 97.4,
+    "text": "Con temperatura baja, casi siempre sale lo más probable; con temperatura alta, el texto varía más."
+   },
+   {
+    "t": 104.4,
+    "text": "La pieza que hace posible todo esto es el Transformer, la arquitectura presentada en dos mil diecisiete en el artículo Attention Is All You Need."
+   },
+   {
+    "t": 112.7,
+    "text": "Su mecanismo de atención permite que, para predecir cada token, el modelo pese todas las palabras anteriores, no solo la última."
+   },
+   {
+    "t": 121.7,
+    "text": "Segundo paso."
+   },
+   {
+    "t": 122.4,
+    "text": "Si el modelo solo predice, ¿de dónde sale lo que parece saber?"
+   },
+   {
+    "t": 126.2,
+    "text": "Del entrenamiento, que explica tanto lo que sabe como lo que nunca va a saber."
+   },
+   {
+    "t": 132,
+    "text": "Durante el entrenamiento, el modelo lee enormes cantidades de texto, libros, páginas web y código, y practica una y otra vez predecir el siguiente token."
+   },
+   {
+    "t": 142.2,
+    "text": "Cada error ajusta sus parámetros."
+   },
+   {
+    "t": 144.4,
+    "text": "Al terminar, lo aprendido queda fijo en ellos."
+   },
+   {
+    "t": 147.5,
+    "text": "A partir de ahí, el modelo no aprende nada nuevo por usarlo."
+   },
+   {
+    "t": 152.2,
+    "text": "Eso deja dos huecos."
+   },
+   {
+    "t": 153.5,
+    "text": "Uno, la fecha de corte: lo que pasó después del entrenamiento no lo conoce."
+   },
+   {
+    "t": 158.4,
+    "text": "Y dos, más importante para una empresa: nunca vio tus documentos internos."
+   },
+   {
+    "t": 163.1,
+    "text": "El contrato que Nortera firmó ayer no estaba en ningún texto de entrenamiento."
+   },
+   {
+    "t": 169.1,
+    "text": "Tercer paso."
+   },
+   {
+    "t": 169.9,
+    "text": "Juntemos las dos ideas: el modelo escribe lo más probable y no conoce tus documentos."
+   },
+   {
+    "t": 175.2,
+    "text": "¿Qué pasa cuando le preguntas por ellos?"
+   },
+   {
+    "t": 178.6,
+    "text": "Pasa lo que vimos al inicio."
+   },
+   {
+    "t": 180.4,
+    "text": "Ante la tarifa de un contrato que no existe, lo más probable después de es de es una cifra con su moneda, y eso escribe."
+   },
+   {
+    "t": 187.9,
+    "text": "Ante la política de vacaciones de Nortera, contestó que cada empleado tiene derecho a quince días."
+   },
+   {
+    "t": 194,
+    "text": "Suena razonable."
+   },
+   {
+    "t": 195,
+    "text": "Pero no lo leyó en ninguna parte."
+   },
+   {
+    "t": 197.6,
+    "text": "La solución no es pedirle que recuerde mejor."
+   },
+   {
+    "t": 200.2,
+    "text": "Es cambiarle la tarea."
+   },
+   {
+    "t": 201.5,
+    "text": "Primero buscas en tus documentos los pasajes que responden la pregunta, por ejemplo la cláusula séptima del contrato."
+   },
+   {
+    "t": 208.1,
+    "text": "Luego se los entregas junto con la pregunta, y le pides que responda solo desde ahí."
+   },
+   {
+    "t": 213.8,
+    "text": "Pasemos a la práctica con un modelo abierto pequeño, Qwen dos punto cinco, de quinientos millones de parámetros, y la librería transformers de Hugging Face."
+   },
+   {
+    "t": 222.5,
+    "text": "Este código le pasa un texto y muestra los cinco tokens más probables para continuar."
+   },
+   {
+    "t": 228,
+    "text": "Este es el resultado real."
+   },
+   {
+    "t": 229.7,
+    "text": "Días se lleva el noventa y cinco por ciento."
+   },
+   {
+    "t": 232.5,
+    "text": "La misma palabra sin tilde, el dos por ciento."
+   },
+   {
+    "t": 235.5,
+    "text": "Y años o minutos quedan casi en cero."
+   },
+   {
+    "t": 237.9,
+    "text": "El modelo no sabe cuál es el plazo de tu factura: sabe que después de es de treinta casi siempre viene días."
+   },
+   {
+    "t": 245.8,
+    "text": "Ahora dejamos que genere solo."
+   },
+   {
+    "t": 247.6,
+    "text": "Con do sample en falso, toma siempre el token más probable."
+   },
+   {
+    "t": 251.3,
+    "text": "Le damos el comienzo sobre la tarifa del contrato con Transportes Andinos y le pedimos veinte tokens."
+   },
+   {
+    "t": 258.4,
+    "text": "Y aquí está: mil quinientos pesos, y sigue hablando de una ruta."
+   },
+   {
+    "t": 262.4,
+    "text": "Ninguna de esas cifras existe."
+   },
+   {
+    "t": 264.4,
+    "text": "No es un error del código: el modelo hizo lo que sabe hacer, continuar de la forma más probable."
+   },
+   {
+    "t": 271.4,
+    "text": "La versión correcta cambia el texto que entra."
+   },
+   {
+    "t": 274.2,
+    "text": "Le pasas el pasaje del contrato, le pides responder solo con él, y le das una salida honesta si no encuentra el dato."
+   },
+   {
+    "t": 281.3,
+    "text": "Ese patrón es la base de toda esta ruta."
+   },
+   {
+    "t": 284.7,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 286.3,
+    "text": "Doctiling no le pide al modelo que recuerde: le entrega los pasajes de tus documentos y le pide responder desde ellos."
+   },
+   {
+    "t": 293.4,
+    "text": "El modelo pone la redacción; tus documentos ponen los hechos."
+   },
+   {
+    "t": 297,
+    "text": "Y si la respuesta no está en tus fuentes, lo dice."
+   },
+   {
+    "t": 301.3,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 303.3,
+    "text": "¿Por qué un LLM no sabe lo que dice el contrato que firmaste ayer?"
+   },
+   {
+    "t": 307.4,
+    "text": "¿Porque el contrato es confidencial, porque su conocimiento viene del entrenamiento y no incluye tus documentos, o porque los modelos no leen español?"
+   },
+   {
+    "t": 316.7,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 318.4,
+    "text": "El modelo solo conoce lo que vio al entrenarse."
+   },
+   {
+    "t": 320.9,
+    "text": "Para tus documentos, hay que dárselos como contexto."
+   },
+   {
+    "t": 324.4,
+    "text": "En resumen."
+   },
+   {
+    "t": 325.1,
+    "text": "Un LLM genera texto token a token, eligiendo la continuación más probable."
+   },
+   {
+    "t": 330.3,
+    "text": "Lo que sabe viene de su entrenamiento, con fecha de corte, y no incluye tus documentos."
+   },
+   {
+    "t": 335.7,
+    "text": "Por eso una respuesta fluida puede ser falsa, y para trabajo serio se le dan fuentes."
+   },
+   {
+    "t": 341.9,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 343.1,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: tokens y ventana de contexto."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 8,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 20,
+    "title": "Una pregunta sobre tus datos"
+   },
+   {
+    "t": 29,
+    "title": "No responde de memoria"
+   },
+   {
+    "t": 38,
+    "title": "Los pasos que dio"
+   },
+   {
+    "t": 46,
+    "title": "Los hechos salen del acta"
+   },
+   {
+    "t": 60,
+    "title": "Más de una fuente"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección qué es un LLM, y qué no es."
+   },
+   {
+    "t": 4.7,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 8.8,
+    "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+   },
+   {
+    "t": 20.9,
+    "text": "Le preguntamos al agente algo que ningún modelo sabe de memoria: ¿qué decidió el comité ejecutivo sobre Transportes Andinos?"
+   },
+   {
+    "t": 29.4,
+    "text": "Un modelo de lenguaje, por sí solo, no conoce las actas de tu empresa."
+   },
+   {
+    "t": 33.8,
+    "text": "Por eso Doctiling no le pide que recuerde: primero busca en tus documentos."
+   },
+   {
+    "t": 38.8,
+    "text": "Arriba de la respuesta ves los pasos: buscó en la base de conocimiento y luego leyó el acta del comité ejecutivo de noviembre."
+   },
+   {
+    "t": 46.6,
+    "text": "Según el acta, el comité anotó siete entregas tarde en la ruta Funza Cali, y decidió pedir a compras revisar la cláusula nueve del contrato, y preparar el aviso de terminación si en diciembre hay más de dos retrasos."
+   },
+   {
+    "t": 60.3,
+    "text": "Al pasar sobre la cita, aparece una lista con dos fuentes: dos pasajes de la sección Desempeño de transportadores."
+   },
+   {
+    "t": 67.9,
+    "text": "La cita puede tener más de una fuente; eliges cuál abrir."
+   },
+   {
+    "t": 72.1,
+    "text": "Así trabaja un modelo de lenguaje dentro de Doctiling: el modelo pone la redacción, y tus documentos ponen los hechos."
+   },
+   {
+    "t": 80.1,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 13,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«…la tarifa por kilómetro es de 1.500 pesos»",
+     "text": "El contrato no existe. El modelo no lo sabe, y completa igual, con total fluidez.",
+     "example": "Salida real de un modelo abierto pequeño; la verás en la demo."
+    }
+   ]
+  },
+  {
+   "title": "El siguiente token",
+   "t": 47,
+   "intro": "Dado un texto, calcular qué fragmento es más probable que venga después.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "El ciclo de generación",
+     "caption": "Una respuesta de 200 palabras son cientos de vueltas de este ciclo.",
+     "nodes": [
+      {
+       "label": "Texto hasta ahora",
+       "sub": "«El plazo para pagar la factura es de 30»"
+      },
+      {
+       "label": "Modelo",
+       "sub": "lee todo el texto"
+      },
+      {
+       "label": "Probabilidades",
+       "sub": "días 0,95 · dias 0,02 · años 0,00"
+      },
+      {
+       "label": "Elegir un token",
+       "sub": "«días»"
+      },
+      {
+       "label": "Se añade al texto",
+       "sub": "y se repite el ciclo"
+      }
+     ],
+     "links": [
+      {
+       "from": "Texto hasta ahora",
+       "to": "Modelo",
+       "label": ""
+      },
+      {
+       "from": "Modelo",
+       "to": "Probabilidades",
+       "label": ""
+      },
+      {
+       "from": "Probabilidades",
+       "to": "Elegir un token",
+       "label": ""
+      },
+      {
+       "from": "Elegir un token",
+       "to": "Se añade al texto",
+       "label": ""
+      },
+      {
+       "from": "Se añade al texto",
+       "to": "Texto hasta ahora",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Cómo se elige el token",
+     "items": [
+      {
+       "k": "El más probable",
+       "v": "misma entrada, misma salida. Estable, pero repetitivo."
+      },
+      {
+       "k": "Sorteo con temperatura",
+       "v": "baja, casi siempre lo más probable; alta, más variación."
+      },
+      {
+       "k": "Ninguna opción consulta hechos",
+       "v": "solo eligen entre continuaciones probables."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "definition",
+     "kicker": "La arquitectura",
+     "term": "Transformer",
+     "text": "La atención deja que cada predicción tenga en cuenta todo el texto anterior, no solo la última palabra.",
+     "example": "Vaswani y otros, «Attention Is All You Need», 2017 · arxiv.org/abs/1706.03762"
+    }
+   ]
+  },
+  {
+   "title": "Conocimiento congelado",
+   "t": 121,
+   "intro": "Lo que sabe viene de su entrenamiento, con una fecha de corte.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Lo que nunca vio",
+     "caption": "No es un problema de inteligencia: esos datos nunca estuvieron ahí.",
+     "nodes": [
+      {
+       "label": "Texto de entrenamiento",
+       "sub": "libros, web, código… hasta una fecha"
+      },
+      {
+       "label": "Entrenamiento",
+       "sub": "predecir el siguiente token, miles de millones de veces"
+      },
+      {
+       "label": "Modelo congelado",
+       "sub": "lo aprendido queda fijo en sus parámetros"
+      },
+      {
+       "label": "Tus documentos",
+       "sub": "el contrato que firmaste ayer: nunca lo vio"
+      }
+     ],
+     "links": [
+      {
+       "from": "Texto de entrenamiento",
+       "to": "Entrenamiento",
+       "label": ""
+      },
+      {
+       "from": "Entrenamiento",
+       "to": "Modelo congelado",
+       "label": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fluidez no es verdad",
+   "t": 169,
+   "intro": "Una respuesta bien escrita puede estar equivocada.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "Fluido no significa verdadero",
+     "left": {
+      "title": "Lo que escribe",
+      "items": [
+       "«1.500 pesos por kilómetro»",
+       "«15 días de vacaciones»",
+       "Tono seguro, sin dudas"
+      ]
+     },
+     "right": {
+      "title": "De dónde sale",
+      "items": [
+       "De lo que suele seguir a «es de»",
+       "De textos parecidos que leyó",
+       "De ningún documento de Nortera"
+      ]
+     },
+     "win": "",
+     "verdict": "El modelo no distingue entre lo que sabe y lo que solo suena bien."
+    },
+    {
+     "type": "diagram",
+     "title": "Darle fuentes en vez de pedirle memoria",
+     "caption": "El modelo pone la redacción; los documentos ponen los hechos.",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿tarifa con Transportes Andinos?»"
+      },
+      {
+       "label": "Tus documentos",
+       "sub": "se buscan los pasajes"
+      },
+      {
+       "label": "Pasajes + pregunta",
+       "sub": "cláusula séptima del contrato"
+      },
+      {
+       "label": "Modelo",
+       "sub": "redacta desde los pasajes"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Tus documentos",
+       "label": ""
+      },
+      {
+       "from": "Tus documentos",
+       "to": "Pasajes + pregunta",
+       "label": ""
+      },
+      {
+       "from": "Pasajes + pregunta",
+       "to": "Modelo",
+       "label": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 213,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: ver las probabilidades",
+     "lang": "python",
+     "file": "siguiente.py",
+     "code": "from transformers import AutoTokenizer, AutoModelForCausalLM\nimport torch\n\nnombre = \"Qwen/Qwen2.5-0.5B\"\ntok = AutoTokenizer.from_pretrained(nombre)\nmodelo = AutoModelForCausalLM.from_pretrained(nombre)\n\ntexto = \"El plazo para pagar la factura es de 30\"\nids = tok(texto, return_tensors=\"pt\").input_ids\nwith torch.no_grad():\n    logits = modelo(ids).logits[0, -1]\ntop = torch.topk(torch.softmax(logits, dim=-1), 5)\nfor p, i in zip(top.values, top.indices):\n    print(f\"{tok.decode(i)!r:>12} {p:.2f}\")",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python siguiente.py",
+      "     ' días' 0.95",
+      "     ' dias' 0.02",
+      "     ' años' 0.00",
+      "  ' minutos' 0.00",
+      "      ' día' 0.00"
+     ],
+     "caption": "Salida real con Qwen2.5-0.5B; otro modelo da otras cifras."
+    },
+    {
+     "type": "code",
+     "title": "Dejar que complete",
+     "lang": "python",
+     "file": "siguiente.py",
+     "code": "texto = (\"Según el contrato de Nortera Logística con \"\n         \"Transportes Andinos, la tarifa por kilómetro es de\")\nids = tok(texto, return_tensors=\"pt\").input_ids\nout = modelo.generate(ids, max_new_tokens=20, do_sample=False)\nprint(tok.decode(out[0][ids.shape[1]:]))",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python siguiente.py",
+      " 1.500 pesos, y el precio por kilómetro de la ruta de N"
+     ],
+     "caption": "Salida real: una cifra inventada, escrita con total naturalidad."
+    },
+    {
+     "type": "code",
+     "title": "La misma pregunta, con fuente",
+     "lang": "text",
+     "file": "instrucciones.txt",
+     "code": "Responde SOLO con el contexto. Si el dato no está,\ndi «No lo encuentro en los documentos».\n\nContexto:\n[Contrato Transportes Andinos, cláusula séptima]\nLas tarifas por kilómetro se ajustarán una vez al año,\nen enero, según la variación del IPC del año anterior.\n\nPregunta: ¿cuál es la tarifa por kilómetro?",
+     "caption": "Aquí la respuesta correcta es: el pasaje no da la cifra."
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 324,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Un LLM predice el siguiente token, una y otra vez",
+      "Su conocimiento está congelado: fecha de corte y sin tus documentos",
+      "Fluidez no es verdad: puede inventar con total seguridad",
+      "Para trabajo serio, se le dan los pasajes como fuente"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 8,
+   "title": "Una base de ejemplo",
+   "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+  },
+  {
+   "t": 20,
+   "title": "Una pregunta sobre tus datos",
+   "text": "Le preguntamos al agente algo que ningún modelo sabe de memoria: ¿qué decidió el comité ejecutivo sobre Transportes Andinos?"
+  },
+  {
+   "t": 29,
+   "title": "No responde de memoria",
+   "text": "Un modelo de lenguaje, por sí solo, no conoce las actas de tu empresa. Por eso Doctiling no le pide que recuerde: primero busca en tus documentos."
+  },
+  {
+   "t": 38,
+   "title": "Los pasos que dio",
+   "text": "Arriba de la respuesta ves los pasos: buscó en la base de conocimiento y luego leyó el acta del comité ejecutivo de noviembre."
+  },
+  {
+   "t": 46,
+   "title": "Los hechos salen del acta",
+   "text": "Según el acta, el comité anotó siete entregas tarde en la ruta Funza Cali, y decidió pedir a compras revisar la cláusula nueve del contrato, y preparar el aviso de terminación si en diciembre hay más de dos retrasos."
+  },
+  {
+   "t": 60,
+   "title": "Más de una fuente",
+   "text": "Al pasar sobre la cita, aparece una lista con dos fuentes: dos pasajes de la sección Desempeño de transportadores. La cita puede tener más de una fuente; eliges cuál abrir."
+  }
+ ]
+}

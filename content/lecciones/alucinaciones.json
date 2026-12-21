@@ -1,0 +1,701 @@
+{
+ "id": "alucinaciones",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 48,
+    "title": "Qué es"
+   },
+   {
+    "t": 92,
+    "title": "Por qué ocurre"
+   },
+   {
+    "t": 147,
+    "title": "Anclaje y citas"
+   },
+   {
+    "t": 208,
+    "title": "Demo"
+   },
+   {
+    "t": 259,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 273,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.2,
+    "text": "En este tutorial vamos a ver por qué alucina un modelo de lenguaje: qué es exactamente una alucinación, por qué no es un fallo raro sino algo esperable, y cómo se construye un sistema que las reduce y las deja al descubierto."
+   },
+   {
+    "t": 14.2,
+    "text": "Empecemos con un caso real."
+   },
+   {
+    "t": 15.8,
+    "text": "En dos mil veintitrés, en Nueva York, dos abogados presentaron ante un juez federal un escrito con seis sentencias que no existían."
+   },
+   {
+    "t": 23.3,
+    "text": "Las había generado un chat de inteligencia artificial, con nombres, fechas y citas que sonaban perfectas."
+   },
+   {
+    "t": 29.3,
+    "text": "El juez los multó."
+   },
+   {
+    "t": 30.4,
+    "text": "Es el caso Mata contra Avianca."
+   },
+   {
+    "t": 32.6,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 33.6,
+    "text": "Primero, qué es una alucinación y qué formas toma."
+   },
+   {
+    "t": 36.8,
+    "text": "Segundo, por qué ocurre."
+   },
+   {
+    "t": 38.4,
+    "text": "Tercero, cómo se combate con anclaje, citas y un no sé honesto."
+   },
+   {
+    "t": 42.4,
+    "text": "Después una demo en Python que verifica citas, y al final cómo lo hace Doctiling."
+   },
+   {
+    "t": 48.3,
+    "text": "Vamos con el primer paso."
+   },
+   {
+    "t": 49.7,
+    "text": "La palabra alucinación suena a algo extraño o excepcional."
+   },
+   {
+    "t": 53.1,
+    "text": "En realidad describe algo muy concreto, y muy común."
+   },
+   {
+    "t": 56.7,
+    "text": "Una alucinación es contenido inventado, presentado con la misma seguridad que un dato real."
+   },
+   {
+    "t": 62.4,
+    "text": "Lo peligroso no es que sea falso; es que no se nota."
+   },
+   {
+    "t": 65.7,
+    "text": "Tiene el formato correcto, el tono correcto y las palabras correctas."
+   },
+   {
+    "t": 71,
+    "text": "En una empresa como Nortera Logística toma tres formas típicas."
+   },
+   {
+    "t": 76,
+    "text": "Una cifra: un plazo, un monto o un porcentaje que no está en ningún documento."
+   },
+   {
+    "t": 82.1,
+    "text": "Una cita: una cláusula o una sección que no existe."
+   },
+   {
+    "t": 86.1,
+    "text": "Y una norma: un artículo de ley o una política interna inventados."
+   },
+   {
+    "t": 92.6,
+    "text": "Segundo paso."
+   },
+   {
+    "t": 93.4,
+    "text": "Si sabemos que inventa, ¿por qué no lo arreglan y ya?"
+   },
+   {
+    "t": 96.8,
+    "text": "Porque la alucinación sale del mismo mecanismo que hace útil al modelo."
+   },
+   {
+    "t": 102.3,
+    "text": "Primera causa."
+   },
+   {
+    "t": 103.2,
+    "text": "Un modelo genera la continuación más probable."
+   },
+   {
+    "t": 106.1,
+    "text": "Si le preguntas por el plazo de pago de un contrato que nunca vio, lo más probable después de el plazo es de es un número con días."
+   },
+   {
+    "t": 114.4,
+    "text": "Y eso escribe, porque completar es lo único que sabe hacer."
+   },
+   {
+    "t": 118.9,
+    "text": "Segunda causa."
+   },
+   {
+    "t": 119.7,
+    "text": "Lo que vio muchas veces en el entrenamiento, como la capital de un país, lo reproduce bien."
+   },
+   {
+    "t": 125,
+    "text": "Lo que vio pocas veces, como el nombre de un proveedor pequeño o una resolución local, lo recuerda mal y lo mezcla con datos parecidos."
+   },
+   {
+    "t": 133.6,
+    "text": "Y tercera: en muchas evaluaciones, un no sé vale lo mismo que una respuesta equivocada, cero puntos."
+   },
+   {
+    "t": 139.8,
+    "text": "Un modelo que adivina saca mejor nota que uno que se abstiene."
+   },
+   {
+    "t": 143.8,
+    "text": "Por eso, por defecto, tiende a contestar algo."
+   },
+   {
+    "t": 147.4,
+    "text": "Tercer paso: cómo se combate."
+   },
+   {
+    "t": 149.3,
+    "text": "La idea central se llama anclaje, o grounding en inglés."
+   },
+   {
+    "t": 152.9,
+    "text": "En vez de pedirle al modelo que recuerde, le das el texto y le exiges que responda desde ahí."
+   },
+   {
+    "t": 159.6,
+    "text": "Míralo como un flujo."
+   },
+   {
+    "t": 160.9,
+    "text": "Llega la pregunta por el plazo de pago con Transportes Andinos."
+   },
+   {
+    "t": 164.8,
+    "text": "Primero se buscan los pasajes que hablan de eso, por ejemplo la cláusula sexta, con una etiqueta, pe uno."
+   },
+   {
+    "t": 171.3,
+    "text": "Luego el modelo responde solo desde ese pasaje y marca de dónde sale cada dato."
+   },
+   {
+    "t": 176.9,
+    "text": "Y el paso que casi todos olvidan: verificar."
+   },
+   {
+    "t": 179.5,
+    "text": "Cada cita de la respuesta se compara con los pasajes que de verdad se entregaron."
+   },
+   {
+    "t": 184.4,
+    "text": "Si cita algo que existe, la respuesta queda con un enlace a la fuente."
+   },
+   {
+    "t": 188.7,
+    "text": "Si cita algo que nunca leyó, esa cita se descarta."
+   },
+   {
+    "t": 192.6,
+    "text": "La última pieza es el no sé."
+   },
+   {
+    "t": 194.3,
+    "text": "Si los pasajes no responden la pregunta, un buen sistema lo dice: no lo encuentro en los documentos."
+   },
+   {
+    "t": 200.2,
+    "text": "Para quien usa la respuesta, un no sé honesto vale mucho más que un dato probable que alguien va a copiar en un correo."
+   },
+   {
+    "t": 208.3,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 209.7,
+    "text": "Primero, las instrucciones."
+   },
+   {
+    "t": 211.5,
+    "text": "Fíjate en tres reglas: responder solo con los pasajes, citar cada dato con su etiqueta entre corchetes, y una frase exacta para cuando el dato no está."
+   },
+   {
+    "t": 222.2,
+    "text": "Ahora la verificación, en Python puro, sin librerías externas."
+   },
+   {
+    "t": 226.1,
+    "text": "Tenemos los pasajes que se leyeron, pe uno y pe dos, y una respuesta del modelo."
+   },
+   {
+    "t": 231.3,
+    "text": "El código parte la respuesta en frases, saca las citas de cada una y marca como fuera toda frase sin cita, o con una cita que no se leyó."
+   },
+   {
+    "t": 240.7,
+    "text": "Y este es el resultado real."
+   },
+   {
+    "t": 242.5,
+    "text": "Las dos primeras frases pasan: citan pasajes que existen."
+   },
+   {
+    "t": 246.1,
+    "text": "La multa del cinco por ciento cita pe siete, que nadie leyó: fuera."
+   },
+   {
+    "t": 250.4,
+    "text": "Y la renovación automática no cita nada: fuera también."
+   },
+   {
+    "t": 253.8,
+    "text": "Lo inventado queda al descubierto sin que nadie tenga que revisarlo a mano."
+   },
+   {
+    "t": 259.5,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 261,
+    "text": "Cada respuesta de Doctiling cita el pasaje de donde sale el dato, para que lo compruebes con un clic."
+   },
+   {
+    "t": 266.8,
+    "text": "Si el agente cita algo que no leyó, esa cita se descarta."
+   },
+   {
+    "t": 270.1,
+    "text": "Y si la respuesta no está en tus fuentes, lo dice."
+   },
+   {
+    "t": 273.7,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 275.7,
+    "text": "¿Qué reduce más las alucinaciones sobre documentos internos?"
+   },
+   {
+    "t": 279.1,
+    "text": "¿Pedirle al modelo que no invente, darle los pasajes y exigir que cite de dónde sale cada dato, o usar un modelo más grande?"
+   },
+   {
+    "t": 286.9,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 288.6,
+    "text": "Pedirle que no invente no cambia el mecanismo, y un modelo más grande tampoco conoce tus documentos."
+   },
+   {
+    "t": 294.2,
+    "text": "Anclar la respuesta a fuentes y exigir la cita es lo que permite verificar y descartar lo inventado."
+   },
+   {
+    "t": 300.4,
+    "text": "En resumen."
+   },
+   {
+    "t": 301.1,
+    "text": "Una alucinación es una respuesta plausible pero falsa, dicha con seguridad."
+   },
+   {
+    "t": 306.1,
+    "text": "Ocurre porque el modelo completa sin fuente."
+   },
+   {
+    "t": 309,
+    "text": "Se combate con anclaje: pasajes, una cita por dato y la verificación de cada cita."
+   },
+   {
+    "t": 314.4,
+    "text": "Y un buen sistema prefiere decir no lo encuentro antes que inventar."
+   },
+   {
+    "t": 319.7,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 321.1,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: embeddings, el significado como coordenadas."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 19,
+    "title": "Una pregunta con trampa"
+   },
+   {
+    "t": 30,
+    "title": "Busca antes de responder"
+   },
+   {
+    "t": 38,
+    "title": "No inventa el contrato"
+   },
+   {
+    "t": 47,
+    "title": "Seis pasos antes de concluir"
+   },
+   {
+    "t": 62,
+    "title": "Ahora, la pregunta correcta"
+   },
+   {
+    "t": 68,
+    "title": "El dato, con su fuente"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección por qué alucina un modelo."
+   },
+   {
+    "t": 4.1,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.8,
+    "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+   },
+   {
+    "t": 19.7,
+    "text": "Le hacemos una pregunta con trampa: ¿qué penalidad tiene el contrato con Rápido Cordillera?"
+   },
+   {
+    "t": 25.2,
+    "text": "Ojo: en esta base solo hay un contrato de transporte, y no es con Rápido Cordillera."
+   },
+   {
+    "t": 30.7,
+    "text": "Un modelo que solo predice el texto más probable podría inventar una cifra creíble."
+   },
+   {
+    "t": 36.1,
+    "text": "Aquí el agente primero busca."
+   },
+   {
+    "t": 38.5,
+    "text": "Y responde: no hay ningún contrato con Rápido Cordillera en la base."
+   },
+   {
+    "t": 42.5,
+    "text": "Rápido Cordillera solo aparece en la tabla de envíos y en la de facturas."
+   },
+   {
+    "t": 47.4,
+    "text": "Si despliegas los pasos, ves que listó los documentos, buscó varias veces y leyó el acuerdo de tarifas."
+   },
+   {
+    "t": 53.2,
+    "text": "La penalidad del dos por ciento existe, pero es del contrato con Transportes Andinos, y el agente dice que no puede atribuirla a Rápido Cordillera."
+   },
+   {
+    "t": 62.1,
+    "text": "Ahora preguntamos por el contrato que sí existe: ¿y el contrato con Transportes Andinos?"
+   },
+   {
+    "t": 68.5,
+    "text": "Esta vez la respuesta trae el dato: el dos por ciento del valor del flete por cada día de retraso, hasta un máximo del diez por ciento."
+   },
+   {
+    "t": 77.2,
+    "text": "Y al final, las fuentes: el contrato con Transportes Andinos, y dos más."
+   },
+   {
+    "t": 82.4,
+    "text": "Así se frena una alucinación: cada respuesta cita el pasaje de donde sale el dato, para que lo compruebes con un clic."
+   },
+   {
+    "t": 90.4,
+    "text": "Y si el agente cita algo que no leyó, esa cita se descarta."
+   },
+   {
+    "t": 94.5,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 14,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Un caso real",
+     "term": "Seis sentencias que no existían",
+     "text": "Nombres de casos, fechas y citas textuales, todo plausible y todo inventado.",
+     "example": "Mata v. Avianca, tribunal federal de Nueva York, 2023: los abogados fueron sancionados."
+    }
+   ]
+  },
+  {
+   "title": "Qué es",
+   "t": 48,
+   "intro": "Una respuesta plausible pero falsa, dicha con total seguridad.",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Concepto",
+     "term": "Alucinación",
+     "text": "Contenido inventado presentado con seguridad: una cifra, una cita o una norma que no existe.",
+     "example": "«Según la cláusula novena, la multa por mora es del 5 %», en un contrato que no tiene cláusula novena."
+    },
+    {
+     "type": "points",
+     "title": "Tres formas típicas",
+     "items": [
+      {
+       "k": "Una cifra",
+       "v": "«el plazo de pago es de 45 días», cuando el contrato dice 30."
+      },
+      {
+       "k": "Una cita",
+       "v": "«según la cláusula novena…», en un contrato de ocho cláusulas."
+      },
+      {
+       "k": "Una norma",
+       "v": "una resolución o un artículo de política que nadie escribió."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Por qué ocurre",
+   "t": 92,
+   "intro": "No es un error raro: es lo que pasa cuando el modelo completa sin fuente.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Tres causas",
+     "items": [
+      {
+       "k": "Completa sin fuente",
+       "v": "escribe lo más probable, exista o no el dato."
+      },
+      {
+       "k": "Lo raro lo recuerda mal",
+       "v": "un dato que vio pocas veces se mezcla con otros parecidos."
+      },
+      {
+       "k": "Responder se premia",
+       "v": "muchas evaluaciones puntúan igual un «no sé» que un error."
+      }
+     ],
+     "note": "Por eso pedirle «no inventes» ayuda poco: no cambia el mecanismo."
+    }
+   ]
+  },
+  {
+   "title": "Anclaje y citas",
+   "t": 147,
+   "intro": "Obligar al modelo a responder desde un texto dado, citarlo y admitir cuando no está.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Verificar cada cita",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿plazo de pago con Transportes Andinos?»"
+      },
+      {
+       "label": "Buscar pasajes",
+       "sub": "P1 · cláusula sexta"
+      },
+      {
+       "label": "Modelo",
+       "sub": "responde solo desde P1 y cita [P1]"
+      },
+      {
+       "label": "Verificar citas",
+       "sub": "¿cada cita es un pasaje leído?"
+      },
+      {
+       "label": "Respuesta citada",
+       "sub": "un clic lleva al pasaje"
+      },
+      {
+       "label": "Cita inventada",
+       "sub": "se descarta"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Buscar pasajes",
+       "label": ""
+      },
+      {
+       "from": "Buscar pasajes",
+       "to": "Modelo",
+       "label": ""
+      },
+      {
+       "from": "Modelo",
+       "to": "Verificar citas",
+       "label": ""
+      },
+      {
+       "from": "Verificar citas",
+       "to": "Respuesta citada",
+       "label": "sí"
+      },
+      {
+       "from": "Verificar citas",
+       "to": "Cita inventada",
+       "label": "no"
+      }
+     ]
+    },
+    {
+     "type": "compare",
+     "title": "Dos sistemas ante la misma pregunta",
+     "left": {
+      "title": "Sin anclaje",
+      "items": [
+       "Responde de memoria",
+       "Inventa la cláusula si falta",
+       "No hay forma de verificar"
+      ]
+     },
+     "right": {
+      "title": "Con anclaje",
+      "items": [
+       "Responde desde pasajes",
+       "Cita cada dato",
+       "Dice «no lo encuentro» si falta"
+      ]
+     },
+     "win": "right",
+     "verdict": "OWASP incluye la desinformación entre los 10 riesgos de las aplicaciones con LLM."
+    }
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 208,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: instrucciones con anclaje",
+     "lang": "text",
+     "file": "instrucciones.txt",
+     "code": "Responde SOLO con los pasajes de abajo.\nDespués de cada dato, cita su pasaje: [P1], [P2]...\nSi la respuesta no está en los pasajes, responde:\n«No lo encuentro en los documentos».\n\n[P1] Cláusula sexta: pago a 30 días desde la radicación.\n[P2] Cláusula octava: póliza del 20 % del valor.\n\nPregunta: ¿cuáles son el plazo de pago y la multa por mora?",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Verificar las citas",
+     "lang": "python",
+     "file": "citas.py",
+     "code": "import re\n\nleidos = {\"P1\": \"Cláusula sexta: pago a 30 días desde la radicación.\",\n          \"P2\": \"Cláusula octava: póliza del 20 % del valor.\"}\nrespuesta = (\"El plazo de pago es de 30 días [P1]. \"\n             \"La póliza es del 20 % del valor [P2]. \"\n             \"La multa por mora es del 5 % [P7]. \"\n             \"El contrato se renueva solo.\")\nfor frase in re.split(r\"(?<=\\.)\\s+\", respuesta):\n    citas = re.findall(r\"\\[(P\\d+)\\]\", frase)\n    malas = [c for c in citas if c not in leidos]\n    estado = \"OK  \" if citas and not malas else \"FUERA\"\n    print(estado, frase, malas or \"\")",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python citas.py",
+      "OK   El plazo de pago es de 30 días [P1].",
+      "OK   La póliza es del 20 % del valor [P2].",
+      "FUERA La multa por mora es del 5 % [P7]. ['P7']",
+      "FUERA El contrato se renueva solo."
+     ],
+     "caption": "Comprobar que la cita existe no prueba que el pasaje diga eso: el clic a la fuente sigue siendo clave."
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 300,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Alucinación: plausible, segura y falsa",
+      "Ocurre cuando el modelo completa sin fuente",
+      "Anclaje: responder desde pasajes y citar cada dato",
+      "Verificar las citas y preferir «no lo encuentro» a inventar"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+  },
+  {
+   "t": 19,
+   "title": "Una pregunta con trampa",
+   "text": "Le hacemos una pregunta con trampa: ¿qué penalidad tiene el contrato con Rápido Cordillera? Ojo: en esta base solo hay un contrato de transporte, y no es con Rápido Cordillera."
+  },
+  {
+   "t": 30,
+   "title": "Busca antes de responder",
+   "text": "Un modelo que solo predice el texto más probable podría inventar una cifra creíble. Aquí el agente primero busca."
+  },
+  {
+   "t": 38,
+   "title": "No inventa el contrato",
+   "text": "Y responde: no hay ningún contrato con Rápido Cordillera en la base. Rápido Cordillera solo aparece en la tabla de envíos y en la de facturas."
+  },
+  {
+   "t": 47,
+   "title": "Seis pasos antes de concluir",
+   "text": "Si despliegas los pasos, ves que listó los documentos, buscó varias veces y leyó el acuerdo de tarifas. La penalidad del dos por ciento existe, pero es del contrato con Transportes Andinos, y el agente dice que no puede atribuirla a Rápido Cordillera."
+  },
+  {
+   "t": 62,
+   "title": "Ahora, la pregunta correcta",
+   "text": "Ahora preguntamos por el contrato que sí existe: ¿y el contrato con Transportes Andinos?"
+  },
+  {
+   "t": 68,
+   "title": "El dato, con su fuente",
+   "text": "Esta vez la respuesta trae el dato: el dos por ciento del valor del flete por cada día de retraso, hasta un máximo del diez por ciento. Y al final, las fuentes: el contrato con Transportes Andinos, y dos más."
+  }
+ ]
+}

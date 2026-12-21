@@ -1,0 +1,832 @@
+{
+ "id": "webhooks",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 59,
+    "title": "Webhook saliente"
+   },
+   {
+    "t": 114,
+    "title": "Firma"
+   },
+   {
+    "t": 213,
+    "title": "Idempotencia"
+   },
+   {
+    "t": 278,
+    "title": "SSRF"
+   },
+   {
+    "t": 350,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 379,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a ver los webhooks: cómo un agente de inteligencia artificial avisa a otros sistemas cuando pasa algo, y cómo recibir esos avisos sin que cualquiera en internet pueda engañarte."
+   },
+   {
+    "t": 12.4,
+    "text": "Vas a escribir código real en Python para firmar, verificar y procesar cada evento una sola vez."
+   },
+   {
+    "t": 19,
+    "text": "Empecemos con un caso concreto."
+   },
+   {
+    "t": 20.7,
+    "text": "En Nortera Logística, un agente revisa el inventario cada lunes y arma el pedido semanal de cajas."
+   },
+   {
+    "t": 25.9,
+    "text": "Pero el pedido tiene que llegar al sistema de compras."
+   },
+   {
+    "t": 28.7,
+    "text": "Ese sistema podría preguntar cada cinco minutos si hay algo nuevo."
+   },
+   {
+    "t": 32.3,
+    "text": "Es mucho más eficiente que el agente le avise justo cuando el pedido está listo."
+   },
+   {
+    "t": 36.5,
+    "text": "Eso es un webhook."
+   },
+   {
+    "t": 38.3,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 39.3,
+    "text": "Primero, el webhook saliente: el agente envía datos a tu sistema."
+   },
+   {
+    "t": 43.3,
+    "text": "Segundo, el webhook entrante y su firma, para saber quién te habla."
+   },
+   {
+    "t": 47.5,
+    "text": "Tercero, la idempotencia, porque los avisos se repiten."
+   },
+   {
+    "t": 50.9,
+    "text": "Cuarto, un riesgo poco conocido llamado SSRF."
+   },
+   {
+    "t": 54.4,
+    "text": "Y al final, cómo lo resuelve Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 59.1,
+    "text": "Vamos con el primer paso."
+   },
+   {
+    "t": 60.5,
+    "text": "Un webhook saliente es la forma más simple de que un agente actúe fuera de su base de conocimiento: no necesita conocer el sistema de destino por dentro, solo una dirección y el formato del mensaje."
+   },
+   {
+    "t": 72,
+    "text": "Mira el recorrido."
+   },
+   {
+    "t": 73,
+    "text": "Una tarea programada despierta al agente el lunes a las seis."
+   },
+   {
+    "t": 76.6,
+    "text": "El agente lee el inventario, calcula cuántas cajas faltan y arma el pedido."
+   },
+   {
+    "t": 81.5,
+    "text": "Luego usa una herramienta webhook, que hace un POST por HTTPS al sistema de compras con el pedido en JSON."
+   },
+   {
+    "t": 87.6,
+    "text": "El sistema de compras no sabe nada del agente: solo recibe un mensaje con un formato acordado, y responde con un código dos cero cero si lo aceptó."
+   },
+   {
+    "t": 96.9,
+    "text": "Este es el mensaje."
+   },
+   {
+    "t": 98.1,
+    "text": "Fíjate en tres cosas."
+   },
+   {
+    "t": 99.4,
+    "text": "Un identificador único del evento, que vamos a usar más adelante para no procesarlo dos veces."
+   },
+   {
+    "t": 105.2,
+    "text": "Un tipo, que dice qué pasó."
+   },
+   {
+    "t": 106.9,
+    "text": "Y los datos: la referencia del pedido y la cantidad de cajas."
+   },
+   {
+    "t": 110.7,
+    "text": "Un buen evento es pequeño y se explica solo."
+   },
+   {
+    "t": 114.2,
+    "text": "Segundo paso, y el más importante."
+   },
+   {
+    "t": 116.6,
+    "text": "Ahora ponte del otro lado: tú recibes el webhook."
+   },
+   {
+    "t": 120,
+    "text": "Tu dirección es pública, y cualquiera que la conozca puede enviarte un JSON que diga pago aprobado."
+   },
+   {
+    "t": 126.9,
+    "text": "Si le crees sin verificar, regalas el servicio."
+   },
+   {
+    "t": 130.8,
+    "text": "La solución es un secreto compartido."
+   },
+   {
+    "t": 133.2,
+    "text": "El emisor legítimo y tú conocen una clave que nunca viaja en el mensaje."
+   },
+   {
+    "t": 138,
+    "text": "Con ella, el emisor calcula una firma HMAC con SHA doscientos cincuenta y seis sobre el contenido."
+   },
+   {
+    "t": 144.4,
+    "text": "Quien no conoce el secreto no puede producir una firma válida, aunque copie el formato exacto."
+   },
+   {
+    "t": 151.7,
+    "text": "Este es el lado que firma."
+   },
+   {
+    "t": 153.3,
+    "text": "Seguimos la convención de Standard Webhooks, una especificación abierta que está en los recursos de la lección."
+   },
+   {
+    "t": 160.1,
+    "text": "Se firma el identificador, la marca de tiempo y el cuerpo, unidos por puntos."
+   },
+   {
+    "t": 164.9,
+    "text": "El resultado va en base sesenta y cuatro, con el prefijo de versión v1."
+   },
+   {
+    "t": 170.3,
+    "text": "Y este es el lado que recibe."
+   },
+   {
+    "t": 172.2,
+    "text": "Primero descarta los mensajes de hace más de cinco minutos, para que nadie reenvíe uno viejo que capturó."
+   },
+   {
+    "t": 179,
+    "text": "Luego recalcula la firma con su copia del secreto y la compara con compare digest, que tarda lo mismo acierte o falle, así no se puede adivinar la firma midiendo tiempos."
+   },
+   {
+    "t": 190,
+    "text": "Ojo: se firma el cuerpo tal como llegó, en bytes, antes de convertirlo a JSON."
+   },
+   {
+    "t": 195.8,
+    "text": "Probémoslo."
+   },
+   {
+    "t": 196.5,
+    "text": "Con el mensaje original, la verificación da verdadero."
+   },
+   {
+    "t": 200.2,
+    "text": "Si alguien cambia cuarenta cajas por cuatrocientas, da falso."
+   },
+   {
+    "t": 204.2,
+    "text": "Y si alguien intenta firmar con un secreto adivinado, también da falso."
+   },
+   {
+    "t": 209,
+    "text": "Cuando da falso, respondes con un error y no haces nada más."
+   },
+   {
+    "t": 213.7,
+    "text": "Tercer paso."
+   },
+   {
+    "t": 214.4,
+    "text": "Las redes fallan."
+   },
+   {
+    "t": 215.5,
+    "text": "Si el emisor no recibe tu respuesta a tiempo, vuelve a enviar el mismo evento, a veces varias veces."
+   },
+   {
+    "t": 221.8,
+    "text": "Eso es normal y está bien."
+   },
+   {
+    "t": 223.4,
+    "text": "El problema es si tu sistema crea el pedido dos veces, o activa dos meses de plan por un solo pago."
+   },
+   {
+    "t": 230.4,
+    "text": "La técnica se llama idempotencia, y se apoya en el identificador del evento."
+   },
+   {
+    "t": 235.4,
+    "text": "Guardas cada identificador en una tabla con clave primaria."
+   },
+   {
+    "t": 239.3,
+    "text": "Si el insert no inserta nada, el evento ya se procesó, y respondes que todo está bien sin repetir el efecto."
+   },
+   {
+    "t": 246.3,
+    "text": "Lo clave es la línea siete: registrar el evento y crear el pedido van en la misma transacción, todo o nada."
+   },
+   {
+    "t": 254.1,
+    "text": "Llamamos dos veces con el mismo evento."
+   },
+   {
+    "t": 257,
+    "text": "La primera dice procesado."
+   },
+   {
+    "t": 258.9,
+    "text": "La segunda dice repetido."
+   },
+   {
+    "t": 260.7,
+    "text": "Y en la tabla de pedidos hay exactamente uno."
+   },
+   {
+    "t": 264,
+    "text": "Dos consejos más: responde rápido, con un dos cero cero, y deja el trabajo pesado para después."
+   },
+   {
+    "t": 270.9,
+    "text": "Y si eres tú quien envía, reintenta con esperas cada vez más largas, no en un bucle sin pausa."
+   },
+   {
+    "t": 278.7,
+    "text": "Cuarto paso: el riesgo que más se olvida."
+   },
+   {
+    "t": 281.4,
+    "text": "Cuando dejas que el usuario escriba la URL de un webhook, tu servidor va a llamar a donde el usuario diga."
+   },
+   {
+    "t": 288.2,
+    "text": "Y tu servidor tiene acceso a lugares que el usuario no debería ver."
+   },
+   {
+    "t": 293.5,
+    "text": "Lo esperado es que la URL apunte a un servicio externo."
+   },
+   {
+    "t": 296.6,
+    "text": "Lo peligroso es que apunte a la red interna: a localhost, a una base de datos privada, o a la dirección de metadatos de la nube, ciento sesenta y nueve punto doscientos cincuenta y cuatro, que en muchos proveedores entrega credenciales."
+   },
+   {
+    "t": 309.8,
+    "text": "A eso se le llama falsificación de peticiones del lado del servidor."
+   },
+   {
+    "t": 314.6,
+    "text": "La defensa empieza validando."
+   },
+   {
+    "t": 316.4,
+    "text": "Solo aceptas HTTPS."
+   },
+   {
+    "t": 317.6,
+    "text": "Resuelves el nombre a sus direcciones IP, y rechazas cualquiera que no sea pública: loopback, redes privadas, link local."
+   },
+   {
+    "t": 325.3,
+    "text": "La librería estándar de Python ya sabe clasificarlas con is global."
+   },
+   {
+    "t": 330.2,
+    "text": "Pero validar no basta."
+   },
+   {
+    "t": 331.4,
+    "text": "Un atacante puede hacer que el nombre resuelva a una dirección pública al validar y a una privada al llamar, así que te conectas a la misma dirección que validaste."
+   },
+   {
+    "t": 340,
+    "text": "Una redirección puede llevar a la red interna, así que cada salto se vuelve a validar, y las cabeceras secretas no viajan al nuevo destino."
+   },
+   {
+    "t": 347.3,
+    "text": "Y toda llamada tiene un tiempo límite."
+   },
+   {
+    "t": 350,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 351.6,
+    "text": "Puedes crear una herramienta webhook que envía datos a tu propio servicio HTTPS, por ejemplo desde una tarea programada, como el pedido de Nortera."
+   },
+   {
+    "t": 360.5,
+    "text": "Las llamadas solo van por HTTPS, se bloquean las direcciones de redes privadas, las redirecciones no arrastran cabeceras secretas y hay tiempo límite."
+   },
+   {
+    "t": 369.6,
+    "text": "Y en sentido contrario, los avisos de pago que recibe Doctiling se aceptan solo con la firma verificada y sin procesar dos veces el mismo evento."
+   },
+   {
+    "t": 379.4,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 381.7,
+    "text": "Llega dos veces el mismo webhook de pago aprobado."
+   },
+   {
+    "t": 384.8,
+    "text": "¿Qué debe pasar?"
+   },
+   {
+    "t": 385.8,
+    "text": "¿Activar dos meses de plan, reconocer el evento repetido y procesarlo una sola vez, o rechazar ambos?"
+   },
+   {
+    "t": 393.2,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 395,
+    "text": "Los reintentos son normales, así que no tiene sentido rechazarlos."
+   },
+   {
+    "t": 399,
+    "text": "Con el identificador del evento reconoces el repetido, respondes que está bien y el efecto ocurre una sola vez."
+   },
+   {
+    "t": 406.2,
+    "text": "En resumen."
+   },
+   {
+    "t": 407,
+    "text": "Un webhook saliente es un POST con un JSON pequeño a una URL acordada."
+   },
+   {
+    "t": 412.1,
+    "text": "Quien recibe verifica la firma HMAC antes de creer, y descarta lo viejo."
+   },
+   {
+    "t": 417.3,
+    "text": "Cada evento se procesa una sola vez gracias a su identificador."
+   },
+   {
+    "t": 421.9,
+    "text": "Y si el usuario elige la URL, solo HTTPS, nada de redes internas, redirecciones con cuidado y tiempo límite."
+   },
+   {
+    "t": 430.4,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 431.7,
+    "text": "Marca esta lección como completada en doctiling punto academy."
+   },
+   {
+    "t": 435.1,
+    "text": "Con ella terminas la ruta de agentes, herramientas y MCP: ve por tu insignia."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Mis herramientas"
+   },
+   {
+    "t": 14,
+    "title": "Tipo Webhook"
+   },
+   {
+    "t": 38,
+    "title": "Cómo decide el agente"
+   },
+   {
+    "t": 50,
+    "title": "Solo HTTPS"
+   },
+   {
+    "t": 60,
+    "title": "El secreto, en el Llavero"
+   },
+   {
+    "t": 84,
+    "title": "Sin guardar"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de webhooks."
+   },
+   {
+    "t": 3.2,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7,
+    "text": "Estamos en Mis herramientas: tus webhooks, habilidades y recursos."
+   },
+   {
+    "t": 11.6,
+    "text": "Todavía no hay ninguna."
+   },
+   {
+    "t": 13.2,
+    "text": "Pulsamos Agregar."
+   },
+   {
+    "t": 14.8,
+    "text": "Se abre crear herramienta personalizada, en el tipo Webhook."
+   },
+   {
+    "t": 18.9,
+    "text": "Le damos un ID técnico, avisar retrasos, que es lo que verá el asistente; un nombre visible, avisar retrasos a operaciones; y una descripción para el agente: envía al tablero de operaciones de Nortera la lista de guías retrasadas."
+   },
+   {
+    "t": 34.2,
+    "text": "Úsala cuando el usuario pida avisar o escalar retrasos."
+   },
+   {
+    "t": 38.4,
+    "text": "El recuadro lo explica: el agente lee la descripción y el esquema de entrada para decidir cuándo llamar al webhook y qué enviar."
+   },
+   {
+    "t": 46.2,
+    "text": "Por eso la descripción tiene que ser clara y accionable."
+   },
+   {
+    "t": 50.2,
+    "text": "Después, la URL del webhook, que tiene que ser HTTPS: hooks punto nortera punto example, barra retrasos, con el método POST."
+   },
+   {
+    "t": 60.5,
+    "text": "Debajo, el esquema de entrada: los parámetros que el agente debe enviar."
+   },
+   {
+    "t": 65.5,
+    "text": "Y un header de autorización."
+   },
+   {
+    "t": 67.5,
+    "text": "Fíjate en el valor: no pegamos el token, escribimos Bearer y una referencia al Llavero, keychain punto CRM token."
+   },
+   {
+    "t": 75.2,
+    "text": "Los headers se guardan cifrados, y el token vive en tu Llavero."
+   },
+   {
+    "t": 79.6,
+    "text": "Más abajo, probar webhook permite enviar una muestra antes de crearlo."
+   },
+   {
+    "t": 84.9,
+    "text": "Esta vez no la creamos: cerramos el formulario y Mis herramientas sigue vacía."
+   },
+   {
+    "t": 91.3,
+    "text": "Así se crea un webhook: en Doctiling una herramienta webhook envía datos a tu propio servicio HTTPS, por ejemplo desde una tarea programada."
+   },
+   {
+    "t": 100.5,
+    "text": "Las llamadas solo van por HTTPS, se bloquean direcciones de redes privadas y hay tiempo límite."
+   },
+   {
+    "t": 106.7,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 19,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Concepto",
+     "term": "Webhook",
+     "text": "Una llamada HTTP que un sistema hace a otro cuando pasa algo: en vez de preguntar a cada rato, te avisan.",
+     "example": "El agente termina el pedido semanal y hace un POST con el JSON al sistema de compras."
+    }
+   ]
+  },
+  {
+   "title": "Webhook saliente",
+   "t": 59,
+   "intro": "Una URL, un JSON y un método: POST.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "El pedido semanal de Nortera",
+     "caption": "El destino solo conoce el contrato: la URL y la forma del JSON.",
+     "nodes": [
+      {
+       "label": "Tarea programada",
+       "sub": "cada lunes, 6:00"
+      },
+      {
+       "label": "Agente",
+       "sub": "lee el inventario y arma el pedido"
+      },
+      {
+       "label": "Herramienta webhook",
+       "sub": "POST con JSON + firma"
+      },
+      {
+       "label": "Sistema de compras",
+       "sub": "API de compras de Nortera"
+      }
+     ],
+     "links": [
+      {
+       "from": "Tarea programada",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Agente",
+       "to": "Herramienta webhook",
+       "label": ""
+      },
+      {
+       "from": "Herramienta webhook",
+       "to": "Sistema de compras",
+       "label": "HTTPS"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "El cuerpo del webhook",
+     "lang": "json",
+     "file": "pedido.json",
+     "code": "{\n  \"id\": \"evt_0193\",\n  \"tipo\": \"pedido.creado\",\n  \"data\": {\n    \"ref\": \"PED-0412\",\n    \"cajas\": 40,\n    \"bodega\": \"Medellín\"\n  }\n}",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Firma",
+   "t": 114,
+   "intro": "Una URL pública la puede llamar cualquiera: verifica la firma antes de creerle.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Quién puede llamar a tu URL",
+     "caption": "HMAC: un resumen del mensaje que solo puede calcular quien tiene el secreto.",
+     "nodes": [
+      {
+       "label": "Emisor legítimo",
+       "sub": "conoce el secreto"
+      },
+      {
+       "label": "Cualquiera en internet",
+       "sub": "no conoce el secreto"
+      },
+      {
+       "label": "URL pública",
+       "sub": "/webhooks/pagos"
+      },
+      {
+       "label": "¿Firma válida?",
+       "sub": "HMAC-SHA256 con el secreto"
+      }
+     ],
+     "links": [
+      {
+       "from": "Emisor legítimo",
+       "to": "URL pública",
+       "label": "firmado"
+      },
+      {
+       "from": "Cualquiera en internet",
+       "to": "URL pública",
+       "label": "sin firma"
+      },
+      {
+       "from": "URL pública",
+       "to": "¿Firma válida?",
+       "label": "antes de creerle"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "Firmar: identificador, tiempo y cuerpo",
+     "lang": "python",
+     "file": "firma.py",
+     "code": "import base64, hashlib, hmac\n\ndef firmar(secreto: bytes, msg_id: str, ts: str, cuerpo: bytes) -> str:\n    contenido = f\"{msg_id}.{ts}.\".encode() + cuerpo\n    mac = hmac.new(secreto, contenido, hashlib.sha256).digest()\n    return \"v1,\" + base64.b64encode(mac).decode()",
+     "caption": "Convención de Standard Webhooks (standardwebhooks.com)."
+    },
+    {
+     "type": "code",
+     "title": "Verificar antes de creer",
+     "lang": "python",
+     "file": "recibir.py",
+     "code": "import hmac, time\nfrom firma import firmar\n\ndef verificar(secreto: bytes, cab: dict, cuerpo: bytes) -> bool:\n    msg_id, ts = cab[\"webhook-id\"], cab[\"webhook-timestamp\"]\n    if abs(time.time() - int(ts)) > 300:  # más de 5 minutos\n        return False\n    esperada = firmar(secreto, msg_id, ts, cuerpo)\n    recibidas = cab[\"webhook-signature\"].split()\n    return any(hmac.compare_digest(esperada, f) for f in recibidas)",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python3 prueba.py",
+      "original:     True",
+      "alterado:     False",
+      "otro secreto: False"
+     ],
+     "caption": "Un solo byte distinto en el cuerpo y la firma ya no coincide."
+    }
+   ]
+  },
+  {
+   "title": "Idempotencia",
+   "t": 213,
+   "intro": "Los reintentos son normales: el efecto no se puede duplicar.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Idempotencia con SQLite",
+     "lang": "python",
+     "file": "procesar.py",
+     "code": "import sqlite3\ndb = sqlite3.connect(\"compras.db\")\ndb.execute(\"CREATE TABLE IF NOT EXISTS eventos (id TEXT PRIMARY KEY)\")\ndb.execute(\"CREATE TABLE IF NOT EXISTS pedidos (ref TEXT, cajas INT)\")\n\ndef procesar(evento: dict) -> str:\n    with db:  # una sola transacción: todo o nada\n        sql = \"INSERT OR IGNORE INTO eventos VALUES (?)\"\n        if db.execute(sql, (evento[\"id\"],)).rowcount == 0:\n            return \"repetido: no se hace nada\"\n        d = evento[\"data\"]\n        db.execute(\"INSERT INTO pedidos VALUES (?, ?)\", (d[\"ref\"], d[\"cajas\"]))\n    return \"procesado\"",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "El mismo evento, dos veces",
+     "lines": [
+      "$ python3 -c 'from procesar import *; ...'",
+      "procesado",
+      "repetido: no se hace nada",
+      "pedidos en la tabla: 1"
+     ],
+     "caption": "Mismo id de evento → un solo pedido."
+    }
+   ]
+  },
+  {
+   "title": "SSRF",
+   "t": 278,
+   "intro": "Server-Side Request Forgery: tu servidor hace la petición en nombre de quien escribió la URL.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Una URL, dos destinos posibles",
+     "caption": "Guía de prevención de SSRF de OWASP, en los recursos de la lección.",
+     "nodes": [
+      {
+       "label": "Usuario",
+       "sub": "escribe la URL del webhook"
+      },
+      {
+       "label": "Tu servidor",
+       "sub": "hace la llamada"
+      },
+      {
+       "label": "Servicio externo",
+       "sub": "compras.nortera.example"
+      },
+      {
+       "label": "Red interna",
+       "sub": "169.254.169.254 · 10.0.0.5 · localhost"
+      }
+     ],
+     "links": [
+      {
+       "from": "Usuario",
+       "to": "Tu servidor",
+       "label": ""
+      },
+      {
+       "from": "Tu servidor",
+       "to": "Servicio externo",
+       "label": "lo esperado"
+      },
+      {
+       "from": "Tu servidor",
+       "to": "Red interna",
+       "label": "lo peligroso"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "Validar el destino",
+     "lang": "python",
+     "file": "destino.py",
+     "code": "import ipaddress, socket\nfrom urllib.parse import urlparse\n\ndef url_segura(url: str) -> bool:\n    u = urlparse(url)\n    if u.scheme != \"https\" or not u.hostname:\n        return False\n    for *_, addr in socket.getaddrinfo(u.hostname, u.port or 443):\n        if not ipaddress.ip_address(addr[0]).is_global:\n            return False  # loopback, red privada, link-local...\n    return True",
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "Además de validar",
+     "items": [
+      {
+       "k": "Conecta a la IP que validaste",
+       "v": "evita que el DNS cambie entre la validación y la llamada (DNS rebinding)."
+      },
+      {
+       "k": "Redirecciones con cuidado",
+       "v": "cada salto se valida de nuevo y no arrastra cabeceras secretas."
+      },
+      {
+       "k": "Tiempo límite",
+       "v": "un destino lento no debe bloquear a tu agente."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 406,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Saliente: POST con un JSON pequeño a una URL acordada",
+      "Entrante: verifica la firma HMAC y la marca de tiempo antes de creer",
+      "Idempotencia: el id del evento evita efectos dobles",
+      "SSRF: solo HTTPS, sin redes internas, con tiempo límite"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Mis herramientas",
+   "text": "Estamos en Mis herramientas: tus webhooks, habilidades y recursos. Todavía no hay ninguna. Pulsamos Agregar."
+  },
+  {
+   "t": 14,
+   "title": "Tipo Webhook",
+   "text": "Se abre crear herramienta personalizada, en el tipo Webhook. Le damos un ID técnico, avisar retrasos, que es lo que verá el asistente; un nombre visible, avisar retrasos a operaciones; y una descripción para el agente: envía al tablero de operaciones de Nortera la lista de guías retrasadas. Úsala cuando el usuario pida avisar o escalar retrasos."
+  },
+  {
+   "t": 38,
+   "title": "Cómo decide el agente",
+   "text": "El recuadro lo explica: el agente lee la descripción y el esquema de entrada para decidir cuándo llamar al webhook y qué enviar. Por eso la descripción tiene que ser clara y accionable."
+  },
+  {
+   "t": 50,
+   "title": "Solo HTTPS",
+   "text": "Después, la URL del webhook, que tiene que ser HTTPS: hooks punto nortera punto example, barra retrasos, con el método POST."
+  },
+  {
+   "t": 60,
+   "title": "El secreto, en el Llavero",
+   "text": "Debajo, el esquema de entrada: los parámetros que el agente debe enviar. Y un header de autorización. Fíjate en el valor: no pegamos el token, escribimos Bearer y una referencia al Llavero, keychain punto CRM token. Los headers se guardan cifrados, y el token vive en tu Llavero. Más abajo, probar webhook permite enviar una muestra antes de crearlo."
+  },
+  {
+   "t": 84,
+   "title": "Sin guardar",
+   "text": "Esta vez no la creamos: cerramos el formulario y Mis herramientas sigue vacía."
+  }
+ ]
+}

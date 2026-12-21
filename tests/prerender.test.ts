@@ -26,6 +26,8 @@ describe.skipIf(!built)("pre-rendered dist/ (US4)", () => {
     const html = read(`/lecciones/${l.id}`);
     expect(html).toContain(l.concepts[0].term);
     expect(html).toContain("Así lo hace Doctiling");
+    expect(html).toContain("La lección, por escrito");
+    expect(html).toContain('<script type="application/json" id="lesson-extra">');
   });
 
   it("pathways carry Course JSON-LD", () => {

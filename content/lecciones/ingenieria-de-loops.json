@@ -1,0 +1,1046 @@
+{
+ "id": "ingenieria-de-loops",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 60,
+    "title": "El bucle"
+   },
+   {
+    "t": 157,
+    "title": "Presupuesto de pasos"
+   },
+   {
+    "t": 271,
+    "title": "Recordatorios y reintentos"
+   },
+   {
+    "t": 400,
+    "title": "Memoria"
+   },
+   {
+    "t": 463,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 490,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a construir el bucle de un agente: el ciclo de pensar, usar una herramienta, mirar el resultado y repetir."
+   },
+   {
+    "t": 8.4,
+    "text": "Y sobre todo, vamos a ver las tres decisiones que lo vuelven confiable: cuándo para, qué hace cuando algo falla y qué recuerda de la conversación."
+   },
+   {
+    "t": 18.3,
+    "text": "Empecemos con un caso real."
+   },
+   {
+    "t": 19.9,
+    "text": "En Nortera Logística, alguien de tesorería le pide al agente las facturas de Transportes Andes que vencen esta semana."
+   },
+   {
+    "t": 26.9,
+    "text": "El agente busca, lee, vuelve a buscar, y vuelve a buscar."
+   },
+   {
+    "t": 30.3,
+    "text": "A los dos minutos se corta en medio de una llamada a herramienta."
+   },
+   {
+    "t": 34.2,
+    "text": "La persona se queda sin respuesta, y nadie sabe qué hizo el agente."
+   },
+   {
+    "t": 38.8,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 39.8,
+    "text": "Primero, el bucle básico, con código en Python que puedes correr."
+   },
+   {
+    "t": 43.9,
+    "text": "Segundo, el presupuesto de pasos y por qué se cierran las herramientas al final."
+   },
+   {
+    "t": 48.9,
+    "text": "Tercero, cómo corregir al agente y cómo reintentar cuando falla un servicio."
+   },
+   {
+    "t": 53.6,
+    "text": "Cuarto, la memoria de la conversación."
+   },
+   {
+    "t": 55.9,
+    "text": "Y al final, cómo lo hace Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 60.3,
+    "text": "Primer paso."
+   },
+   {
+    "t": 61,
+    "text": "Un agente no es más que un bucle alrededor de un modelo de lenguaje."
+   },
+   {
+    "t": 65.2,
+    "text": "En cada vuelta, el modelo decide si necesita una herramienta o si ya puede responder."
+   },
+   {
+    "t": 70.3,
+    "text": "Este patrón se popularizó con el artículo ReAct, de dos mil veintidós, que combina razonar y actuar en la misma secuencia."
+   },
+   {
+    "t": 78.4,
+    "text": "Veámoslo con el caso de tesorería."
+   },
+   {
+    "t": 80.5,
+    "text": "Entra la pregunta."
+   },
+   {
+    "t": 81.6,
+    "text": "El modelo la lee y decide que no tiene el dato, así que necesita actuar."
+   },
+   {
+    "t": 86.7,
+    "text": "Pide una herramienta, buscar facturas, con el proveedor como argumento."
+   },
+   {
+    "t": 90.7,
+    "text": "Tu código, no el modelo, ejecuta la herramienta."
+   },
+   {
+    "t": 93.4,
+    "text": "Y el resultado vuelve al historial de mensajes como una observación."
+   },
+   {
+    "t": 98,
+    "text": "Con esa observación, el modelo vuelve a pensar."
+   },
+   {
+    "t": 100.9,
+    "text": "Puede pedir otra herramienta, y el ciclo se repite."
+   },
+   {
+    "t": 104,
+    "text": "O puede decidir que ya tiene lo necesario y responder con texto."
+   },
+   {
+    "t": 107.9,
+    "text": "Esa es la única salida natural del bucle: que el modelo deje de pedir herramientas."
+   },
+   {
+    "t": 112.8,
+    "text": "Por eso necesitamos más salidas, y las vamos a construir."
+   },
+   {
+    "t": 117.1,
+    "text": "Pasemos al código."
+   },
+   {
+    "t": 118.2,
+    "text": "Usamos el SDK de Anthropic para Python."
+   },
+   {
+    "t": 121,
+    "text": "Definimos una herramienta de ejemplo, buscar facturas, con datos ficticios de Nortera."
+   },
+   {
+    "t": 126.5,
+    "text": "Fíjate en la lista tools: cada herramienta tiene un nombre, una descripción que el modelo lee para decidir cuándo usarla, y un esquema de entrada en JSON Schema."
+   },
+   {
+    "t": 137.5,
+    "text": "Ahora el puente entre el modelo y tu código."
+   },
+   {
+    "t": 140.3,
+    "text": "La función ejecutar recibe el bloque que pidió el modelo, llama a la función real con sus argumentos y devuelve un tool result con el mismo identificador."
+   },
+   {
+    "t": 150.1,
+    "text": "Ese identificador es lo que le permite al modelo saber qué resultado corresponde a qué llamada."
+   },
+   {
+    "t": 157,
+    "text": "Segundo paso: decidir cuándo para."
+   },
+   {
+    "t": 159.3,
+    "text": "Un agente sin tope puede entrar en bucle: buscar lo mismo con otras palabras, una y otra vez."
+   },
+   {
+    "t": 165.6,
+    "text": "Cada vuelta cuesta tiempo y dinero."
+   },
+   {
+    "t": 168,
+    "text": "La primera regla de ingeniería es un presupuesto de pasos: un número máximo de vueltas por turno."
+   },
+   {
+    "t": 175.3,
+    "text": "Este es el bucle completo, en trece líneas."
+   },
+   {
+    "t": 178,
+    "text": "Un for con un máximo de seis pasos."
+   },
+   {
+    "t": 180.1,
+    "text": "En cada paso llamamos al modelo, guardamos su respuesta, y si no pidió herramientas, devolvemos el texto."
+   },
+   {
+    "t": 186.5,
+    "text": "Si pidió herramientas, las ejecutamos y agregamos los resultados como un nuevo mensaje."
+   },
+   {
+    "t": 191.8,
+    "text": "Fíjate en las líneas cinco y ocho: ahí está el truco."
+   },
+   {
+    "t": 195.5,
+    "text": "En el último paso, tool choice pasa a none."
+   },
+   {
+    "t": 197.7,
+    "text": "El modelo sigue viendo las herramientas, pero ya no puede llamarlas."
+   },
+   {
+    "t": 201.3,
+    "text": "Está obligado a responder con lo que encontró."
+   },
+   {
+    "t": 203.7,
+    "text": "Sin ese cierre, el turno puede terminar justo en una llamada a herramienta, y la persona se queda mirando una pantalla vacía."
+   },
+   {
+    "t": 210.9,
+    "text": "Para probarlo, al final del archivo armamos la conversación con un solo mensaje, la pregunta de tesorería, y llamamos a turno."
+   },
+   {
+    "t": 218,
+    "text": "Ojo: la lista de mensajes se modifica en el lugar."
+   },
+   {
+    "t": 220.8,
+    "text": "Al terminar, contiene toda la traza del turno, cada llamada y cada resultado, y eso es justo lo que vas a querer guardar para depurar y auditar."
+   },
+   {
+    "t": 229.8,
+    "text": "Así se ve una ejecución del caso de tesorería."
+   },
+   {
+    "t": 232.7,
+    "text": "En el paso uno, el modelo pide buscar las facturas de Transportes Andes."
+   },
+   {
+    "t": 237.3,
+    "text": "En el paso dos, responde con la factura FE dos cero nueve tres uno y su fecha de vencimiento."
+   },
+   {
+    "t": 243.1,
+    "text": "La traza tiene cuatro mensajes."
+   },
+   {
+    "t": 245,
+    "text": "Usó dos de los seis pasos: el tope casi nunca se toca, pero cuando se toca, protege a la persona."
+   },
+   {
+    "t": 251.9,
+    "text": "¿Cuántos pasos dar?"
+   },
+   {
+    "t": 253.1,
+    "text": "No hay número mágico."
+   },
+   {
+    "t": 254.4,
+    "text": "Mide cuántos pasos usan tus tareas reales y deja margen."
+   },
+   {
+    "t": 258,
+    "text": "Un tope muy bajo corta tareas legítimas; uno muy alto deja que el agente dé vueltas."
+   },
+   {
+    "t": 263.3,
+    "text": "Y registra cada turno que llega al tope: es la mejor señal de que una herramienta o una instrucción está mal diseñada."
+   },
+   {
+    "t": 271.5,
+    "text": "Tercer paso: qué hace el agente cuando algo sale mal."
+   },
+   {
+    "t": 274.8,
+    "text": "Hay dos fallas distintas."
+   },
+   {
+    "t": 276.4,
+    "text": "Una es del modelo: dice que hizo algo que no hizo, o responde sin citar."
+   },
+   {
+    "t": 281,
+    "text": "La otra es del mundo: un servicio externo no responde."
+   },
+   {
+    "t": 284.4,
+    "text": "Cada una tiene su remedio."
+   },
+   {
+    "t": 286.9,
+    "text": "Empecemos por el modelo."
+   },
+   {
+    "t": 288.4,
+    "text": "Un error clásico: el agente responde listo, actualicé la fecha de pago, pero nunca llamó a la herramienta de escritura."
+   },
+   {
+    "t": 296.2,
+    "text": "Es una promesa vacía."
+   },
+   {
+    "t": 297.6,
+    "text": "Como tu código ve todas las llamadas, puede detectarla: el texto dice que hubo un cambio y el registro dice que no."
+   },
+   {
+    "t": 306.1,
+    "text": "Este fragmento va dentro del bucle, en lugar del return."
+   },
+   {
+    "t": 309.8,
+    "text": "Si el texto suena a cambio hecho, no hubo escritura y aún quedan recordatorios, agregamos un mensaje que le explica el problema y damos otra vuelta."
+   },
+   {
+    "t": 319.5,
+    "text": "Fíjate en el límite: máximo dos recordatorios por turno."
+   },
+   {
+    "t": 323.1,
+    "text": "Sin límite, el corrector también podría entrar en bucle."
+   },
+   {
+    "t": 327.6,
+    "text": "La misma idea sirve para las citas."
+   },
+   {
+    "t": 329.8,
+    "text": "Si el agente leyó documentos o la web y responde sin citar ninguna fuente, el sistema lo detecta y le pide que cite o que diga que no encontró soporte."
+   },
+   {
+    "t": 339.1,
+    "text": "El recordatorio no es un castigo."
+   },
+   {
+    "t": 341.2,
+    "text": "Es una segunda oportunidad, con límite."
+   },
+   {
+    "t": 344.2,
+    "text": "Ahora la falla del mundo."
+   },
+   {
+    "t": 345.7,
+    "text": "En tareas en segundo plano, como un reporte que corre cada mañana, un servicio puede no responder por un momento."
+   },
+   {
+    "t": 352.7,
+    "text": "Reintentar de inmediato suele empeorarlo."
+   },
+   {
+    "t": 355.3,
+    "text": "La práctica estándar es esperar cada vez más: espera exponencial, con un poco de azar para no reintentar todos al mismo tiempo."
+   },
+   {
+    "t": 363.7,
+    "text": "Así se reparte el tiempo."
+   },
+   {
+    "t": 365.2,
+    "text": "El primer reintento espera unos dos segundos, el segundo cuatro, el tercero ocho."
+   },
+   {
+    "t": 369.9,
+    "text": "Si el cuarto intento también falla, se rinde y deja el error registrado."
+   },
+   {
+    "t": 374.1,
+    "text": "Y hay un tope de tiempo total: si la siguiente espera se pasaría del minuto, también se rinde."
+   },
+   {
+    "t": 380.2,
+    "text": "Un detalle crítico: si la tarea escribe, reintentar puede duplicar."
+   },
+   {
+    "t": 384.2,
+    "text": "Imagina que el agente registra un pago, el servicio responde tarde y tú reintentas."
+   },
+   {
+    "t": 389.3,
+    "text": "Ahora hay dos pagos."
+   },
+   {
+    "t": 390.5,
+    "text": "Por eso las tareas en segundo plano llevan, además, un tope de escrituras por ejecución, y las escrituras deben poder repetirse sin efecto doble."
+   },
+   {
+    "t": 400,
+    "text": "Cuarto paso: qué recuerda el agente."
+   },
+   {
+    "t": 402.1,
+    "text": "El modelo no tiene memoria propia."
+   },
+   {
+    "t": 404.1,
+    "text": "Lo único que sabe de la conversación es lo que le envías en cada llamada."
+   },
+   {
+    "t": 408.3,
+    "text": "Enviar todo el historial funciona al principio, pero cada turno cuesta más, se vuelve lento y al final no cabe."
+   },
+   {
+    "t": 415.6,
+    "text": "La técnica más usada combina dos cosas."
+   },
+   {
+    "t": 418,
+    "text": "Supongamos una conversación de veinte turnos con tesorería de Nortera."
+   },
+   {
+    "t": 422.3,
+    "text": "Los turnos más viejos, del uno al dieciséis, se resumen una sola vez: qué proveedor, qué se decidió, qué quedó pendiente."
+   },
+   {
+    "t": 430.5,
+    "text": "Y los últimos turnos, del diecisiete al veinte, van completos, palabra por palabra, porque ahí está el detalle de lo que se habla ahora."
+   },
+   {
+    "t": 438,
+    "text": "El contexto final es el resumen más esos turnos recientes."
+   },
+   {
+    "t": 441.3,
+    "text": "El agente recuerda lo importante sin pagar por todo el historial."
+   },
+   {
+    "t": 445.7,
+    "text": "Dos cuidados."
+   },
+   {
+    "t": 446.4,
+    "text": "Corta por turnos completos, nunca a la mitad: si separas una llamada a herramienta de su resultado, la conversación queda inválida."
+   },
+   {
+    "t": 454.1,
+    "text": "Y el resumen debe guardar hechos verificables, como números de factura y fechas, no impresiones."
+   },
+   {
+    "t": 459.8,
+    "text": "Un resumen vago produce un agente que inventa."
+   },
+   {
+    "t": 463.5,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 465.2,
+    "text": "Cada turno del agente tiene un límite de pasos, y en el último se le cierran las herramientas para que responda."
+   },
+   {
+    "t": 472.2,
+    "text": "Si promete un cambio que no hizo, o leyó la web y no cita, recibe un recordatorio, máximo dos por turno."
+   },
+   {
+    "t": 478.8,
+    "text": "Las tareas programadas tienen sus propios topes de pasos, tiempo, escrituras y reintentos."
+   },
+   {
+    "t": 484.5,
+    "text": "Y la memoria son los últimos turnos completos más un resumen de los anteriores."
+   },
+   {
+    "t": 490.7,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 492.6,
+    "text": "¿Por qué cerrar las herramientas en el último paso?"
+   },
+   {
+    "t": 495.5,
+    "text": "¿Para ahorrar dinero en la API, para que el agente responda con lo que tiene en vez de cortarse a mitad de una acción, o porque las herramientas fallan al final?"
+   },
+   {
+    "t": 504.5,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 507.1,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 508.8,
+    "text": "Sin ese cierre, el turno puede acabar en una llamada a herramienta y la persona se queda sin respuesta."
+   },
+   {
+    "t": 514.6,
+    "text": "Cerrar las herramientas obliga al agente a entregar lo que encontró y a decir qué le faltó."
+   },
+   {
+    "t": 520.6,
+    "text": "En resumen."
+   },
+   {
+    "t": 521.3,
+    "text": "Un agente es un bucle de pensar, actuar y observar."
+   },
+   {
+    "t": 524.6,
+    "text": "El presupuesto de pasos lo detiene, y cerrar las herramientas al final garantiza una respuesta."
+   },
+   {
+    "t": 530.8,
+    "text": "Los recordatorios corrigen promesas vacías y respuestas sin fuentes, siempre con límite."
+   },
+   {
+    "t": 536.4,
+    "text": "Los reintentos esperan cada vez más y respetan topes."
+   },
+   {
+    "t": 539.9,
+    "text": "Y la memoria combina un resumen con los últimos turnos completos."
+   },
+   {
+    "t": 544.9,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 546.2,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: skills, cómo enseñarle a un agente a trabajar."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 8,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 18,
+    "title": "Cruzar dos fuentes"
+   },
+   {
+    "t": 27,
+    "title": "El bucle en marcha"
+   },
+   {
+    "t": 39,
+    "title": "La respuesta: cero"
+   },
+   {
+    "t": 53,
+    "title": "Cuatro pasos"
+   },
+   {
+    "t": 65,
+    "title": "Señala el contraste"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección sobre el bucle del agente."
+   },
+   {
+    "t": 4.3,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 8.2,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 13.1,
+    "text": "Esta vez le pedimos al agente una tarea que no se resuelve con una sola búsqueda."
+   },
+   {
+    "t": 18.7,
+    "text": "Cruza el acta del comité con la tabla de envíos: ¿cuántas entregas de Transportes Andinos a Cali van retrasadas en diciembre?"
+   },
+   {
+    "t": 27.5,
+    "text": "Para resolverlo, el agente entra en un bucle: da un paso con una herramienta, mira el resultado y decide el siguiente."
+   },
+   {
+    "t": 35.1,
+    "text": "Mientras trabaja, ves el paso en curso y cuántos lleva."
+   },
+   {
+    "t": 39.1,
+    "text": "Responde: cero."
+   },
+   {
+    "t": 40.1,
+    "text": "En la tabla de envíos, Transportes Andinos a Cali tiene tres envíos en diciembre de dos mil veintiséis, y ninguno está retrasado."
+   },
+   {
+    "t": 49.5,
+    "text": "La fuente es la tabla, con una consulta SQL."
+   },
+   {
+    "t": 53.2,
+    "text": "Si despliegas los pasos, ves el bucle completo: cuatro pasos."
+   },
+   {
+    "t": 57.3,
+    "text": "Primero lee el acta del comité."
+   },
+   {
+    "t": 59.5,
+    "text": "Después, las columnas de la tabla de envíos."
+   },
+   {
+    "t": 62.5,
+    "text": "Y luego consulta la tabla dos veces."
+   },
+   {
+    "t": 65.4,
+    "text": "Además, señala un contraste: el acta reporta siete entregas tarde en el trimestre en la ruta Funza Cali, pero la tabla solo suma cinco retrasos entre septiembre y noviembre."
+   },
+   {
+    "t": 76.5,
+    "text": "El acta y la tabla no cuadran, y el agente lo dice."
+   },
+   {
+    "t": 80.2,
+    "text": "Y el bucle no corre sin freno: en Doctiling cada turno del agente tiene un límite de pasos, y en el último se le cierran las herramientas para que responda."
+   },
+   {
+    "t": 90.5,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 18,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "Un bucle sin reglas",
+     "text": "Un agente que no sabe cuándo parar puede dar vueltas, gastar de más y cortarse a mitad de una acción.",
+     "example": "Tesorería pregunta por las facturas de Transportes Andes y el turno termina sin respuesta."
+    }
+   ]
+  },
+  {
+   "title": "El bucle",
+   "t": 60,
+   "intro": "Patrón ReAct (Yao et al., 2022): razonar y actuar en la misma secuencia.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Repetir o responder",
+     "caption": "La única salida natural: que el modelo deje de pedir herramientas.",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿Qué vence de Transportes Andes?»"
+      },
+      {
+       "label": "Pensar",
+       "sub": "el modelo decide el siguiente paso"
+      },
+      {
+       "label": "Actuar",
+       "sub": "llama a buscar_facturas"
+      },
+      {
+       "label": "Observar",
+       "sub": "el resultado vuelve al historial"
+      },
+      {
+       "label": "Respuesta",
+       "sub": "cuando ya no pide herramientas"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Pensar",
+       "label": ""
+      },
+      {
+       "from": "Pensar",
+       "to": "Actuar",
+       "label": "llamada"
+      },
+      {
+       "from": "Actuar",
+       "to": "Observar",
+       "label": ""
+      },
+      {
+       "from": "Observar",
+       "to": "Pensar",
+       "label": "repetir"
+      },
+      {
+       "from": "Observar",
+       "to": "Respuesta",
+       "label": "fin"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "Una herramienta de ejemplo",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "import json, anthropic\n\nclient = anthropic.Anthropic()   # lee ANTHROPIC_API_KEY\nMODELO = \"claude-sonnet-5-5\"\n\ndef buscar_facturas(proveedor):\n    datos = {\"Transportes Andes\": [\"FE-20931 vence 2026-12-23\"]}\n    return datos.get(proveedor, [])\n\nTOOLS = [{\"name\": \"buscar_facturas\",\n          \"description\": \"Facturas pendientes de un proveedor\",\n          \"input_schema\": {\"type\": \"object\", \"required\": [\"proveedor\"],\n              \"properties\": {\"proveedor\": {\"type\": \"string\"}}}}]",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Ejecutar lo que pide el modelo",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "def ejecutar(bloque):\n    salida = buscar_facturas(**bloque.input)\n    return {\"type\": \"tool_result\",\n            \"tool_use_id\": bloque.id,\n            \"content\": json.dumps(salida, ensure_ascii=False)}",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Presupuesto de pasos",
+   "t": 157,
+   "intro": "Un tope de vueltas por turno, y una salida garantizada en la última.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "El bucle con tope de pasos",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "MAX_PASOS = 6\n\ndef turno(mensajes):\n    for paso in range(MAX_PASOS):\n        ultimo = paso == MAX_PASOS - 1\n        r = client.messages.create(\n            model=MODELO, max_tokens=1024, messages=mensajes, tools=TOOLS,\n            tool_choice={\"type\": \"none\" if ultimo else \"auto\"})\n        mensajes.append({\"role\": \"assistant\", \"content\": r.content})\n        if r.stop_reason != \"tool_use\":\n            return r.content[0].text\n        resultados = [ejecutar(b) for b in r.content if b.type == \"tool_use\"]\n        mensajes.append({\"role\": \"user\", \"content\": resultados})",
+     "caption": ""
+    },
+    {
+     "type": "compare",
+     "title": "El último paso",
+     "left": {
+      "title": "Sin cierre",
+      "items": [
+       "El tope corta a mitad de una llamada",
+       "No hay texto para la persona",
+       "Nadie sabe qué alcanzó a hacer"
+      ]
+     },
+     "right": {
+      "title": "Con cierre",
+      "items": [
+       "Herramientas cerradas en el último paso",
+       "Responde con lo que encontró",
+       "Dice qué le faltó revisar"
+      ]
+     },
+     "win": "right",
+     "verdict": "El tope no es para cortar: es para obligar a responder."
+    },
+    {
+     "type": "code",
+     "title": "Correr un turno",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "if __name__ == \"__main__\":\n    mensajes = [{\"role\": \"user\", \"content\":\n                 \"¿Qué facturas de Transportes Andes vencen pronto?\"}]\n    print(turno(mensajes))\n    print(len(mensajes), \"mensajes en la traza\")",
+     "caption": "La traza completa queda en mensajes: guárdala para auditar."
+    },
+    {
+     "type": "terminal",
+     "title": "Una ejecución",
+     "lines": [
+      "$ python agente.py",
+      "Transportes Andes tiene una factura pendiente:",
+      "FE-20931, que vence el 23 de diciembre de 2026.",
+      "4 mensajes en la traza",
+      "",
+      "traza: user · assistant (tool_use) · user (tool_result) · assistant"
+     ],
+     "caption": "Dos pasos de seis: el tope está para el caso raro."
+    },
+    {
+     "type": "points",
+     "title": "Cómo elegir el tope",
+     "items": [
+      {
+       "k": "Mide antes de fijarlo",
+       "v": "cuenta los pasos de tus tareas reales y deja margen."
+      },
+      {
+       "k": "Ni muy bajo ni muy alto",
+       "v": "bajo corta tareas válidas; alto deja dar vueltas."
+      },
+      {
+       "k": "Registra cada turno que llega al tope",
+       "v": "suele delatar una herramienta mal diseñada."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Recordatorios y reintentos",
+   "t": 271,
+   "intro": "Corregir al modelo cuando se equivoca, y reintentar cuando falla el servicio.",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Promesa sin acción",
+     "term": "«Listo, actualicé la fecha de pago»",
+     "text": "El texto afirma un cambio, pero en el registro del turno no hay ninguna llamada de escritura.",
+     "example": "Tu código ve cada llamada: puede comparar lo que el agente dice con lo que hizo."
+    },
+    {
+     "type": "code",
+     "title": "Un recordatorio correctivo",
+     "lang": "python",
+     "file": "agente.py",
+     "code": "PROMESA = re.compile(r\"\\b(actualicé|guardé|registré|envié)\\b\", re.I)\n\nif r.stop_reason != \"tool_use\":\n    texto = r.content[0].text\n    if PROMESA.search(texto) and not escribio and recordatorios < 2:\n        recordatorios += 1\n        mensajes.append({\"role\": \"user\", \"content\":\n            \"Dijiste que hiciste un cambio, pero no llamaste ninguna \"\n            \"herramienta de escritura. Hazlo ahora o corrige tu respuesta.\"})\n        continue\n    return texto",
+     "caption": "escribio se marca en True cuando se ejecuta una herramienta de escritura."
+    },
+    {
+     "type": "points",
+     "title": "Qué vale la pena vigilar",
+     "items": [
+      {
+       "k": "Promete y no hace",
+       "v": "dice que cambió algo y no hay escritura en el registro."
+      },
+      {
+       "k": "Responde sin fuentes",
+       "v": "leyó documentos o la web y no cita nada."
+      },
+      {
+       "k": "Siempre con límite",
+       "v": "una o dos oportunidades por turno, nunca infinitas."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "code",
+     "title": "Reintentos con espera exponencial",
+     "lang": "python",
+     "file": "reintentos.py",
+     "code": "import random, time\n\ndef con_reintentos(fn, intentos=4, base=2.0, tope_s=60):\n    inicio = time.monotonic()\n    for i in range(intentos):\n        try:\n            return fn()\n        except TimeoutError:\n            espera = base * 2 ** i + random.uniform(0, 1)\n            agotado = time.monotonic() - inicio + espera > tope_s\n            if i == intentos - 1 or agotado:\n                raise\n            time.sleep(espera)",
+     "caption": ""
+    },
+    {
+     "type": "table",
+     "title": "Cuatro intentos, tope de 60 s",
+     "cols": [
+      "Intento",
+      "Si falla, espera",
+      "Tiempo acumulado"
+     ],
+     "rows": [
+      [
+       "1",
+       "≈ 2 s",
+       "≈ 2 s"
+      ],
+      [
+       "2",
+       "≈ 4 s",
+       "≈ 6 s"
+      ],
+      [
+       "3",
+       "≈ 8 s",
+       "≈ 14 s"
+      ],
+      [
+       "4",
+       "se rinde",
+       "error registrado"
+      ]
+     ],
+     "caption": "Más el azar de hasta un segundo por espera."
+    },
+    {
+     "type": "points",
+     "title": "Topes de una tarea en segundo plano",
+     "items": [
+      {
+       "k": "Pasos",
+       "v": "cuántas vueltas puede dar el agente."
+      },
+      {
+       "k": "Tiempo",
+       "v": "cuánto puede durar la ejecución completa."
+      },
+      {
+       "k": "Escrituras",
+       "v": "cuántos cambios puede hacer en una corrida."
+      },
+      {
+       "k": "Reintentos",
+       "v": "cuántas veces, y con qué espera."
+      }
+     ],
+     "note": "Reintentar una escritura sin cuidado puede duplicarla."
+    }
+   ]
+  },
+  {
+   "title": "Memoria",
+   "t": 400,
+   "intro": "El modelo solo recuerda lo que le envías en cada llamada.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Resumen más últimos turnos",
+     "caption": "Recuerda lo importante sin pagar por todo el historial.",
+     "nodes": [
+      {
+       "label": "Historial",
+       "sub": "20 turnos con Nortera"
+      },
+      {
+       "label": "Turnos 1 a 16",
+       "sub": "se resumen una vez"
+      },
+      {
+       "label": "Turnos 17 a 20",
+       "sub": "van completos"
+      },
+      {
+       "label": "Resumen",
+       "sub": "proveedor, decisiones, pendientes"
+      },
+      {
+       "label": "Contexto",
+       "sub": "resumen + últimos turnos"
+      }
+     ],
+     "links": [
+      {
+       "from": "Turnos 1 a 16",
+       "to": "Resumen",
+       "label": ""
+      },
+      {
+       "from": "Resumen",
+       "to": "Contexto",
+       "label": ""
+      },
+      {
+       "from": "Turnos 17 a 20",
+       "to": "Contexto",
+       "label": ""
+      },
+      {
+       "from": "Historial",
+       "to": "Turnos 1 a 16",
+       "label": ""
+      },
+      {
+       "from": "Historial",
+       "to": "Turnos 17 a 20",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Cuidados de la memoria",
+     "items": [
+      {
+       "k": "Corta por turnos completos",
+       "v": "una llamada sin su resultado deja el historial inválido."
+      },
+      {
+       "k": "Resume hechos, no impresiones",
+       "v": "FE-20931, 23 de diciembre, pago aprobado."
+      },
+      {
+       "k": "Resume una vez y reutiliza",
+       "v": "no lo recalcules en cada turno."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 520,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Agente = bucle: pensar, actuar, observar, repetir",
+      "Tope de pasos y herramientas cerradas en el último",
+      "Recordatorios con límite para promesas vacías y respuestas sin cita",
+      "Reintentos con espera exponencial y topes de tiempo y escrituras",
+      "Memoria: resumen de lo antiguo + últimos turnos completos"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 8,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. Esta vez le pedimos al agente una tarea que no se resuelve con una sola búsqueda."
+  },
+  {
+   "t": 18,
+   "title": "Cruzar dos fuentes",
+   "text": "Cruza el acta del comité con la tabla de envíos: ¿cuántas entregas de Transportes Andinos a Cali van retrasadas en diciembre?"
+  },
+  {
+   "t": 27,
+   "title": "El bucle en marcha",
+   "text": "Para resolverlo, el agente entra en un bucle: da un paso con una herramienta, mira el resultado y decide el siguiente. Mientras trabaja, ves el paso en curso y cuántos lleva."
+  },
+  {
+   "t": 39,
+   "title": "La respuesta: cero",
+   "text": "Responde: cero. En la tabla de envíos, Transportes Andinos a Cali tiene tres envíos en diciembre de dos mil veintiséis, y ninguno está retrasado. La fuente es la tabla, con una consulta SQL."
+  },
+  {
+   "t": 53,
+   "title": "Cuatro pasos",
+   "text": "Si despliegas los pasos, ves el bucle completo: cuatro pasos. Primero lee el acta del comité. Después, las columnas de la tabla de envíos. Y luego consulta la tabla dos veces."
+  },
+  {
+   "t": 65,
+   "title": "Señala el contraste",
+   "text": "Además, señala un contraste: el acta reporta siete entregas tarde en el trimestre en la ruta Funza Cali, pero la tabla solo suma cinco retrasos entre septiembre y noviembre. El acta y la tabla no cuadran, y el agente lo dice."
+  }
+ ]
+}

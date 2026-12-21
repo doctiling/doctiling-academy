@@ -1,0 +1,893 @@
+{
+ "id": "mcp",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 62,
+    "title": "Qué es MCP"
+   },
+   {
+    "t": 157,
+    "title": "Construir un servidor"
+   },
+   {
+    "t": 258,
+    "title": "Conectar un cliente"
+   },
+   {
+    "t": 324,
+    "title": "Token de acceso"
+   },
+   {
+    "t": 378,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 403,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a ver MCP, Model Context Protocol: un estándar abierto para que un asistente de inteligencia artificial use herramientas y datos de otros sistemas."
+   },
+   {
+    "t": 12.2,
+    "text": "Vas a construir un servidor MCP en Python, conectarlo a un cliente, y protegerlo con un token de acceso."
+   },
+   {
+    "t": 20.6,
+    "text": "Empecemos con un problema real."
+   },
+   {
+    "t": 22.7,
+    "text": "En Nortera Logística, cada equipo usa un asistente distinto."
+   },
+   {
+    "t": 26.7,
+    "text": "Para preguntar por una política, la gente copia y pega el documento en el chat."
+   },
+   {
+    "t": 32,
+    "text": "Está desactualizado, no tiene permisos, y nadie sabe de dónde salió la respuesta."
+   },
+   {
+    "t": 37.4,
+    "text": "Y conectar cada asistente con cada sistema, uno por uno, no escala."
+   },
+   {
+    "t": 43,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 44.2,
+    "text": "Primero, qué es MCP y qué problema resuelve."
+   },
+   {
+    "t": 47.8,
+    "text": "Segundo, construir un servidor en Python."
+   },
+   {
+    "t": 50.7,
+    "text": "Tercero, conectar un cliente, local y remoto."
+   },
+   {
+    "t": 53.9,
+    "text": "Cuarto, el token de acceso y el mínimo privilegio."
+   },
+   {
+    "t": 57.5,
+    "text": "Y al final, cómo lo hace Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 62.8,
+    "text": "Primer paso."
+   },
+   {
+    "t": 63.6,
+    "text": "Model Context Protocol es una especificación abierta, publicada en modelcontextprotocol punto io."
+   },
+   {
+    "t": 69.9,
+    "text": "Define cómo un asistente descubre qué herramientas y datos ofrece otro sistema, y cómo los usa."
+   },
+   {
+    "t": 76,
+    "text": "Piénsalo como un enchufe estándar: cualquier aparato que lo respete funciona en cualquier toma."
+   },
+   {
+    "t": 83,
+    "text": "Sin un estándar, tres asistentes y tres sistemas son nueve integraciones distintas, y cada sistema nuevo multiplica el trabajo."
+   },
+   {
+    "t": 91.2,
+    "text": "Con MCP, cada asistente implementa el protocolo una vez, y cada sistema también."
+   },
+   {
+    "t": 96.7,
+    "text": "Tres más tres, en lugar de tres por tres."
+   },
+   {
+    "t": 100.1,
+    "text": "Hay dos roles."
+   },
+   {
+    "t": 101.1,
+    "text": "El servidor MCP expone capacidades con un contrato común."
+   },
+   {
+    "t": 105.4,
+    "text": "El cliente MCP es el asistente, de escritorio o de código, que se conecta y las usa."
+   },
+   {
+    "t": 111.6,
+    "text": "Sigamos una pregunta: la persona pregunta cuántos días de vacaciones tiene."
+   },
+   {
+    "t": 117.3,
+    "text": "El cliente ya le preguntó al servidor qué herramientas tiene, y el modelo eligió una."
+   },
+   {
+    "t": 122.3,
+    "text": "El cliente la llama con el método tools call."
+   },
+   {
+    "t": 125,
+    "text": "El servidor consulta sus datos y devuelve el resultado, que vuelve al modelo para redactar la respuesta."
+   },
+   {
+    "t": 131.8,
+    "text": "Un servidor puede ofrecer tres tipos de cosas."
+   },
+   {
+    "t": 135,
+    "text": "Herramientas, que son acciones que el modelo decide llamar, como buscar una política."
+   },
+   {
+    "t": 140.9,
+    "text": "Recursos, que son datos que el cliente puede leer, como un documento."
+   },
+   {
+    "t": 145.7,
+    "text": "Y prompts, plantillas que la persona elige."
+   },
+   {
+    "t": 148.7,
+    "text": "Por debajo, los mensajes van en JSON RPC, por la entrada y salida estándar de un proceso local, o por HTTP."
+   },
+   {
+    "t": 157.3,
+    "text": "Segundo paso."
+   },
+   {
+    "t": 158.2,
+    "text": "Vamos a construir un servidor real con el SDK oficial de Python."
+   },
+   {
+    "t": 162.8,
+    "text": "Se instala con pip, el paquete se llama mcp."
+   },
+   {
+    "t": 165.7,
+    "text": "Nuestro servidor va a exponer una sola herramienta: buscar una política interna de Nortera."
+   },
+   {
+    "t": 172.5,
+    "text": "Este es el servidor completo."
+   },
+   {
+    "t": 174.4,
+    "text": "FastMCP crea el servidor con un nombre."
+   },
+   {
+    "t": 176.9,
+    "text": "El decorador tool convierte una función normal en herramienta."
+   },
+   {
+    "t": 180.9,
+    "text": "Fíjate en las líneas siete y ocho: el tipo del parámetro se vuelve el esquema de entrada, y el docstring se vuelve la descripción que el modelo lee."
+   },
+   {
+    "t": 190.4,
+    "text": "Al final, run lo arranca por entrada y salida estándar."
+   },
+   {
+    "t": 194.6,
+    "text": "Antes de conectar un asistente, pruébalo."
+   },
+   {
+    "t": 197.2,
+    "text": "El proyecto MCP publica un inspector que se lanza con npx."
+   },
+   {
+    "t": 201.1,
+    "text": "Abre una página en el navegador donde ves las herramientas del servidor y puedes llamarlas a mano."
+   },
+   {
+    "t": 207.1,
+    "text": "Si aquí no funciona, en el asistente tampoco."
+   },
+   {
+    "t": 209.9,
+    "text": "Es la forma más rápida de comprobar que el nombre, la descripción y el esquema de cada herramienta son los que esperas."
+   },
+   {
+    "t": 217.9,
+    "text": "Por debajo, esto es lo que viaja cuando se llama la herramienta."
+   },
+   {
+    "t": 222.3,
+    "text": "Un mensaje JSON RPC con el método tools call, el nombre de la herramienta y sus argumentos."
+   },
+   {
+    "t": 228.6,
+    "text": "No necesitas escribirlo a mano, el SDK lo hace por ti, pero verlo ayuda mucho a depurar."
+   },
+   {
+    "t": 235.8,
+    "text": "Y esa llamada es solo el final de una conversación corta."
+   },
+   {
+    "t": 239.3,
+    "text": "Primero, el cliente y el servidor se saludan con initialize y acuerdan la versión del protocolo y las capacidades de cada uno."
+   },
+   {
+    "t": 247.1,
+    "text": "Luego el cliente pide tools list y recibe cada herramienta con su nombre, descripción y esquema."
+   },
+   {
+    "t": 253.1,
+    "text": "Solo entonces el modelo puede elegir una y el cliente la llama con tools call."
+   },
+   {
+    "t": 258.9,
+    "text": "Tercer paso: conectar el cliente."
+   },
+   {
+    "t": 260.9,
+    "text": "Hay dos formas."
+   },
+   {
+    "t": 261.8,
+    "text": "Local, donde el cliente arranca el servidor como un proceso en tu máquina."
+   },
+   {
+    "t": 266.3,
+    "text": "Y remota, donde el servidor corre en otro lugar y el cliente se conecta por HTTP, normalmente con un token."
+   },
+   {
+    "t": 273.3,
+    "text": "Para la conexión local, muchos clientes de escritorio y de código usan un archivo de configuración JSON con una sección llamada mcp servers."
+   },
+   {
+    "t": 281.1,
+    "text": "Le das un nombre al servidor, el comando que lo arranca y sus argumentos."
+   },
+   {
+    "t": 285.2,
+    "text": "El nombre y la ubicación del archivo cambian según el cliente, así que revisa su documentación."
+   },
+   {
+    "t": 291.2,
+    "text": "Para un servidor remoto, le das al cliente la dirección y una cabecera de autorización con el token."
+   },
+   {
+    "t": 296.4,
+    "text": "Por ejemplo, en Claude Code se agrega con este comando."
+   },
+   {
+    "t": 299.3,
+    "text": "Fíjate que el token sale de una variable de entorno: nunca lo escribas en un archivo que vaya a un repositorio."
+   },
+   {
+    "t": 305.7,
+    "text": "Y este es el resultado."
+   },
+   {
+    "t": 307.2,
+    "text": "La persona pregunta en su asistente de siempre, el asistente llama a buscar política, y responde con el dato y su fuente: quince días hábiles por año, según la política P O L guion R H cero siete, artículo tres."
+   },
+   {
+    "t": 320,
+    "text": "Sin copiar y pegar, y siempre con la versión vigente."
+   },
+   {
+    "t": 324.1,
+    "text": "Cuarto paso, el más importante para la seguridad."
+   },
+   {
+    "t": 327.2,
+    "text": "Un servidor remoto expone datos de la empresa a programas que tú no controlas del todo."
+   },
+   {
+    "t": 332.6,
+    "text": "El token define qué puede hacer cada cliente."
+   },
+   {
+    "t": 335.4,
+    "text": "Y aquí aplica un principio clásico: mínimo privilegio."
+   },
+   {
+    "t": 338.8,
+    "text": "Si el cliente solo consulta, el token solo lee."
+   },
+   {
+    "t": 342.4,
+    "text": "¿Por qué importa tanto?"
+   },
+   {
+    "t": 343.8,
+    "text": "Porque el modelo que usa el token lee texto de muchas fuentes, y un documento malicioso puede intentar darle órdenes."
+   },
+   {
+    "t": 350.4,
+    "text": "Con un token de administrador, un error así puede borrar o publicar datos."
+   },
+   {
+    "t": 354.7,
+    "text": "Con un token de solo lectura, lo peor que puede pasar es una mala respuesta."
+   },
+   {
+    "t": 359.7,
+    "text": "Cuatro reglas para tus tokens."
+   },
+   {
+    "t": 361.6,
+    "text": "Solo lectura, salvo que la tarea de verdad necesite escribir."
+   },
+   {
+    "t": 365.4,
+    "text": "Alcance acotado: un token para una base o un sistema, no para todo."
+   },
+   {
+    "t": 369.5,
+    "text": "Revocable: si una laptop se pierde, lo anulas en un clic."
+   },
+   {
+    "t": 373.1,
+    "text": "Y registrado: cada llamada debe quedar en un registro, para saber quién consultó qué."
+   },
+   {
+    "t": 378.9,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 380.6,
+    "text": "En Doctiling creas un token de solo lectura, conectas tu cliente MCP y consultas tu base desde ahí, con las mismas citas."
+   },
+   {
+    "t": 388.8,
+    "text": "El token está acotado a una base y se revoca cuando quieras."
+   },
+   {
+    "t": 392.7,
+    "text": "Lo clasificado como confidencial no sale por MCP: lo impide el servidor."
+   },
+   {
+    "t": 397.8,
+    "text": "Y cada llamada queda registrada en una auditoría que no se puede editar."
+   },
+   {
+    "t": 403,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 405.2,
+    "text": "¿Qué permiso conviene darle a un cliente MCP que solo consulta?"
+   },
+   {
+    "t": 409.4,
+    "text": "¿Administrador, solo lectura o escritura?"
+   },
+   {
+    "t": 412,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 413.7,
+    "text": "La respuesta correcta es la B, solo lectura."
+   },
+   {
+    "t": 416.8,
+    "text": "Es el principio de mínimo privilegio: si solo consulta, solo lee."
+   },
+   {
+    "t": 421.3,
+    "text": "Así, aunque algo salga mal, el daño queda acotado."
+   },
+   {
+    "t": 424.9,
+    "text": "Y si un día necesita escribir, no amplíes ese token: crea otro, con ese permiso, solo para esa tarea."
+   },
+   {
+    "t": 432.7,
+    "text": "En resumen."
+   },
+   {
+    "t": 433.4,
+    "text": "MCP es un estándar abierto que convierte muchas integraciones en una sola por lado."
+   },
+   {
+    "t": 439.3,
+    "text": "El servidor expone herramientas, recursos y prompts; el cliente es el asistente que los usa."
+   },
+   {
+    "t": 445.4,
+    "text": "Puedes conectarlo local o remoto."
+   },
+   {
+    "t": 447.6,
+    "text": "Y el token define el poder del cliente: solo lectura, acotado, revocable y registrado."
+   },
+   {
+    "t": 454.3,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 455.6,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: webhooks, cuando la inteligencia artificial avisa a otros sistemas."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 6,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 14,
+    "title": "Tokens de máquina"
+   },
+   {
+    "t": 28,
+    "title": "Un nombre para el token"
+   },
+   {
+    "t": 35,
+    "title": "Alcance y vencimiento"
+   },
+   {
+    "t": 53,
+    "title": "Solo lectura"
+   },
+   {
+    "t": 63,
+    "title": "Tokens de persona"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de MCP."
+   },
+   {
+    "t": 2.9,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 6.7,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 11.5,
+    "text": "En su configuración abrimos la pestaña Clientes."
+   },
+   {
+    "t": 14.9,
+    "text": "Clientes expone esta base a clientes MCP de escritorio compatibles, con un token privado."
+   },
+   {
+    "t": 20.7,
+    "text": "En tokens de máquina, para clientes MCP y agentes que se conectan sin una persona detrás, pulsamos crear token MCP."
+   },
+   {
+    "t": 28.5,
+    "text": "Le damos un nombre: Asistente de escritorio de compras."
+   },
+   {
+    "t": 32.2,
+    "text": "Es el nombre que se muestra en la app móvil."
+   },
+   {
+    "t": 35.7,
+    "text": "El alcance: toda la base de conocimiento."
+   },
+   {
+    "t": 38.1,
+    "text": "El enlace sigue a la base según crece, y los documentos que agregues después quedan incluidos; también podrías elegir solo algunos documentos."
+   },
+   {
+    "t": 46.6,
+    "text": "Vence en noventa días: después de esa fecha el enlace deja de funcionar y hay que volver a crearlo."
+   },
+   {
+    "t": 53,
+    "text": "Y la casilla Permitir escritura queda apagada."
+   },
+   {
+    "t": 56,
+    "text": "Así el token es de solo lectura: el cliente MCP consulta la base, pero no puede crear documentos ni añadir bloques."
+   },
+   {
+    "t": 63.6,
+    "text": "Al lado está la otra pestaña, tokens de persona: personas externas invitadas por correo, que se conectan desde la app móvil con su propia identidad y los privilegios que les des."
+   },
+   {
+    "t": 73.9,
+    "text": "Esta base todavía no tiene clientes."
+   },
+   {
+    "t": 76.5,
+    "text": "Así se prepara un token MCP en Doctiling: creas un token de solo lectura, conectas tu cliente MCP y consultas tu base desde ahí, con las mismas citas."
+   },
+   {
+    "t": 87,
+    "text": "El token es acotado y revocable."
+   },
+   {
+    "t": 89.3,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 20,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "Copiar y pegar en el chat",
+     "text": "Cada asistente con su propia integración, o con documentos pegados a mano: sin permisos, sin fuente y siempre desactualizados.",
+     "example": "Alguien pega la política de vacaciones de 2024 en el chat y el asistente responde con la versión vieja."
+    }
+   ]
+  },
+  {
+   "title": "Qué es MCP",
+   "t": 62,
+   "intro": "Un contrato común entre asistentes y sistemas (modelcontextprotocol.io).",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "De N × M a N + M",
+     "caption": "Cada lado implementa el protocolo una sola vez.",
+     "nodes": [
+      {
+       "label": "Asistente de escritorio",
+       "sub": ""
+      },
+      {
+       "label": "Asistente de código",
+       "sub": ""
+      },
+      {
+       "label": "Bot del chat del equipo",
+       "sub": ""
+      },
+      {
+       "label": "MCP",
+       "sub": "un contrato común"
+      },
+      {
+       "label": "Políticas de Nortera",
+       "sub": ""
+      },
+      {
+       "label": "Contratos",
+       "sub": ""
+      },
+      {
+       "label": "Facturas",
+       "sub": ""
+      }
+     ],
+     "links": [
+      {
+       "from": "Asistente de escritorio",
+       "to": "MCP",
+       "label": ""
+      },
+      {
+       "from": "Asistente de código",
+       "to": "MCP",
+       "label": ""
+      },
+      {
+       "from": "Bot del chat del equipo",
+       "to": "MCP",
+       "label": ""
+      },
+      {
+       "from": "MCP",
+       "to": "Políticas de Nortera",
+       "label": ""
+      },
+      {
+       "from": "MCP",
+       "to": "Contratos",
+       "label": ""
+      },
+      {
+       "from": "MCP",
+       "to": "Facturas",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "title": "Una llamada de punta a punta",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Persona",
+       "sub": "«¿Cuántos días de vacaciones tengo?»"
+      },
+      {
+       "label": "Cliente MCP",
+       "sub": "el asistente que usas"
+      },
+      {
+       "label": "Servidor MCP",
+       "sub": "expone herramientas y recursos"
+      },
+      {
+       "label": "Datos",
+       "sub": "políticas de Nortera"
+      }
+     ],
+     "links": [
+      {
+       "from": "Persona",
+       "to": "Cliente MCP",
+       "label": ""
+      },
+      {
+       "from": "Cliente MCP",
+       "to": "Servidor MCP",
+       "label": "tools/call"
+      },
+      {
+       "from": "Servidor MCP",
+       "to": "Datos",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Lo que expone un servidor",
+     "items": [
+      {
+       "k": "Herramientas",
+       "v": "acciones que el modelo decide llamar (buscar, leer)."
+      },
+      {
+       "k": "Recursos",
+       "v": "datos que el cliente puede leer, como un documento."
+      },
+      {
+       "k": "Prompts",
+       "v": "plantillas que la persona elige."
+      }
+     ],
+     "note": "Mensajes JSON-RPC por stdio (proceso local) o por HTTP (remoto)."
+    }
+   ]
+  },
+  {
+   "title": "Construir un servidor",
+   "t": 157,
+   "intro": "SDK oficial de Python: pip install \"mcp[cli]\".",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Un servidor MCP en Python",
+     "lang": "python",
+     "file": "servidor.py",
+     "code": "from mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"nortera\")\nPOLITICAS = {\"vacaciones\": \"15 días hábiles por año (POL-RH-07, art. 3).\"}\n\n@mcp.tool()\ndef buscar_politica(tema: str) -> str:\n    \"\"\"Busca una política interna de Nortera por tema.\"\"\"\n    return POLITICAS.get(tema.lower(), \"No encontré esa política.\")\n\nif __name__ == \"__main__\":\n    mcp.run()   # stdio por defecto",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Probar con el inspector",
+     "lines": [
+      "$ pip install \"mcp[cli]\"",
+      "$ npx @modelcontextprotocol/inspector python servidor.py",
+      "",
+      "(el inspector se abre en el navegador:",
+      " Tools → buscar_politica → tema: vacaciones → Run)"
+     ],
+     "caption": "Si no funciona en el inspector, no funcionará en el asistente."
+    },
+    {
+     "type": "code",
+     "title": "Lo que viaja por el cable",
+     "lang": "json",
+     "file": "tools/call",
+     "code": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\",\n \"params\": {\"name\": \"buscar_politica\",\n            \"arguments\": {\"tema\": \"vacaciones\"}}}",
+     "caption": ""
+    },
+    {
+     "type": "table",
+     "title": "Una sesión MCP, paso a paso",
+     "cols": [
+      "Método (lo envía el cliente)",
+      "El servidor responde",
+      "Para qué"
+     ],
+     "rows": [
+      [
+       "initialize",
+       "Su versión y capacidades",
+       "Ponerse de acuerdo"
+      ],
+      [
+       "tools/list",
+       "Herramientas y esquemas",
+       "Descubrir qué hay"
+      ],
+      [
+       "tools/call",
+       "El resultado",
+       "Ejecutar una herramienta"
+      ]
+     ],
+     "caption": "El modelo nunca habla con el servidor: lo hace el cliente."
+    }
+   ]
+  },
+  {
+   "title": "Conectar un cliente",
+   "t": 258,
+   "intro": "Local (el cliente arranca el proceso) o remoto (HTTP con token).",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Conexión local",
+     "lang": "json",
+     "file": "configuración del cliente",
+     "code": "{\n  \"mcpServers\": {\n    \"nortera\": {\n      \"command\": \"python\",\n      \"args\": [\"/opt/nortera/servidor.py\"]\n    }\n  }\n}",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Conexión remota con token",
+     "lang": "bash",
+     "file": "terminal",
+     "code": "claude mcp add --transport http nortera \\\n  https://mcp.nortera.example/mcp \\\n  --header \"Authorization: Bearer $NORTERA_TOKEN\"",
+     "caption": "El token, desde una variable de entorno; nunca en el repositorio."
+    },
+    {
+     "type": "terminal",
+     "title": "Desde el asistente",
+     "lines": [
+      "> ¿Cuántos días de vacaciones tengo al año?",
+      "  usa herramienta nortera · buscar_politica {\"tema\": \"vacaciones\"}",
+      "",
+      "Tienes 15 días hábiles por año, según la política",
+      "POL-RH-07, artículo 3."
+     ],
+     "caption": "Datos ficticios de Nortera."
+    }
+   ]
+  },
+  {
+   "title": "Token de acceso",
+   "t": 324,
+   "intro": "Mínimo privilegio: si el cliente solo consulta, el token solo lee.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "El mismo error, dos tokens",
+     "left": {
+      "title": "Administrador",
+      "items": [
+       "Puede leer, escribir y borrar",
+       "Un documento malicioso puede inducir cambios",
+       "El daño puede ser grande"
+      ]
+     },
+     "right": {
+      "title": "Solo lectura",
+      "items": [
+       "Solo puede consultar",
+       "Lo peor: una respuesta equivocada",
+       "El daño queda acotado"
+      ]
+     },
+     "win": "right",
+     "verdict": "Da el permiso mínimo que la tarea necesita."
+    },
+    {
+     "type": "points",
+     "title": "Reglas para el token",
+     "items": [
+      {
+       "k": "Solo lectura",
+       "v": "salvo que la tarea de verdad necesite escribir."
+      },
+      {
+       "k": "Alcance acotado",
+       "v": "un token por base o sistema, no para todo."
+      },
+      {
+       "k": "Revocable",
+       "v": "si se pierde un equipo, se anula en un clic."
+      },
+      {
+       "k": "Registrado",
+       "v": "cada llamada deja rastro de quién consultó qué."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 432,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "MCP: un contrato común entre asistentes y sistemas",
+      "Servidor: herramientas, recursos y prompts; cliente: el asistente",
+      "Local por stdio o remoto por HTTP con token",
+      "Token de solo lectura, acotado, revocable y registrado"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 6,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. En su configuración abrimos la pestaña Clientes."
+  },
+  {
+   "t": 14,
+   "title": "Tokens de máquina",
+   "text": "Clientes expone esta base a clientes MCP de escritorio compatibles, con un token privado. En tokens de máquina, para clientes MCP y agentes que se conectan sin una persona detrás, pulsamos crear token MCP."
+  },
+  {
+   "t": 28,
+   "title": "Un nombre para el token",
+   "text": "Le damos un nombre: Asistente de escritorio de compras. Es el nombre que se muestra en la app móvil."
+  },
+  {
+   "t": 35,
+   "title": "Alcance y vencimiento",
+   "text": "El alcance: toda la base de conocimiento. El enlace sigue a la base según crece, y los documentos que agregues después quedan incluidos; también podrías elegir solo algunos documentos. Vence en noventa días: después de esa fecha el enlace deja de funcionar y hay que volver a crearlo."
+  },
+  {
+   "t": 53,
+   "title": "Solo lectura",
+   "text": "Y la casilla Permitir escritura queda apagada. Así el token es de solo lectura: el cliente MCP consulta la base, pero no puede crear documentos ni añadir bloques."
+  },
+  {
+   "t": 63,
+   "title": "Tokens de persona",
+   "text": "Al lado está la otra pestaña, tokens de persona: personas externas invitadas por correo, que se conectan desde la app móvil con su propia identidad y los privilegios que les des. Esta base todavía no tiene clientes."
+  }
+ ]
+}

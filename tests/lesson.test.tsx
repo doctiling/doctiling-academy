@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderAt } from "./render";
 import { academy, lessonsOf, pathways } from "../src/content";
 import { STORAGE_KEY, readDone } from "../src/progress";
+import { clock, getLessonExtra } from "../src/lessonExtra";
+import { slug } from "../src/components/LessonArticle";
 
 const first = lessonsOf(pathways[0])[0];
 const second = lessonsOf(pathways[0])[1];
@@ -17,29 +19,85 @@ describe("lesson page (US3)", () => {
     try {
       renderAt(`/lecciones/${first.id}`);
       expect(screen.getByTestId("video-pending")).toBeInTheDocument();
-      expect(screen.queryByText("Anexo: demo en Doctiling")).toBeNull();
+      expect(screen.queryByText("Demo en vivo en Doctiling, paso a paso")).toBeNull();
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(first.title);
-      expect(screen.getByText("Así lo hace Doctiling")).toBeInTheDocument();
-      for (const c of first.concepts) expect(screen.getByText(c.term)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Así lo hace Doctiling" })).toBeInTheDocument();
+      const concepts = screen.getByRole("heading", { name: "Conceptos clave" }).parentElement!;
+      for (const c of first.concepts) expect(within(concepts).getByText(c.term)).toBeInTheDocument();
     } finally {
       [lesson.videoId, lesson.demoVideoId] = saved;
     }
   });
 
-  it("with demoVideoId shows the annex «demo en Doctiling» as a second facade", async () => {
+  it("the live demo (annex) is the second video of the lesson and plays from the list", async () => {
     const lesson = academy.lessons.find((l) => l.id === first.id)!;
     const saved = [lesson.videoId, lesson.demoVideoId] as const;
     lesson.videoId = "dQw4w9WgXcQ";
     lesson.demoVideoId = "aBcDeFgHiJk";
     try {
       const { container } = renderAt(`/lecciones/${first.id}`);
-      expect(screen.getByText("Anexo: demo en Doctiling")).toBeInTheDocument();
-      const buttons = screen.getAllByRole("button", { name: /Reproducir video/ });
-      expect(buttons).toHaveLength(2);
-      await userEvent.click(buttons[1]);
-      expect(container.querySelector("iframe")!.getAttribute("src")).toMatch(/embed\/aBcDeFgHiJk/);
+      const list = screen.getByRole("list", { name: "Videos de la lección" });
+      expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual([
+        expect.stringMatching(/^1.*Tutorial/), expect.stringMatching(/^2.*Demo en vivo en Doctiling/),
+      ]);
+      await userEvent.click(within(list).getByRole("button", { name: /Demo en vivo/ }));
+      expect(container.querySelector("iframe")!.getAttribute("src")).toMatch(/embed\/aBcDeFgHiJk\?.*enablejsapi=1/);
     } finally {
       [lesson.videoId, lesson.demoVideoId] = saved;
+    }
+  });
+
+  it("when the tutorial ends it offers the live demo next", async () => {
+    const lesson = academy.lessons.find((l) => l.id === first.id)!;
+    const { container } = renderAt(`/lecciones/${first.id}`);
+    await userEvent.click(screen.getByRole("button", { name: /Reproducir video/ }));
+    const frame = container.querySelector("iframe")!;
+    act(() => {
+      window.dispatchEvent(new MessageEvent("message", {
+        data: JSON.stringify({ event: "infoDelivery", info: { playerState: 0, currentTime: 400 } }),
+        source: frame.contentWindow,
+      }));
+    });
+    const next = screen.getByRole("dialog", { name: "A continuación" });
+    await userEvent.click(within(next).getByRole("button", { name: "Ver la demo" }));
+    expect(container.querySelector("iframe")!.getAttribute("src")).toContain(`embed/${lesson.demoVideoId}?`);
+  });
+
+  it("chapters and transcript sit beside the video and jump to their moment", async () => {
+    const extra = getLessonExtra(first.id)!;
+    const { container } = renderAt(`/lecciones/${first.id}`);
+    const ch = extra.tutorial.chapters[1];
+    await userEvent.click(within(screen.getByRole("list", { name: "Capítulos" })).getByRole("button", { name: new RegExp(ch.title) }));
+    expect(container.querySelector("iframe")!.getAttribute("src")).toContain(`&start=${ch.t}`);
+    await userEvent.click(screen.getByRole("tab", { name: "Transcripción" }));
+    const lines = within(screen.getByRole("list", { name: "Transcripción" })).getAllByRole("button");
+    expect(lines.length).toBe(extra.tutorial.transcript.length);
+  });
+
+  it("the lesson is also written: every section, its examples and the demo step by step", async () => {
+    const extra = getLessonExtra(first.id)!;
+    const { container } = renderAt(`/lecciones/${first.id}`);
+    expect(screen.getByRole("heading", { name: "La lección, por escrito" })).toBeInTheDocument();
+    for (const sec of extra.article) {
+      const h = screen.getByRole("heading", { level: 3, name: sec.title });
+      expect(h.parentElement!.parentElement!.id).toBe(slug(sec.title));
+    }
+    expect(slug("Medir la cercanía")).toBe("medir-la-cercania");
+    expect(screen.getByRole("heading", { name: "Demo en vivo en Doctiling, paso a paso" })).toBeInTheDocument();
+    const sec = extra.article[1];
+    await userEvent.click(screen.getAllByRole("button", { name: `Ver en el video desde ${clock(sec.t)}` })[0]);
+    expect(container.querySelector("iframe")!.getAttribute("src")).toContain(`&start=${sec.t}`);
+  });
+
+  it("every lesson has its written version, chapters and both transcripts", () => {
+    for (const l of academy.lessons) {
+      const x = getLessonExtra(l.id);
+      expect(x, l.id).toBeDefined();
+      expect(x!.article.length, l.id).toBeGreaterThan(1);
+      expect(x!.tutorial.chapters.length, l.id).toBeGreaterThan(2);
+      expect(x!.tutorial.transcript.length, l.id).toBeGreaterThan(20);
+      expect(x!.demo.transcript.length, l.id).toBeGreaterThan(3);
+      expect(x!.demoSteps.length, l.id).toBeGreaterThan(1);
     }
   });
 

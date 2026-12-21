@@ -1,5 +1,8 @@
+import { useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import { LessonVideo } from "../components/LessonVideo";
+import { DemoSteps, LessonArticle } from "../components/LessonArticle";
+import { LessonPlayer, type PlayRequest, type Which } from "../components/LessonPlayer";
+import { useLessonExtra } from "../lessonExtra";
 import { QuizCard } from "../components/QuizCard";
 import { ACCENT_COLOR, getLesson, moduleOf, neighbors, pathwayOf, productLink } from "../content";
 import { useProgress } from "../progress";
@@ -9,7 +12,17 @@ export function LessonPage() {
   const { id = "" } = useParams();
   const l = getLesson(id);
   const { isDone, isLocked, toggle } = useProgress();
+  const extra = useLessonExtra(id);
+  const [req, setReq] = useState<PlayRequest>({ which: "tutorial", t: 0, play: false, seq: 0 });
+  const [reqFor, setReqFor] = useState(id);
+  const player = useRef<HTMLDivElement>(null);
+  if (reqFor !== id) { setReqFor(id); setReq({ which: "tutorial", t: 0, play: false, seq: 0 }); }
   if (!l) return <NotFound />;
+  const request = (which: Which, t: number, play = true) => setReq((r) => ({ which, t, play, seq: r.seq + 1 }));
+  const seek = (which: Which) => (t: number) => {
+    request(which, t);
+    player.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  };
   const p = pathwayOf(l.id)!;
   const m = moduleOf(p, l.id)!;
   const { prev, next } = neighbors(l.id);
@@ -18,7 +31,8 @@ export function LessonPage() {
   const requires = l.requires.map(getLesson).filter((x) => x !== undefined);
 
   return (
-    <article className="mx-auto max-w-3xl px-5 pb-20 pt-10" key={l.id}>
+    <article className="mx-auto max-w-6xl px-5 pb-20 pt-10" key={l.id}>
+      <header className="max-w-3xl">
       <nav aria-label="Migas" className="text-sm text-muted-ink">
         <Link to="/" className="hover:text-ink">Academia</Link> / <Link to={`/rutas/${p.id}`} className="hover:text-ink">{p.title}</Link> / {m.title}
       </nav>
@@ -27,16 +41,13 @@ export function LessonPage() {
       <p className="mt-2 text-sm text-muted-ink">{l.minutes} min{requires.length > 0 && <> · Antes conviene: {requires.map((r, i) => (
         <span key={r.id}>{i > 0 && ", "}<Link className="underline hover:text-ink" to={`/lecciones/${r.id}`}>{r.title}</Link></span>
       ))}</>}</p>
+      </header>
 
-      <div className="mt-8"><LessonVideo videoId={l.videoId} title={l.title} /></div>
+      <div className="mt-8 scroll-mt-20" ref={player}>
+        <LessonPlayer key={l.id} title={l.title} videoId={l.videoId} demoVideoId={l.demoVideoId} minutes={l.minutes} extra={extra} req={req} onRequest={request} />
+      </div>
 
-      {l.demoVideoId && (
-        <section className="mt-10" aria-labelledby="demo">
-          <h2 id="demo" className="font-display text-2xl font-semibold">Anexo: demo en Doctiling</h2>
-          <p className="mt-2 text-muted-ink">Lo mismo, en vivo en el producto, sobre una base de demostración con datos ficticios.</p>
-          <div className="mt-4"><LessonVideo videoId={l.demoVideoId} title={`${l.title} · demo en vivo`} /></div>
-        </section>
-      )}
+      <div className="mx-auto max-w-3xl">
 
       <section className="mt-10" aria-labelledby="conceptos">
         <h2 id="conceptos" className="font-display text-2xl font-semibold">Conceptos clave</h2>
@@ -50,7 +61,10 @@ export function LessonPage() {
         </dl>
       </section>
 
-      <section className="glow-bg mt-10 rounded-2xl border p-6" style={{ borderColor: color }} aria-labelledby="asi">
+      {extra && <LessonArticle extra={extra} onSeek={seek("tutorial")} />}
+      {extra && l.demoVideoId && <DemoSteps extra={extra} onSeek={seek("demo")} />}
+
+      <section className="glow-bg mt-12 rounded-2xl border p-6" style={{ borderColor: color }} aria-labelledby="asi">
         <h2 id="asi" className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider" style={{ color }}>Así lo hace Doctiling</h2>
         <p className="mt-3 text-lg leading-relaxed">{l.doctiling.text}</p>
         <a href={productLink(l.id, "lesson", l.doctiling.path)} className="mt-4 inline-block text-sm font-medium underline" style={{ color }}>
@@ -100,6 +114,7 @@ export function LessonPage() {
             </Link>
           )}
         </nav>
+      </div>
       </div>
     </article>
   );

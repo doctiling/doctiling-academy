@@ -1,0 +1,698 @@
+{
+ "id": "citas-verificables",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 65,
+    "title": "Identificadores"
+   },
+   {
+    "t": 121,
+    "title": "Verificar"
+   },
+   {
+    "t": 227,
+    "title": "Ir a la fuente"
+   },
+   {
+    "t": 262,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 280,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vas a ver qué hace que una cita de un asistente de inteligencia artificial sirva de verdad: que te lleve al lugar exacto, y que el sistema compruebe que el modelo de verdad leyó lo que cita."
+   },
+   {
+    "t": 13,
+    "text": "Y vas a programar esa comprobación en pocas líneas."
+   },
+   {
+    "t": 17,
+    "text": "Empecemos con dos respuestas reales de un asistente cualquiera."
+   },
+   {
+    "t": 20.8,
+    "text": "En la primera, sobre la penalidad del contrato de transporte de Nortera, la cita dice: fuente, contrato CT cero cuatro uno dos punto pdf."
+   },
+   {
+    "t": 29,
+    "text": "Son cuarenta páginas."
+   },
+   {
+    "t": 30.3,
+    "text": "Para comprobar el dato, tienes que leerlas todas."
+   },
+   {
+    "t": 33.2,
+    "text": "En la práctica, nadie lo hace."
+   },
+   {
+    "t": 35.8,
+    "text": "La segunda es peor."
+   },
+   {
+    "t": 36.9,
+    "text": "La respuesta cita un pasaje que el modelo nunca recibió."
+   },
+   {
+    "t": 40.1,
+    "text": "El modelo vio el formato de las citas, inventó una que parecía correcta, y la puso al lado de un dato que tampoco está en el contrato."
+   },
+   {
+    "t": 47.7,
+    "text": "Se ve impecable, y es falsa."
+   },
+   {
+    "t": 50,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 51,
+    "text": "Primero, identificadores de pasaje: cómo se cita bien."
+   },
+   {
+    "t": 54.2,
+    "text": "Segundo, verificar la cita contra lo que el modelo recibió."
+   },
+   {
+    "t": 57.8,
+    "text": "Tercero, ir a la fuente con un clic."
+   },
+   {
+    "t": 60,
+    "text": "Con código en Python en cada paso, y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 65.1,
+    "text": "Primer paso."
+   },
+   {
+    "t": 65.8,
+    "text": "Cada pasaje que se le da al modelo lleva un identificador corto, como be siete."
+   },
+   {
+    "t": 70.5,
+    "text": "Y la respuesta cita identificadores, no frases sueltas ni nombres de archivo."
+   },
+   {
+    "t": 75,
+    "text": "Es lo mismo que viste en la lección de RAG, cuando armamos el contexto: ahora vas a ver por qué ese detalle lo cambia todo."
+   },
+   {
+    "t": 83.1,
+    "text": "¿Por qué un identificador y no una frase copiada?"
+   },
+   {
+    "t": 86.3,
+    "text": "Por tres razones."
+   },
+   {
+    "t": 87.5,
+    "text": "Es corto y único entre los pasajes que recibió el modelo."
+   },
+   {
+    "t": 91.2,
+    "text": "Se puede comprobar: un identificador se busca en una lista, una frase parafraseada no."
+   },
+   {
+    "t": 96.8,
+    "text": "Y se puede resolver a un lugar exacto: be siete es el contrato CT cero cuatro uno dos, cláusula siete, primer bloque."
+   },
+   {
+    "t": 105.4,
+    "text": "Así se ve en la práctica."
+   },
+   {
+    "t": 106.9,
+    "text": "El contexto marca cada pasaje con su identificador, y la instrucción pide citar entre corchetes."
+   },
+   {
+    "t": 112.5,
+    "text": "La respuesta pone be siete al final de cada dato."
+   },
+   {
+    "t": 115.4,
+    "text": "Ya no hay que adivinar de dónde salió una frase: la cita dice exactamente qué pasaje la respalda."
+   },
+   {
+    "t": 121.8,
+    "text": "Segundo paso: verificar."
+   },
+   {
+    "t": 123.4,
+    "text": "El sistema sabe exactamente qué pasajes le dio al modelo."
+   },
+   {
+    "t": 127.3,
+    "text": "Entonces puede revisar cada cita de la respuesta, y si el modelo cita un identificador que no estaba en su contexto, la cita se descarta."
+   },
+   {
+    "t": 137.5,
+    "text": "Mira el recorrido."
+   },
+   {
+    "t": 138.7,
+    "text": "El contexto tenía be siete y be nueve."
+   },
+   {
+    "t": 141.2,
+    "text": "El modelo responde citando be siete y be quince."
+   },
+   {
+    "t": 144.5,
+    "text": "El verificador compara: be siete estaba, así que se muestra y abre la cláusula siete."
+   },
+   {
+    "t": 150.2,
+    "text": "Be quince nunca estuvo en el contexto, así que se descarta antes de que nadie la vea."
+   },
+   {
+    "t": 156.9,
+    "text": "En código, la verificación cabe en una función."
+   },
+   {
+    "t": 159.9,
+    "text": "Primero, el conjunto de identificadores que el modelo leyó."
+   },
+   {
+    "t": 163.5,
+    "text": "Después, con una expresión regular, los que citó."
+   },
+   {
+    "t": 166.6,
+    "text": "Los que no estén en el primer conjunto son citas falsas, y la función las quita del texto y las devuelve aparte, para registrarlas."
+   },
+   {
+    "t": 175.5,
+    "text": "Pero quitar la cita falsa deja un problema: la frase que la llevaba queda sin respaldo."
+   },
+   {
+    "t": 180.4,
+    "text": "Por eso una segunda función busca las frases que quedaron sin ninguna cita."
+   },
+   {
+    "t": 184.7,
+    "text": "Probamos con la respuesta inventada de antes."
+   },
+   {
+    "t": 188.1,
+    "text": "Este es el resultado."
+   },
+   {
+    "t": 189.5,
+    "text": "La primera frase conserva su cita, be siete."
+   },
+   {
+    "t": 192.3,
+    "text": "La cita be quince se descartó."
+   },
+   {
+    "t": 194.3,
+    "text": "Y la frase se cobra desde el primer día queda marcada como afirmación sin cita."
+   },
+   {
+    "t": 199.5,
+    "text": "Tu sistema puede quitarla, pedirle al modelo que la corrija, o mostrarla con una advertencia."
+   },
+   {
+    "t": 205.6,
+    "text": "Lo que no puede es presentarla como verificada."
+   },
+   {
+    "t": 209.2,
+    "text": "Una advertencia honesta."
+   },
+   {
+    "t": 210.6,
+    "text": "Esta verificación prueba que el modelo recibió el pasaje que cita."
+   },
+   {
+    "t": 214.5,
+    "text": "No prueba que el pasaje diga lo que la frase afirma."
+   },
+   {
+    "t": 217.6,
+    "text": "Para eso hay controles más finos, como comprobar que el número citado aparece en el pasaje, o pedir a un segundo paso que confirme cada frase contra su fuente."
+   },
+   {
+    "t": 227.7,
+    "text": "Tercer paso: ir a la fuente."
+   },
+   {
+    "t": 229.2,
+    "text": "Una cita verificable no se queda en un identificador."
+   },
+   {
+    "t": 232.3,
+    "text": "Se convierte en un enlace que abre el documento en el párrafo citado, para que la persona lo compruebe con sus propios ojos."
+   },
+   {
+    "t": 240.3,
+    "text": "Gracias a la procedencia que cada bloque guardó al partir el documento, el identificador se resuelve en un lugar."
+   },
+   {
+    "t": 247.6,
+    "text": "La función enlace arma la dirección con el documento y un ancla al bloque."
+   },
+   {
+    "t": 252.5,
+    "text": "En la página, cada bloque lleva esa ancla, y el navegador salta justo ahí y lo resalta."
+   },
+   {
+    "t": 258.1,
+    "text": "Un clic, y estás leyendo la cláusula siete."
+   },
+   {
+    "t": 262,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 263.7,
+    "text": "Cada respuesta cita el párrafo exacto, y la cita abre el documento justo ahí: un clic y estás en la fuente."
+   },
+   {
+    "t": 270.5,
+    "text": "Las citas a pasajes que el agente no leyó se descartan antes de mostrarte la respuesta."
+   },
+   {
+    "t": 276.1,
+    "text": "Y si la respuesta no está en tus fuentes, el agente lo dice."
+   },
+   {
+    "t": 280.8,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 282.9,
+    "text": "¿Qué hace que una cita sea verificable?"
+   },
+   {
+    "t": 285.2,
+    "text": "¿Que tenga el nombre del archivo?"
+   },
+   {
+    "t": 287.1,
+    "text": "¿Que te lleve al pasaje exacto y que el sistema confirme que el modelo lo leyó?"
+   },
+   {
+    "t": 291.7,
+    "text": "¿O que esté en negrita?"
+   },
+   {
+    "t": 293.1,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 295.1,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 296.8,
+    "text": "Una cita útil apunta al pasaje, no al archivo, y está comprobada contra lo que el modelo recibió."
+   },
+   {
+    "t": 302.6,
+    "text": "El nombre del archivo solo te dice dónde empezar a buscar."
+   },
+   {
+    "t": 306.8,
+    "text": "En resumen."
+   },
+   {
+    "t": 307.5,
+    "text": "Cada pasaje del contexto lleva un identificador, y la respuesta cita identificadores."
+   },
+   {
+    "t": 312.4,
+    "text": "Si el modelo cita uno que no estaba en su contexto, la cita se descarta, y la frase sin respaldo se señala."
+   },
+   {
+    "t": 318.7,
+    "text": "Y cada cita se convierte en un enlace al párrafo exacto, para que cualquiera pueda comprobarla."
+   },
+   {
+    "t": 325.2,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 326.6,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: OCR y extracción de documentos escaneados."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de conocimiento de ejemplo"
+   },
+   {
+    "t": 18,
+    "title": "Le preguntas al agente"
+   },
+   {
+    "t": 26,
+    "title": "Primero lee, después responde"
+   },
+   {
+    "t": 34,
+    "title": "El dato y su fuente"
+   },
+   {
+    "t": 47,
+    "title": "Un clic en la cita"
+   },
+   {
+    "t": 52,
+    "title": "El párrafo exacto"
+   },
+   {
+    "t": 62,
+    "title": "Citas que se pueden comprobar"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de citas verificables."
+   },
+   {
+    "t": 3.9,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.7,
+    "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: su contrato de transporte, sus políticas, un acta y dos tablas."
+   },
+   {
+    "t": 18.7,
+    "text": "Le preguntamos al agente algo concreto: ¿qué penalidad paga Transportes Andinos si entrega tarde?"
+   },
+   {
+    "t": 26,
+    "text": "El agente no responde de memoria."
+   },
+   {
+    "t": 28.3,
+    "text": "Primero lee el contrato: arriba de la respuesta ves el paso que dio, leyendo un documento."
+   },
+   {
+    "t": 34.9,
+    "text": "La respuesta trae el dato exacto: el dos por ciento del flete por cada día de retraso, con un máximo del diez por ciento."
+   },
+   {
+    "t": 43.1,
+    "text": "Y debajo, la fuente: la cláusula siete del contrato."
+   },
+   {
+    "t": 47.1,
+    "text": "¿Quieres comprobarlo?"
+   },
+   {
+    "t": 48.6,
+    "text": "Haces clic en la cita."
+   },
+   {
+    "t": 52.1,
+    "text": "Y el contrato se abre justo en ese párrafo, no al comienzo del archivo."
+   },
+   {
+    "t": 57.2,
+    "text": "Lo lees con tus propios ojos y decides si confías en la respuesta."
+   },
+   {
+    "t": 62.5,
+    "text": "Además, si el agente intentara citar un pasaje que no leyó, esa cita se descarta antes de mostrarte la respuesta."
+   },
+   {
+    "t": 70.9,
+    "text": "Así se ve una cita verificable: cada dato trae su fuente, y la fuente te lleva al lugar exacto."
+   },
+   {
+    "t": 77.9,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 17,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Problema 1: la cita vaga",
+     "term": "«Fuente: Contrato_CT-0412.pdf»",
+     "text": "La cita apunta a un archivo de 40 páginas. Comprobar el dato es leerlo entero, así que nadie lo comprueba.",
+     "example": "Una buena cita diría: CT-0412 › Cláusula 7 › el párrafo exacto, a un clic."
+    },
+    {
+     "type": "definition",
+     "kicker": "Problema 2: la cita inventada",
+     "term": "«…desde el primer día [B15]»",
+     "text": "El modelo nunca recibió B15. La cita tiene el formato correcto, pero no apunta a nada que haya leído.",
+     "example": "El contrato dice «más de 48 horas». El dato y la cita son inventados."
+    }
+   ]
+  },
+  {
+   "title": "Identificadores",
+   "t": 65,
+   "intro": "Cada pasaje del contexto lleva un id; la respuesta cita ids.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Por qué un identificador",
+     "items": [
+      {
+       "k": "Corto y único",
+       "v": "[B7] identifica un pasaje entre todos los que recibió el modelo."
+      },
+      {
+       "k": "Comprobable",
+       "v": "un id se busca en una lista; una frase parafraseada, no."
+      },
+      {
+       "k": "Resoluble",
+       "v": "B7 → contrato CT-0412, cláusula 7, primer bloque: un lugar exacto."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Pasajes con id, respuesta con ids",
+     "lines": [
+      "PASAJES:",
+      "[B7] (CT-0412) Si la entrega se retrasa más de 48 horas, el proveedor…",
+      "[B9] (CT-0412) Ruta | Tarifa por kg | Bogotá–Cali | 455 COP",
+      "",
+      "RESPUESTA:",
+      "La penalidad es del 5 % del valor del flete [B7].",
+      "Solo aplica si la entrega se retrasa más de 48 horas [B7]."
+     ],
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Verificar",
+   "t": 121,
+   "intro": "Si el modelo cita un id que no estaba en su contexto, la cita se descarta.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Verificar contra lo que el modelo recibió",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Contexto",
+       "sub": "pasajes B7 y B9"
+      },
+      {
+       "label": "LLM",
+       "sub": "redacta y cita ids"
+      },
+      {
+       "label": "Respuesta",
+       "sub": "cita [B7] y [B15]"
+      },
+      {
+       "label": "Verificar",
+       "sub": "¿cada id estaba en el contexto?"
+      },
+      {
+       "label": "Se muestra",
+       "sub": "[B7] → cláusula 7"
+      },
+      {
+       "label": "Se descarta",
+       "sub": "[B15]: nunca lo leyó"
+      }
+     ],
+     "links": [
+      {
+       "from": "Contexto",
+       "to": "LLM",
+       "label": ""
+      },
+      {
+       "from": "LLM",
+       "to": "Respuesta",
+       "label": ""
+      },
+      {
+       "from": "Respuesta",
+       "to": "Verificar",
+       "label": ""
+      },
+      {
+       "from": "Verificar",
+       "to": "Se muestra",
+       "label": ""
+      },
+      {
+       "from": "Se muestra",
+       "to": "Se descarta",
+       "label": "B15 no estaba"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "Verificar las citas",
+     "lang": "python",
+     "file": "citas.py",
+     "code": "import re\n\nCITA = r\"\\s?\\[(B\\d+)\\]\"          # [B7], [B12]...\n\ndef verificar(respuesta, pasajes):\n    leidos = {p[\"id\"] for p in pasajes}\n    citados = re.findall(CITA, respuesta)\n    falsas = [c for c in citados if c not in leidos]\n    quitar = lambda m: m.group(0) if m.group(1) in leidos else \"\"\n    return re.sub(CITA, quitar, respuesta), falsas",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Frases que quedaron sin cita",
+     "lang": "python",
+     "file": "citas.py",
+     "code": "def sin_cita(texto):\n    frases = re.split(r\"(?<=[.!?])\\s+\", texto.strip())\n    return [f for f in frases if not re.search(CITA, f)]\n\npasajes = [{\"id\": \"B7\"}, {\"id\": \"B9\"}]\nr = (\"La penalidad es del 5 % del flete [B7]. \"\n     \"Se cobra desde el primer día de retraso [B15].\")\nlimpia, falsas = verificar(r, pasajes)\nprint(limpia, falsas, sin_cita(limpia), sep=\"\\n\")",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python citas.py",
+      "La penalidad es del 5 % del flete [B7]. Se cobra desde el primer día de retraso.",
+      "['B15']",
+      "['Se cobra desde el primer día de retraso.']"
+     ],
+     "caption": "La cita falsa se fue; la frase sin respaldo queda señalada."
+    },
+    {
+     "type": "compare",
+     "title": "Qué prueba la verificación",
+     "left": {
+      "title": "Sí prueba",
+      "items": [
+       "El pasaje citado estaba en el contexto",
+       "La cita lleva a un lugar real"
+      ]
+     },
+     "right": {
+      "title": "No prueba por sí sola",
+      "items": [
+       "Que el pasaje diga lo que afirma la frase",
+       "Para eso: controles más finos"
+      ]
+     },
+     "win": "",
+     "verdict": "Una cita verificada es el mínimo, no el máximo."
+    }
+   ]
+  },
+  {
+   "title": "Ir a la fuente",
+   "t": 227,
+   "intro": "La cita abre el documento en el párrafo citado.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "De la cita al párrafo",
+     "lang": "python",
+     "file": "enlaces.py",
+     "code": "def enlace(p):\n    return f\"/docs/{p['doc']}#bloque-{p['orden']}\"\n\nenlace({\"doc\": \"ct-0412\", \"orden\": 0})   # '/docs/ct-0412#bloque-0'\n\n# En la página, cada bloque lleva su ancla:\n#   <p id=\"bloque-0\">Si la entrega se retrasa más de 48 horas…</p>\n# y el CSS resalta el bloque al que llegas:\n#   :target { outline: 3px solid; }",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 306,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Cada pasaje lleva un id; la respuesta cita ids, no frases",
+      "Cita a un id que el modelo no recibió: se descarta",
+      "Frase que se queda sin cita: se señala o se corrige",
+      "La cita abre el documento en el párrafo citado"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de conocimiento de ejemplo",
+   "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: su contrato de transporte, sus políticas, un acta y dos tablas."
+  },
+  {
+   "t": 18,
+   "title": "Le preguntas al agente",
+   "text": "Le preguntamos al agente algo concreto: ¿qué penalidad paga Transportes Andinos si entrega tarde?"
+  },
+  {
+   "t": 26,
+   "title": "Primero lee, después responde",
+   "text": "El agente no responde de memoria. Primero lee el contrato: arriba de la respuesta ves el paso que dio, leyendo un documento."
+  },
+  {
+   "t": 34,
+   "title": "El dato y su fuente",
+   "text": "La respuesta trae el dato exacto: el dos por ciento del flete por cada día de retraso, con un máximo del diez por ciento. Y debajo, la fuente: la cláusula siete del contrato."
+  },
+  {
+   "t": 47,
+   "title": "Un clic en la cita",
+   "text": "¿Quieres comprobarlo? Haces clic en la cita."
+  },
+  {
+   "t": 52,
+   "title": "El párrafo exacto",
+   "text": "Y el contrato se abre justo en ese párrafo, no al comienzo del archivo. Lo lees con tus propios ojos y decides si confías en la respuesta."
+  },
+  {
+   "t": 62,
+   "title": "Citas que se pueden comprobar",
+   "text": "Además, si el agente intentara citar un pasaje que no leyó, esa cita se descarta antes de mostrarte la respuesta."
+  }
+ ]
+}

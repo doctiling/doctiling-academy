@@ -1,0 +1,848 @@
+{
+ "id": "tablas-y-sql",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 54,
+    "title": "No leer la tabla"
+   },
+   {
+    "t": 99,
+    "title": "Esquema primero"
+   },
+   {
+    "t": 180,
+    "title": "De la pregunta a SQL"
+   },
+   {
+    "t": 235,
+    "title": "Demo"
+   },
+   {
+    "t": 349,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 375,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a hacerle preguntas a una tabla en lenguaje natural, y a obtener cifras exactas."
+   },
+   {
+    "t": 7.5,
+    "text": "Vas a ver por qué el modelo no debe leer la tabla, cómo darle el esquema, y cómo dejar que la base de datos haga las cuentas."
+   },
+   {
+    "t": 16.8,
+    "text": "Empecemos con el caso."
+   },
+   {
+    "t": 18.3,
+    "text": "Nortera Logística guarda sus envíos en una tabla de cincuenta mil filas."
+   },
+   {
+    "t": 23,
+    "text": "La gerente pregunta: ¿cuánto facturamos en fletes a Medellín en marzo?"
+   },
+   {
+    "t": 27.5,
+    "text": "La tentación es pegar la tabla en el chat y pedir la suma."
+   },
+   {
+    "t": 31.3,
+    "text": "Es la peor idea posible."
+   },
+   {
+    "t": 33.6,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 34.7,
+    "text": "Primero, por qué un modelo no debe leer la tabla."
+   },
+   {
+    "t": 38,
+    "text": "Segundo, el esquema primero: lo que el modelo sí necesita ver."
+   },
+   {
+    "t": 42.2,
+    "text": "Tercero, de la pregunta a la consulta, y quién hace la cuenta."
+   },
+   {
+    "t": 46.4,
+    "text": "Cuarto, una demo con SQLite y Python, con las protecciones de solo lectura."
+   },
+   {
+    "t": 51.5,
+    "text": "Y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 54.6,
+    "text": "Primer paso: entender el límite."
+   },
+   {
+    "t": 56.6,
+    "text": "Un modelo de lenguaje es muy bueno con las palabras, pero no es una calculadora."
+   },
+   {
+    "t": 61.7,
+    "text": "Y una tabla grande no es texto para leer: es un conjunto de datos para consultar."
+   },
+   {
+    "t": 67.4,
+    "text": "Hay tres razones."
+   },
+   {
+    "t": 68.4,
+    "text": "La primera es el tamaño: cincuenta mil filas no caben en la ventana de contexto, y aunque cupieran, cada consulta costaría una fortuna en tokens."
+   },
+   {
+    "t": 77.5,
+    "text": "La segunda es la aritmética: un modelo predice texto, y al sumar cientos de números se equivoca con facilidad."
+   },
+   {
+    "t": 85.1,
+    "text": "Y la tercera, la que más importa en una empresa: una suma hecha de cabeza no se puede auditar."
+   },
+   {
+    "t": 90.4,
+    "text": "Si el resultado sale de una consulta, cualquiera puede leer la consulta, ejecutarla otra vez y obtener exactamente la misma cifra."
+   },
+   {
+    "t": 99.1,
+    "text": "Segundo paso: el esquema primero."
+   },
+   {
+    "t": 101.1,
+    "text": "Para escribir una buena consulta, el modelo no necesita ver las filas."
+   },
+   {
+    "t": 105.5,
+    "text": "Necesita saber cómo es la tabla: cómo se llama, qué columnas tiene, de qué tipo es cada una y qué significan."
+   },
+   {
+    "t": 113.2,
+    "text": "Este es el esquema de la tabla de envíos."
+   },
+   {
+    "t": 115.8,
+    "text": "Fíjate en los comentarios: la fecha se guarda como texto año, mes, día; el valor del flete en pesos; y a tiempo vale uno cuando el envío llegó en el plazo."
+   },
+   {
+    "t": 125.6,
+    "text": "Esos detalles son los que evitan consultas equivocadas."
+   },
+   {
+    "t": 129.7,
+    "text": "Pero el esquema solo no basta."
+   },
+   {
+    "t": 131.6,
+    "text": "Si el modelo escribe Medellín sin tilde, o en mayúsculas, la consulta no encuentra nada y responde cero, con total seguridad."
+   },
+   {
+    "t": 139.1,
+    "text": "Por eso, para las columnas de categorías, se le muestran los valores que existen."
+   },
+   {
+    "t": 144,
+    "text": "Esta consulta te los da en un segundo."
+   },
+   {
+    "t": 146.8,
+    "text": "Así queda el contexto que recibe el modelo: el esquema con sus comentarios, los valores posibles de las categorías y, si quieres, tres filas de ejemplo para que vea el formato."
+   },
+   {
+    "t": 156.2,
+    "text": "Son unas pocas líneas, da igual si la tabla tiene cincuenta mil filas o cincuenta millones."
+   },
+   {
+    "t": 161.6,
+    "text": "Y estas son las instrucciones, en pocas líneas."
+   },
+   {
+    "t": 164.4,
+    "text": "Le das el esquema y los valores, le pides una sola consulta de lectura en el dialecto de tu base, aquí SQLite, y le prohíbes inventar columnas."
+   },
+   {
+    "t": 172.7,
+    "text": "Fíjate en la última regla: si la pregunta no se puede responder con esa tabla, debe decirlo en lugar de forzar una consulta."
+   },
+   {
+    "t": 180.3,
+    "text": "Tercer paso: de la pregunta a la consulta."
+   },
+   {
+    "t": 182.6,
+    "text": "A esto se le llama texto a SQL."
+   },
+   {
+    "t": 184.7,
+    "text": "El modelo traduce el lenguaje de la gerente a una consulta estructurada sobre el esquema, y la base de datos la ejecuta."
+   },
+   {
+    "t": 191.9,
+    "text": "Míralo como un flujo."
+   },
+   {
+    "t": 193.4,
+    "text": "La pregunta y el esquema entran al modelo."
+   },
+   {
+    "t": 196.5,
+    "text": "El modelo escribe una consulta."
+   },
+   {
+    "t": 198.8,
+    "text": "Antes de ejecutarla, se valida: una sola sentencia, de solo lectura."
+   },
+   {
+    "t": 204.7,
+    "text": "Luego la base de datos hace lo que mejor sabe hacer: filtra, suma y agrupa sobre todas las filas, sin errores de aritmética."
+   },
+   {
+    "t": 212.2,
+    "text": "Y el modelo redacta la respuesta con la cifra, mostrando la consulta que usó y la tabla de donde sale."
+   },
+   {
+    "t": 219.2,
+    "text": "Esta es la consulta que escribe el modelo para nuestra pregunta."
+   },
+   {
+    "t": 223,
+    "text": "Filtra por ciudad y por las fechas de marzo, cuenta los envíos y suma el valor del flete."
+   },
+   {
+    "t": 228.3,
+    "text": "Como la fecha está en formato año, mes, día, comparar textos con between funciona igual que comparar fechas."
+   },
+   {
+    "t": 235.7,
+    "text": "Vamos a la práctica con Python y SQLite."
+   },
+   {
+    "t": 238.3,
+    "text": "Lo primero es abrir la base en modo solo lectura, con mode igual a ro en la dirección."
+   },
+   {
+    "t": 243.9,
+    "text": "Así, aunque el modelo escribiera una consulta que borra o modifica datos, la base la rechaza."
+   },
+   {
+    "t": 250.6,
+    "text": "Este es el resultado sobre nuestra tabla de prueba."
+   },
+   {
+    "t": 253.5,
+    "text": "Mil cuatrocientos sesenta envíos a Medellín en marzo, por mil doscientos cuarenta y siete millones de pesos."
+   },
+   {
+    "t": 259.5,
+    "text": "Lo calculó la base de datos, recorriendo las cincuenta mil filas en milisegundos."
+   },
+   {
+    "t": 264,
+    "text": "Y el intento de borrar fue rechazado."
+   },
+   {
+    "t": 266.1,
+    "text": "Y si mañana entran mil envíos nuevos, la misma consulta da la cifra actualizada."
+   },
+   {
+    "t": 271.3,
+    "text": "Hay una segunda protección que viene gratis: el método execute de Python ejecuta una sola sentencia."
+   },
+   {
+    "t": 277.3,
+    "text": "Si la consulta trae un punto y coma y algo más pegado, como un drop table, falla antes de empezar."
+   },
+   {
+    "t": 283.1,
+    "text": "Súmale un límite de filas y un tiempo máximo, y el modelo no puede hacer daño ni colgar la base."
+   },
+   {
+    "t": 289.6,
+    "text": "Y cuando algo falla, el error es útil."
+   },
+   {
+    "t": 291.8,
+    "text": "Si el modelo escribe una columna que no existe, la base responde no such column."
+   },
+   {
+    "t": 296.3,
+    "text": "Ese mensaje vuelve al modelo, que corrige la consulta y lo intenta otra vez."
+   },
+   {
+    "t": 300.6,
+    "text": "Un par de reintentos bastan para la mayoría de errores."
+   },
+   {
+    "t": 304.3,
+    "text": "Con el mismo patrón respondes preguntas más ricas."
+   },
+   {
+    "t": 307.4,
+    "text": "¿Qué ciudad tuvo el mejor cumplimiento en marzo?"
+   },
+   {
+    "t": 310.3,
+    "text": "El promedio de la columna a tiempo, agrupado por ciudad, da el porcentaje de entregas a tiempo."
+   },
+   {
+    "t": 316,
+    "text": "Y ese resultado, de seis filas, sí es perfecto para dibujar una gráfica."
+   },
+   {
+    "t": 320.4,
+    "text": "Fíjate en que el modelo nunca vio las cincuenta mil filas: vio el esquema, escribió la consulta y recibió seis filas de resultado."
+   },
+   {
+    "t": 329.1,
+    "text": "Una última distinción."
+   },
+   {
+    "t": 330.5,
+    "text": "SQL es para preguntas de números y filtros: cuánto, cuántos, cuál es el mayor."
+   },
+   {
+    "t": 335.6,
+    "text": "Pero si la pregunta es qué dice el contrato sobre las devoluciones, no hay nada que sumar: eso se responde buscando en el texto, como viste en la lección de RAG."
+   },
+   {
+    "t": 345.5,
+    "text": "Un buen agente elige la herramienta según la pregunta."
+   },
+   {
+    "t": 349.6,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 351.3,
+    "text": "En Doctiling el agente consulta tus tablas con consultas estructuradas, de solo lectura, en vez de leerlas fila por fila."
+   },
+   {
+    "t": 358.9,
+    "text": "La consulta queda a la vista y la respuesta cita la tabla."
+   },
+   {
+    "t": 362.7,
+    "text": "Y puede dibujar la gráfica en el chat, diciendo de qué tabla sale."
+   },
+   {
+    "t": 366.9,
+    "text": "Las tablas de tus PDF se reconstruyen como tablas, y también puedes conectar un motor SQL en solo lectura."
+   },
+   {
+    "t": 375.1,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 377.3,
+    "text": "¿Quién debe calcular el total de ventas de una tabla de cincuenta mil filas?"
+   },
+   {
+    "t": 381.8,
+    "text": "¿El modelo, leyendo todas las filas?"
+   },
+   {
+    "t": 384,
+    "text": "¿La base de datos, con la consulta que escribe el modelo?"
+   },
+   {
+    "t": 387.4,
+    "text": "¿O nadie, porque es imposible?"
+   },
+   {
+    "t": 389.2,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 391.6,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 393.3,
+    "text": "El modelo escribe la consulta, y la base de datos hace la cuenta exacta."
+   },
+   {
+    "t": 397.4,
+    "text": "Es rápido, no tiene errores de aritmética, y cualquiera puede repetir la consulta para comprobar la cifra."
+   },
+   {
+    "t": 403.9,
+    "text": "En resumen."
+   },
+   {
+    "t": 404.7,
+    "text": "Una tabla grande no se lee: se consulta."
+   },
+   {
+    "t": 407.5,
+    "text": "El modelo recibe el esquema y los valores reales de las categorías, no las filas."
+   },
+   {
+    "t": 413.2,
+    "text": "Traduce la pregunta a SQL, y la base calcula."
+   },
+   {
+    "t": 416.9,
+    "text": "Y todo corre con protecciones: solo lectura, una sentencia, límites, y la consulta a la vista."
+   },
+   {
+    "t": 424.3,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 425.5,
+    "text": "Con esta lección terminas la ruta de fundamentos de inteligencia artificial para documentos."
+   },
+   {
+    "t": 430.3,
+    "text": "Márcala como completada en doctiling punto academy y ve por tu insignia."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 17,
+    "title": "Una pregunta de conteo"
+   },
+   {
+    "t": 26,
+    "title": "Consulta, no lee fila a fila"
+   },
+   {
+    "t": 39,
+    "title": "El conteo por ciudad"
+   },
+   {
+    "t": 50,
+    "title": "La gráfica, en el chat"
+   },
+   {
+    "t": 56,
+    "title": "De qué tabla sale"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de preguntarle a una tabla."
+   },
+   {
+    "t": 4,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.5,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 12.5,
+    "text": "Además de documentos, tiene dos tablas: envíos y facturas de proveedores."
+   },
+   {
+    "t": 17.6,
+    "text": "Le preguntamos algo que exige contar filas: ¿cuántos envíos están retrasados en cada ciudad?"
+   },
+   {
+    "t": 23.5,
+    "text": "Muéstralo en una gráfica de barras."
+   },
+   {
+    "t": 26.3,
+    "text": "El agente no lee la tabla fila por fila."
+   },
+   {
+    "t": 28.8,
+    "text": "Arriba ves sus pasos: primero lee las columnas de la tabla de envíos, y después la consulta, como harías con SQL."
+   },
+   {
+    "t": 39.2,
+    "text": "La respuesta: envíos con estado retrasado por ciudad."
+   },
+   {
+    "t": 43.2,
+    "text": "Cali, once; Bucaramanga, diez; y Medellín, ocho."
+   },
+   {
+    "t": 46.8,
+    "text": "El último paso fue dibujar la gráfica."
+   },
+   {
+    "t": 50.1,
+    "text": "Y la gráfica aparece ahí mismo, en el chat: una barra por ciudad, con los mismos números."
+   },
+   {
+    "t": 56.3,
+    "text": "Debajo dice de dónde sale: Fuente, envíos dos mil veintiséis, consulta SQL."
+   },
+   {
+    "t": 61.5,
+    "text": "Sabes qué tabla se consultó y cómo."
+   },
+   {
+    "t": 64,
+    "text": "Y te sugiere preguntas para seguir, como qué transportador acumula más envíos retrasados."
+   },
+   {
+    "t": 70.7,
+    "text": "Así se le pregunta a una tabla: en Doctiling el agente consulta tus tablas con consultas estructuradas en vez de leerlas fila por fila, y dibuja la gráfica diciendo de qué tabla sale."
+   },
+   {
+    "t": 82.9,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 16,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "50.000 envíos, una pregunta",
+     "text": "«¿Cuánto facturamos en fletes a Medellín en marzo?» La respuesta es una suma exacta, no un texto parecido.",
+     "example": "Totales por cliente, promedios de peso, porcentaje de entregas a tiempo, el mes con más envíos."
+    }
+   ]
+  },
+  {
+   "title": "No leer la tabla",
+   "t": 54,
+   "intro": "Lo que el modelo hace bien es entender la pregunta. Lo que la base hace bien es contar.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Tres razones para no pegar la tabla",
+     "items": [
+      {
+       "k": "No cabe",
+       "v": "decenas de miles de filas superan la ventana de contexto, y cada consulta cuesta."
+      },
+      {
+       "k": "No sabe sumar a escala",
+       "v": "predice texto; la suma de mil números puede salir parecida, no exacta."
+      },
+      {
+       "k": "No se puede auditar",
+       "v": "nadie puede revisar una cuenta que se hizo «de cabeza»."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Esquema primero",
+   "t": 99,
+   "intro": "Nombres, tipos y significado de cada columna. Con eso, el modelo escribe la consulta sin ver las filas.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "El esquema de la tabla",
+     "lang": "sql",
+     "file": "nortera.sql",
+     "code": "CREATE TABLE envios (\n  guia TEXT PRIMARY KEY,\n  fecha TEXT NOT NULL,          -- 'AAAA-MM-DD'\n  cliente TEXT NOT NULL,\n  ciudad_destino TEXT NOT NULL,\n  peso_kg REAL,\n  valor_flete INTEGER,          -- pesos colombianos\n  a_tiempo INTEGER              -- 1 = entregado a tiempo\n);",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Los valores reales de una categoría",
+     "lang": "sql",
+     "file": "nortera.sql",
+     "code": "SELECT DISTINCT ciudad_destino FROM envios LIMIT 20;\n\n-- Bogotá, Medellín, Cali, Barranquilla,\n-- Bucaramanga, Pereira",
+     "caption": "«Medellin» sin tilde devolvería cero filas, y cero parece una respuesta válida."
+    },
+    {
+     "type": "compare",
+     "title": "Qué ve el modelo",
+     "left": {
+      "title": "La tabla entera",
+      "items": [
+       "50.000 filas en el contexto",
+       "Lento, caro y propenso a errores",
+       "Crece con cada envío nuevo"
+      ]
+     },
+     "right": {
+      "title": "Esquema + valores",
+      "items": [
+       "Columnas, tipos y significado",
+       "Ciudades y clientes que existen",
+       "Tres filas de ejemplo"
+      ]
+     },
+     "win": "right",
+     "verdict": "El contexto no crece con la tabla: crece con el esquema."
+    },
+    {
+     "type": "code",
+     "title": "Las instrucciones para el modelo",
+     "lang": "text",
+     "file": "prompt.txt",
+     "code": "Eres un asistente que escribe SQL para SQLite.\nTabla disponible:\n{esquema}\nValores de ciudad_destino: {ciudades}\n\nReglas:\n- Escribe UNA sola consulta SELECT. Nunca modifiques datos.\n- Usa solo las columnas del esquema.\n- Si la pregunta no se responde con esta tabla, dilo.",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "De la pregunta a SQL",
+   "t": 180,
+   "intro": "El modelo traduce; la base calcula; el modelo explica el resultado con la consulta a la vista.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "La base calcula, el modelo explica",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿Cuánto facturamos a Medellín en marzo?»"
+      },
+      {
+       "label": "Esquema",
+       "sub": "columnas, tipos, valores de ejemplo"
+      },
+      {
+       "label": "Modelo",
+       "sub": "escribe la consulta"
+      },
+      {
+       "label": "Validar",
+       "sub": "un solo SELECT, solo lectura"
+      },
+      {
+       "label": "Base de datos",
+       "sub": "filtra, suma y agrupa"
+      },
+      {
+       "label": "Respuesta",
+       "sub": "cifra + SQL + tabla citada"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Modelo",
+       "label": ""
+      },
+      {
+       "from": "Esquema",
+       "to": "Modelo",
+       "label": ""
+      },
+      {
+       "from": "Modelo",
+       "to": "Validar",
+       "label": ""
+      },
+      {
+       "from": "Validar",
+       "to": "Base de datos",
+       "label": ""
+      },
+      {
+       "from": "Base de datos",
+       "to": "Respuesta",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "La consulta que escribe el modelo",
+     "lang": "sql",
+     "file": "pregunta.sql",
+     "code": "SELECT COUNT(*) AS envios,\n       SUM(valor_flete) AS total\nFROM envios\nWHERE ciudad_destino = 'Medellín'\n  AND fecha BETWEEN '2026-03-01' AND '2026-03-31';",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 235,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: ejecutar con protección",
+     "lang": "python",
+     "file": "consulta.py",
+     "code": "import sqlite3\n\ncon = sqlite3.connect(\"file:nortera.db?mode=ro\", uri=True)  # lectura\nsql = open(\"pregunta.sql\").read()  # SQL del modelo\nprint(con.execute(sql).fetchone())\n\ntry:\n    con.execute(\"DELETE FROM envios\")\nexcept sqlite3.OperationalError as e:\n    print(\"Bloqueado:\", e)",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python3 consulta.py",
+      "(1460, 1247794789)",
+      "Bloqueado: attempt to write a readonly database"
+     ],
+     "caption": "Datos ficticios de prueba: 50.000 envíos generados para la demo."
+    },
+    {
+     "type": "points",
+     "title": "Protecciones de una consulta generada",
+     "items": [
+      {
+       "k": "Solo lectura",
+       "v": "la conexión no puede escribir, diga lo que diga la consulta."
+      },
+      {
+       "k": "Una sentencia",
+       "v": "«SELECT 1; DROP TABLE envios» falla: You can only execute one statement at a time."
+      },
+      {
+       "k": "Límites",
+       "v": "un LIMIT en los resultados y un tiempo máximo por consulta."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "terminal",
+     "title": "El error vuelve al modelo",
+     "lines": [
+      "$ sqlite3 nortera.db \"SELECT SUM(flete) FROM envios;\"",
+      "Error: in prepare, no such column: flete",
+      "",
+      "# el modelo relee el esquema y corrige:",
+      "$ sqlite3 nortera.db \"SELECT SUM(valor_flete) FROM envios;\""
+     ],
+     "caption": ""
+    },
+    {
+     "type": "table",
+     "title": "Entregas a tiempo, marzo (datos de prueba)",
+     "cols": [
+      "Ciudad",
+      "% a tiempo"
+     ],
+     "rows": [
+      [
+       "Bogotá",
+       "91,9 %"
+      ],
+      [
+       "Cali",
+       "91,8 %"
+      ],
+      [
+       "Medellín",
+       "91,6 %"
+      ],
+      [
+       "Pereira",
+       "90,9 %"
+      ],
+      [
+       "Bucaramanga",
+       "90,8 %"
+      ],
+      [
+       "Barranquilla",
+       "90,2 %"
+      ]
+     ],
+     "caption": "SELECT ciudad_destino, ROUND(AVG(a_tiempo) * 100, 1) … GROUP BY ciudad_destino"
+    },
+    {
+     "type": "compare",
+     "title": "Consultar o buscar",
+     "left": {
+      "title": "Consulta SQL",
+      "items": [
+       "¿Cuánto facturamos a Medellín?",
+       "¿Qué cliente envía más kilos?",
+       "Totales, promedios, rankings"
+      ]
+     },
+     "right": {
+      "title": "Búsqueda en texto",
+      "items": [
+       "¿Qué dice el contrato de devoluciones?",
+       "¿Cuál es la política de vacaciones?",
+       "Párrafos, cláusulas, definiciones"
+      ]
+     },
+     "win": "",
+     "verdict": "Números y filtros: SQL. Significado y texto: búsqueda."
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 403,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Una tabla grande no se lee: se consulta",
+      "Esquema primero: columnas, tipos, significado y valores reales",
+      "El modelo escribe el SQL; la base hace la cuenta exacta",
+      "Solo lectura, una sentencia, límites y la consulta a la vista"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. Además de documentos, tiene dos tablas: envíos y facturas de proveedores."
+  },
+  {
+   "t": 17,
+   "title": "Una pregunta de conteo",
+   "text": "Le preguntamos algo que exige contar filas: ¿cuántos envíos están retrasados en cada ciudad? Muéstralo en una gráfica de barras."
+  },
+  {
+   "t": 26,
+   "title": "Consulta, no lee fila a fila",
+   "text": "El agente no lee la tabla fila por fila. Arriba ves sus pasos: primero lee las columnas de la tabla de envíos, y después la consulta, como harías con SQL."
+  },
+  {
+   "t": 39,
+   "title": "El conteo por ciudad",
+   "text": "La respuesta: envíos con estado retrasado por ciudad. Cali, once; Bucaramanga, diez; y Medellín, ocho. El último paso fue dibujar la gráfica."
+  },
+  {
+   "t": 50,
+   "title": "La gráfica, en el chat",
+   "text": "Y la gráfica aparece ahí mismo, en el chat: una barra por ciudad, con los mismos números."
+  },
+  {
+   "t": 56,
+   "title": "De qué tabla sale",
+   "text": "Debajo dice de dónde sale: Fuente, envíos dos mil veintiséis, consulta SQL. Sabes qué tabla se consultó y cómo. Y te sugiere preguntas para seguir, como qué transportador acumula más envíos retrasados."
+  }
+ ]
+}

@@ -37,7 +37,8 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
 | `src/progress.tsx` · `src/auth.tsx` | progress (local or account) + the wall; Google session |
 | `server/` · `api/` | the `/api/*` handler (session, progress, account) on libSQL/Turso; Vercel entry points |
 | `src/seo.ts` | title, description, canonical, OG, JSON-LD per route |
-| `src/pages/` · `src/components/` | Home, PathwayPage (map + badge), LessonPage (video, concepts, quiz), NotFound |
+| `src/pages/` · `src/components/` | Home, PathwayPage (map + badge), LessonPage (player + chapters/transcript, written lesson, live demo steps, quiz), NotFound |
+| `content/lecciones/<id>.json` · `src/lessonExtra.ts` | per-lesson written version, chapters and transcripts, built from the published videos by `node scripts/import-lecciones.mjs` (reads `../marketing/piezas/videos/academia`); loaded per lesson, embedded in its pre-rendered page |
 | `src/entry-client.tsx` · `src/entry-server.tsx` · `scripts/prerender.mjs` | hydrate / render to string / write `dist/**.html`, sitemap, robots, 404 |
 | `scripts/validate-content.mjs` | content rules (also imported by `tests/content.test.ts`) |
 | `.claude/skills/` | the back office: `nueva-leccion`, `pathway`, `enlazar-video`, `desplegar` |

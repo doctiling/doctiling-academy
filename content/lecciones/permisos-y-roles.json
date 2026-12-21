@@ -1,0 +1,819 @@
+{
+ "id": "permisos-y-roles",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 56,
+    "title": "Filtrar al recuperar"
+   },
+   {
+    "t": 105,
+    "title": "El filtro en SQL"
+   },
+   {
+    "t": 199,
+    "title": "Roles"
+   },
+   {
+    "t": 262,
+    "title": "Espacios"
+   },
+   {
+    "t": 324,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 342,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a ver permisos y roles en un asistente con inteligencia artificial: cómo lograr que cada persona vea solo lo que le toca."
+   },
+   {
+    "t": 10.3,
+    "text": "Vas a ver dónde se aplica el permiso en un RAG, cómo se escribe en SQL, y cómo organizar roles y espacios."
+   },
+   {
+    "t": 18.3,
+    "text": "Empecemos con un caso."
+   },
+   {
+    "t": 19.6,
+    "text": "En Nortera Logística, alguien cargó la nómina en el mismo índice que los manuales de bodega."
+   },
+   {
+    "t": 25.2,
+    "text": "Ana, operaria de bodega, le pregunta al asistente cuál es el salario del gerente de operaciones."
+   },
+   {
+    "t": 31,
+    "text": "Un asistente con acceso a todo responde a cualquiera con todo."
+   },
+   {
+    "t": 34.8,
+    "text": "Y responde con una cita impecable."
+   },
+   {
+    "t": 38.2,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 39.3,
+    "text": "Primero, dónde se aplica el permiso: al recuperar."
+   },
+   {
+    "t": 42.4,
+    "text": "Segundo, cómo se escribe en una consulta real."
+   },
+   {
+    "t": 45.4,
+    "text": "Tercero, los roles."
+   },
+   {
+    "t": 46.6,
+    "text": "Cuarto, los espacios, para separar por cliente, equipo o caso."
+   },
+   {
+    "t": 50.7,
+    "text": "Y al final, cómo lo hace Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 56.1,
+    "text": "Vamos con el primer paso, que es la idea central de la lección."
+   },
+   {
+    "t": 59.8,
+    "text": "En un RAG hay dos momentos donde podrías aplicar el permiso: al buscar los pasajes, o al mostrar la respuesta."
+   },
+   {
+    "t": 66.1,
+    "text": "Solo uno de los dos funciona."
+   },
+   {
+    "t": 68.6,
+    "text": "Compáralos."
+   },
+   {
+    "t": 69.3,
+    "text": "Si filtras al final, el pasaje de la nómina ya llegó al modelo, y el modelo ya lo usó para escribir."
+   },
+   {
+    "t": 75.4,
+    "text": "Aunque borres la cita, el número puede quedar en el texto, resumido o parafraseado."
+   },
+   {
+    "t": 80.6,
+    "text": "Si filtras al recuperar, el pasaje prohibido nunca entra al contexto."
+   },
+   {
+    "t": 84.8,
+    "text": "El modelo no puede filtrar lo que nunca vio."
+   },
+   {
+    "t": 88.4,
+    "text": "Mira el recorrido correcto."
+   },
+   {
+    "t": 90,
+    "text": "Ana pregunta."
+   },
+   {
+    "t": 90.8,
+    "text": "La recuperación solo busca en las bases donde Ana tiene acceso."
+   },
+   {
+    "t": 94.6,
+    "text": "El modelo recibe solo esos pasajes, y responde con su cita."
+   },
+   {
+    "t": 98.1,
+    "text": "La base de recursos humanos ni siquiera se consulta, así que la respuesta honesta es: no tengo esa información."
+   },
+   {
+    "t": 105.5,
+    "text": "Segundo paso: escribirlo."
+   },
+   {
+    "t": 107,
+    "text": "El error más común con la búsqueda vectorial es traer los diez pasajes más parecidos y luego descartar los que el usuario no puede ver."
+   },
+   {
+    "t": 115.1,
+    "text": "Así, a veces te quedas con cero resultados, y el filtro queda en un paso que alguien puede olvidar."
+   },
+   {
+    "t": 121.1,
+    "text": "El permiso va dentro de la misma consulta."
+   },
+   {
+    "t": 124.6,
+    "text": "Lo vemos con SQLite y búsqueda por palabras."
+   },
+   {
+    "t": 127.4,
+    "text": "Una tabla de pasajes con la base a la que pertenece cada uno."
+   },
+   {
+    "t": 131.3,
+    "text": "Una tabla de acceso que dice qué usuario puede ver qué base y con qué rol."
+   },
+   {
+    "t": 136,
+    "text": "Ana tiene acceso de lectura a operaciones."
+   },
+   {
+    "t": 138.6,
+    "text": "Marta, de recursos humanos, administra la base de recursos humanos."
+   },
+   {
+    "t": 143.8,
+    "text": "Y la búsqueda."
+   },
+   {
+    "t": 144.6,
+    "text": "El truco está en el join con la tabla de acceso y en la condición del usuario, dentro de la misma consulta que busca y ordena con BM25."
+   },
+   {
+    "t": 153.2,
+    "text": "Así el permiso no es un paso aparte: es parte de qué significa buscar."
+   },
+   {
+    "t": 158.2,
+    "text": "Este es el resultado."
+   },
+   {
+    "t": 159.5,
+    "text": "La misma pregunta, salario, da respuestas distintas según quién pregunta."
+   },
+   {
+    "t": 164.1,
+    "text": "Ana solo encuentra los turnos de bodega y las horas extra."
+   },
+   {
+    "t": 167.7,
+    "text": "Marta encuentra el pasaje de la nómina."
+   },
+   {
+    "t": 170.2,
+    "text": "El usuario debe salir de la sesión autenticada, nunca de un valor que escriba el modelo."
+   },
+   {
+    "t": 176.3,
+    "text": "Lo mismo vale para la búsqueda por significado."
+   },
+   {
+    "t": 179.1,
+    "text": "Si usas un índice vectorial, pásale el filtro de bases permitidas dentro de la búsqueda, para que los vecinos más cercanos salgan solo de ahí."
+   },
+   {
+    "t": 187.6,
+    "text": "Y en una búsqueda híbrida, el filtro se aplica en las dos ramas, la léxica y la vectorial, antes de fusionar."
+   },
+   {
+    "t": 194.1,
+    "text": "Una sola rama sin filtro basta para que el pasaje prohibido vuelva a colarse."
+   },
+   {
+    "t": 199.3,
+    "text": "Tercer paso: los roles."
+   },
+   {
+    "t": 200.7,
+    "text": "No basta con ver o no ver."
+   },
+   {
+    "t": 202.4,
+    "text": "Leer, editar y administrar son permisos distintos, y mezclarlos es como darle a todo el equipo la llave maestra."
+   },
+   {
+    "t": 209.6,
+    "text": "La regla práctica es dar a cada persona el rol más bajo que le permita hacer su trabajo, y subirlo solo cuando haga falta, no por si acaso."
+   },
+   {
+    "t": 219.2,
+    "text": "Un esquema típico tiene cuatro niveles."
+   },
+   {
+    "t": 221.6,
+    "text": "El lector consulta y pregunta."
+   },
+   {
+    "t": 223.4,
+    "text": "El colaborador además edita el contenido."
+   },
+   {
+    "t": 226,
+    "text": "El administrador gestiona quién entra y con qué rol."
+   },
+   {
+    "t": 229.2,
+    "text": "Y el propietario responde por la base."
+   },
+   {
+    "t": 231.5,
+    "text": "Por encima de todo, conviene que haya una persona responsable de la gobernanza: quién define las reglas de seguridad, y quién revisa los accesos cada cierto tiempo."
+   },
+   {
+    "t": 242.2,
+    "text": "Y una regla clave para agentes: el agente trabaja con los permisos de quien le pregunta, nunca con una cuenta de servicio que lo ve todo."
+   },
+   {
+    "t": 251,
+    "text": "Si Ana es lectora, el agente que responde a Ana tampoco puede editar."
+   },
+   {
+    "t": 255.5,
+    "text": "Si no, cualquiera usaría al agente como atajo para hacer lo que su rol no le permite."
+   },
+   {
+    "t": 262.1,
+    "text": "Cuarto paso: los espacios."
+   },
+   {
+    "t": 263.8,
+    "text": "La forma más simple y más segura de separar información es no mezclarla."
+   },
+   {
+    "t": 268.8,
+    "text": "Bases distintas por cliente, por equipo o por caso."
+   },
+   {
+    "t": 272.4,
+    "text": "Un espacio separado es más fácil de entender, de auditar y de cerrar que un filtro fino dentro de un índice gigante."
+   },
+   {
+    "t": 281.4,
+    "text": "En Nortera queda así."
+   },
+   {
+    "t": 282.7,
+    "text": "Una base de operaciones para todo el equipo de bodega."
+   },
+   {
+    "t": 286.1,
+    "text": "Una de recursos humanos, solo para su equipo."
+   },
+   {
+    "t": 289,
+    "text": "Y una por cada cliente grande, como Andina Retail, solo para quienes llevan esa cuenta."
+   },
+   {
+    "t": 294.4,
+    "text": "Cada base tiene sus miembros y sus roles."
+   },
+   {
+    "t": 297,
+    "text": "Así un error de etiquetado en un documento no expone a toda la empresa, solo a su espacio."
+   },
+   {
+    "t": 303.4,
+    "text": "Los permisos no se configuran una vez y se olvidan."
+   },
+   {
+    "t": 306.3,
+    "text": "Cuando alguien cambia de área, su acceso cambia con él."
+   },
+   {
+    "t": 309.4,
+    "text": "Cuando alguien sale de la empresa, sus accesos se cierran ese mismo día, incluidos los tokens de las integraciones que creó."
+   },
+   {
+    "t": 316.4,
+    "text": "Y cada cierto tiempo, el responsable de la gobernanza revisa quién tiene acceso a qué, y quita lo que ya no hace falta."
+   },
+   {
+    "t": 324,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 325.7,
+    "text": "Cada persona ve solo lo que le toca."
+   },
+   {
+    "t": 328,
+    "text": "Las bases se comparten por invitación, con su rol: propietario, administrador, colaborador o lector."
+   },
+   {
+    "t": 334.5,
+    "text": "Lo interno queda solo para tu equipo."
+   },
+   {
+    "t": 337,
+    "text": "Y si conectas una herramienta por MCP, usa un token acotado y revocable."
+   },
+   {
+    "t": 342.9,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 345.1,
+    "text": "¿Dónde se debe aplicar el permiso en un RAG?"
+   },
+   {
+    "t": 347.8,
+    "text": "¿Al recuperar los pasajes, al mostrar la respuesta, o en ningún lado?"
+   },
+   {
+    "t": 352.8,
+    "text": "La respuesta correcta es la A."
+   },
+   {
+    "t": 354.5,
+    "text": "Si el pasaje prohibido llega al modelo, ya puede filtrarse en la respuesta, aunque después escondas la cita."
+   },
+   {
+    "t": 360.5,
+    "text": "El permiso va en la búsqueda."
+   },
+   {
+    "t": 362.7,
+    "text": "En resumen."
+   },
+   {
+    "t": 363.5,
+    "text": "El permiso se aplica al recuperar, dentro de la misma consulta, con el usuario de la sesión."
+   },
+   {
+    "t": 370.4,
+    "text": "Los roles separan leer, editar y administrar, con alguien responsable de la gobernanza."
+   },
+   {
+    "t": 376.8,
+    "text": "El agente nunca tiene más permisos que la persona."
+   },
+   {
+    "t": 380.6,
+    "text": "Y los espacios separan por cliente, equipo o caso."
+   },
+   {
+    "t": 385.4,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 386.8,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: cómo clasificar documentos y decidir qué llega a una inteligencia artificial externa."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 17,
+    "title": "Configuración, Compartir"
+   },
+   {
+    "t": 29,
+    "title": "Invitar por correo"
+   },
+   {
+    "t": 39,
+    "title": "Tres roles"
+   },
+   {
+    "t": 53,
+    "title": "Solo lectura"
+   },
+   {
+    "t": 66,
+    "title": "Lo público, aparte"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de permisos y roles."
+   },
+   {
+    "t": 4,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.9,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 12.9,
+    "text": "La pregunta es: ¿quién más puede verla, y qué puede hacer con ella?"
+   },
+   {
+    "t": 17.5,
+    "text": "En la configuración de la base, la pestaña Compartir separa dos cosas: el acceso público, lo que se abre a personas sin cuenta, y el acceso interno, para personas registradas a las que invitas."
+   },
+   {
+    "t": 29.9,
+    "text": "En Acceso interno escribimos el correo de una persona del equipo: ana punto compras, arroba nortera punto example, un correo de ejemplo."
+   },
+   {
+    "t": 39.7,
+    "text": "Cada invitación lleva un rol."
+   },
+   {
+    "t": 41.9,
+    "text": "El selector ofrece tres: Administrador, Colaborador y Solo lectura."
+   },
+   {
+    "t": 46.9,
+    "text": "Como dice arriba, según su rol la persona puede leer, comentar o administrar."
+   },
+   {
+    "t": 53.2,
+    "text": "Lo dejamos en Solo lectura: lee los documentos y chatea con la IA, sin guardar historial."
+   },
+   {
+    "t": 58.8,
+    "text": "En esta demo no enviamos la invitación; por eso abajo sigue diciendo que aún no has enviado invitaciones."
+   },
+   {
+    "t": 66,
+    "text": "La otra pestaña, Acceso público, es lo que se abre sin cuenta: un alias para encontrar la base, su chat y su wiki."
+   },
+   {
+    "t": 73.9,
+    "text": "Aquí el chat está apagado y la wiki, sin publicar."
+   },
+   {
+    "t": 77.4,
+    "text": "Lo interno no se mezcla con lo público."
+   },
+   {
+    "t": 80.6,
+    "text": "Así se reparten los permisos: en Doctiling cada persona ve solo lo que le toca, las bases se comparten por invitación con su rol, y lo interno queda solo para tu equipo."
+   },
+   {
+    "t": 91.8,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 18,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "Acceso a todo = respuestas para todos",
+     "text": "Si la búsqueda ve todos los documentos, el asistente le cuenta a cualquiera lo que esté en cualquiera de ellos.",
+     "example": "Nómina, contratos de un cliente, evaluaciones de desempeño, el expediente de un caso legal."
+    }
+   ]
+  },
+  {
+   "title": "Filtrar al recuperar",
+   "t": 56,
+   "intro": "La búsqueda solo considera documentos que el usuario puede ver.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "¿Dónde va el permiso?",
+     "left": {
+      "title": "Al mostrar la respuesta",
+      "items": [
+       "El pasaje prohibido ya llegó al modelo",
+       "Puede quedar parafraseado en el texto",
+       "Depende de detectar la fuga"
+      ]
+     },
+     "right": {
+      "title": "Al recuperar",
+      "items": [
+       "El pasaje prohibido nunca entra",
+       "El modelo no puede contar lo que no vio",
+       "No depende del modelo"
+      ]
+     },
+     "win": "right",
+     "verdict": "Si el pasaje prohibido llega al modelo, ya puede filtrarse en la respuesta."
+    },
+    {
+     "type": "diagram",
+     "title": "El permiso va antes del modelo",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Ana, de bodega",
+       "sub": "«¿cuál es el salario del gerente?»"
+      },
+      {
+       "label": "Recuperar pasajes",
+       "sub": "solo bases donde Ana tiene acceso"
+      },
+      {
+       "label": "Modelo",
+       "sub": "solo ve lo permitido"
+      },
+      {
+       "label": "Respuesta",
+       "sub": "con cita"
+      },
+      {
+       "label": "Base RR. HH.",
+       "sub": "nómina: Ana no tiene acceso"
+      }
+     ],
+     "links": [
+      {
+       "from": "Ana, de bodega",
+       "to": "Recuperar pasajes",
+       "label": ""
+      },
+      {
+       "from": "Recuperar pasajes",
+       "to": "Modelo",
+       "label": ""
+      },
+      {
+       "from": "Modelo",
+       "to": "Respuesta",
+       "label": ""
+      },
+      {
+       "from": "Base RR. HH.",
+       "to": "Recuperar pasajes",
+       "label": "nunca entra"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "El filtro en SQL",
+   "t": 105,
+   "intro": "Filtrar en la misma búsqueda, no recortar los resultados después.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Pasajes y accesos",
+     "lang": "sql",
+     "file": "permisos.sql",
+     "code": "CREATE VIRTUAL TABLE pasajes USING fts5(texto, base UNINDEXED,\n  tokenize = 'unicode61 remove_diacritics 2');\nCREATE TABLE acceso (usuario TEXT, base TEXT, rol TEXT);\n\nINSERT INTO pasajes VALUES\n  ('Salario del gerente de operaciones: confidencial', 'rrhh'),\n  ('Turnos de bodega y salario por hora extra', 'operaciones');\nINSERT INTO acceso VALUES ('ana', 'operaciones', 'lector'),\n                          ('marta', 'rrhh', 'admin');",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Buscar solo en lo permitido",
+     "lang": "sql",
+     "file": "permisos.sql",
+     "code": "SELECT pasajes.texto\nFROM pasajes\nJOIN acceso ON acceso.base = pasajes.base\nWHERE pasajes MATCH 'salario'\n  AND acceso.usuario = :usuario\nORDER BY bm25(pasajes)\nLIMIT 5;",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Misma consulta, dos personas",
+     "lines": [
+      "-- :usuario = 'ana'",
+      "Turnos de bodega y salario por hora extra",
+      "",
+      "-- :usuario = 'marta'",
+      "Salario del gerente de operaciones: confidencial"
+     ],
+     "caption": "El usuario sale de la sesión, nunca de lo que diga el modelo."
+    },
+    {
+     "type": "points",
+     "title": "El mismo filtro en todas las ramas",
+     "items": [
+      {
+       "k": "Vectorial",
+       "v": "el filtro de bases permitidas va dentro de la búsqueda de vecinos, no después."
+      },
+      {
+       "k": "Híbrida",
+       "v": "se filtra la rama léxica y la vectorial, antes de fusionar."
+      },
+      {
+       "k": "Una rama sin filtro",
+       "v": "basta una para que el pasaje prohibido vuelva a entrar."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Roles",
+   "t": 199,
+   "intro": "Lectura, edición y administración separadas; un responsable de la gobernanza.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Un esquema típico de roles",
+     "cols": [
+      "Rol",
+      "Consulta",
+      "Edita",
+      "Gestiona accesos"
+     ],
+     "rows": [
+      [
+       "Lector",
+       "Sí",
+       "No",
+       "No"
+      ],
+      [
+       "Colaborador",
+       "Sí",
+       "Sí",
+       "No"
+      ],
+      [
+       "Administrador",
+       "Sí",
+       "Sí",
+       "Sí"
+      ],
+      [
+       "Propietario",
+       "Sí",
+       "Sí",
+       "Sí, y responde por la base"
+      ]
+     ],
+     "caption": "Esquema general de ejemplo; cada producto define sus matices."
+    },
+    {
+     "type": "points",
+     "title": "El agente hereda tus permisos",
+     "items": [
+      {
+       "k": "Mismos permisos que la persona",
+       "v": "si Ana no puede editar, su agente tampoco."
+      },
+      {
+       "k": "Nada de superusuario",
+       "v": "una cuenta que todo lo ve convierte al agente en un atajo."
+      },
+      {
+       "k": "Tokens acotados",
+       "v": "una integración recibe solo la base y el alcance que necesita, y se puede revocar."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Espacios",
+   "t": 262,
+   "intro": "Bases separadas por cliente, equipo o caso.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Espacios en Nortera Logística",
+     "cols": [
+      "Base",
+      "Quién entra",
+      "Ejemplo de contenido"
+     ],
+     "rows": [
+      [
+       "Operaciones",
+       "Todo bodega",
+       "Turnos, manuales, políticas"
+      ],
+      [
+       "Recursos humanos",
+       "Equipo de RR. HH.",
+       "Nómina, evaluaciones"
+      ],
+      [
+       "Cliente · Andina Retail",
+       "Equipo de la cuenta",
+       "Contrato, actas, tarifas"
+      ]
+     ],
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "Los permisos también envejecen",
+     "items": [
+      {
+       "k": "Cambio de área",
+       "v": "el acceso cambia con la persona."
+      },
+      {
+       "k": "Salida",
+       "v": "se cierran sus accesos y sus tokens el mismo día."
+      },
+      {
+       "k": "Revisión periódica",
+       "v": "el responsable confirma quién debe seguir entrando."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 362,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Filtra al recuperar: lo prohibido nunca llega al modelo",
+      "El permiso va dentro de la consulta, con el usuario de la sesión",
+      "Roles separados y un responsable de la gobernanza",
+      "Espacios por cliente, equipo o caso"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. La pregunta es: ¿quién más puede verla, y qué puede hacer con ella?"
+  },
+  {
+   "t": 17,
+   "title": "Configuración, Compartir",
+   "text": "En la configuración de la base, la pestaña Compartir separa dos cosas: el acceso público, lo que se abre a personas sin cuenta, y el acceso interno, para personas registradas a las que invitas."
+  },
+  {
+   "t": 29,
+   "title": "Invitar por correo",
+   "text": "En Acceso interno escribimos el correo de una persona del equipo: ana punto compras, arroba nortera punto example, un correo de ejemplo."
+  },
+  {
+   "t": 39,
+   "title": "Tres roles",
+   "text": "Cada invitación lleva un rol. El selector ofrece tres: Administrador, Colaborador y Solo lectura. Como dice arriba, según su rol la persona puede leer, comentar o administrar."
+  },
+  {
+   "t": 53,
+   "title": "Solo lectura",
+   "text": "Lo dejamos en Solo lectura: lee los documentos y chatea con la IA, sin guardar historial. En esta demo no enviamos la invitación; por eso abajo sigue diciendo que aún no has enviado invitaciones."
+  },
+  {
+   "t": 66,
+   "title": "Lo público, aparte",
+   "text": "La otra pestaña, Acceso público, es lo que se abre sin cuenta: un alias para encontrar la base, su chat y su wiki. Aquí el chat está apagado y la wiki, sin publicar. Lo interno no se mezcla con lo público."
+  }
+ ]
+}

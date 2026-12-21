@@ -1,0 +1,945 @@
+{
+ "id": "busqueda-hibrida",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 68,
+    "title": "Cuándo gana cada una"
+   },
+   {
+    "t": 130,
+    "title": "Arquitectura híbrida"
+   },
+   {
+    "t": 192,
+    "title": "Fusión de resultados"
+   },
+   {
+    "t": 330,
+    "title": "Demo"
+   },
+   {
+    "t": 450,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 477,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En esta lección vamos a unir las dos búsquedas que ya conoces: la búsqueda por palabras, con BM25, y la búsqueda por significado, con embeddings."
+   },
+   {
+    "t": 10.6,
+    "text": "Vas a ver por qué ninguna basta sola, cómo se fusionan sus resultados en un solo ranking, y cómo programarlo tú mismo en Python."
+   },
+   {
+    "t": 20.5,
+    "text": "Volvamos a Nortera Logística."
+   },
+   {
+    "t": 22.3,
+    "text": "En la misma mañana, alguien de recursos humanos busca la resolución veinte veinticuatro guion ciento diecisiete, y un conductor pregunta cómo pide sus días libres."
+   },
+   {
+    "t": 32.4,
+    "text": "La búsqueda por palabras encuentra la resolución al instante, pero no sabe que días libres y vacaciones son lo mismo."
+   },
+   {
+    "t": 39.7,
+    "text": "La búsqueda vectorial entiende la segunda pregunta, pero con el código se pierde entre resoluciones parecidas."
+   },
+   {
+    "t": 47.3,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 48.4,
+    "text": "Primero, veremos con ejemplos cuándo gana cada búsqueda."
+   },
+   {
+    "t": 52.1,
+    "text": "Segundo, la arquitectura de una búsqueda híbrida."
+   },
+   {
+    "t": 55.4,
+    "text": "Tercero, el corazón del tema: cómo fusionar dos rankings que hablan idiomas distintos."
+   },
+   {
+    "t": 61.1,
+    "text": "Cuarto, una demo en Python que puedes copiar."
+   },
+   {
+    "t": 64.1,
+    "text": "Y al final, cómo lo hace Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 68.7,
+    "text": "Paso uno."
+   },
+   {
+    "t": 69.2,
+    "text": "Antes de combinar, conviene tener claro qué aporta cada búsqueda."
+   },
+   {
+    "t": 73,
+    "text": "No es que una sea moderna y la otra antigua."
+   },
+   {
+    "t": 75.5,
+    "text": "Miran el texto de formas distintas, y por eso fallan en lugares distintos."
+   },
+   {
+    "t": 80.7,
+    "text": "Mira estas consultas de Nortera."
+   },
+   {
+    "t": 82.8,
+    "text": "Los códigos, como la resolución o la factura, son terreno de BM25: o coinciden o no."
+   },
+   {
+    "t": 88,
+    "text": "Las preguntas en lenguaje natural, como multas por entregar tarde, cuando el contrato dice penalidad por retraso, son terreno de la vectorial."
+   },
+   {
+    "t": 97,
+    "text": "Y los nombres propios, como Transportes del Valle, los resuelve mejor la coincidencia exacta."
+   },
+   {
+    "t": 103.2,
+    "text": "La razón es de fondo."
+   },
+   {
+    "t": 104.6,
+    "text": "La léxica compara términos: si la palabra no está, el documento no existe para ella."
+   },
+   {
+    "t": 110.2,
+    "text": "La vectorial compara significados: para un modelo de embeddings, FE dos cero nueve uno tres y FE dos cero nueve tres uno se parecen muchísimo, aunque sean facturas distintas."
+   },
+   {
+    "t": 121.8,
+    "text": "Lo importante es que sus errores casi no se superponen."
+   },
+   {
+    "t": 125.5,
+    "text": "Y cuando dos sistemas fallan en sitios distintos, juntos se cubren."
+   },
+   {
+    "t": 130.7,
+    "text": "Paso dos: la arquitectura."
+   },
+   {
+    "t": 132.2,
+    "text": "La idea es simple."
+   },
+   {
+    "t": 133.3,
+    "text": "En lugar de elegir una búsqueda, lanzas las dos con la misma pregunta."
+   },
+   {
+    "t": 137.5,
+    "text": "Cada una devuelve su propia lista, y al final las fusionas en un solo ranking."
+   },
+   {
+    "t": 143.1,
+    "text": "Tomemos una pregunta mixta: qué dice la resolución veinte veinticuatro guion ciento diecisiete sobre los días libres de diciembre."
+   },
+   {
+    "t": 150.9,
+    "text": "La misma pregunta va, al mismo tiempo, al índice de texto completo con BM25 y al índice vectorial."
+   },
+   {
+    "t": 156.8,
+    "text": "Como corren en paralelo, la latencia total es la de la más lenta, no la suma de las dos."
+   },
+   {
+    "t": 163.1,
+    "text": "Cada búsqueda devuelve sus mejores candidatos, por ejemplo veinte cada una."
+   },
+   {
+    "t": 167.7,
+    "text": "Ojo: no tienen por qué coincidir."
+   },
+   {
+    "t": 169.6,
+    "text": "Un pasaje puede estar en las dos listas, en una sola, o en ninguna."
+   },
+   {
+    "t": 173.7,
+    "text": "La fusión recibe ambas listas y las convierte en un único orden."
+   },
+   {
+    "t": 178.2,
+    "text": "Y del ranking fusionado solo los primeros, por ejemplo cinco pasajes, llegan al modelo de lenguaje como contexto."
+   },
+   {
+    "t": 184.2,
+    "text": "Pedir muchos candidatos y mandar pocos es un patrón que vas a ver una y otra vez, y que retomaremos en la lección de umbrales y reranking."
+   },
+   {
+    "t": 192.7,
+    "text": "Paso tres, el corazón de la lección: la fusión."
+   },
+   {
+    "t": 195.8,
+    "text": "Parece fácil: sumas los puntajes y ordenas."
+   },
+   {
+    "t": 198.6,
+    "text": "Pero hay una trampa, y es la causa de muchos buscadores híbridos que funcionan peor que sus partes."
+   },
+   {
+    "t": 205.9,
+    "text": "El puntaje de BM25 no tiene techo: puede ser dos, o veinticinco, según la consulta y la colección."
+   },
+   {
+    "t": 212.4,
+    "text": "Y en SQLite, además, es negativo."
+   },
+   {
+    "t": 214.6,
+    "text": "La similitud de coseno de los embeddings vive entre menos uno y uno, y en la práctica casi todo queda apretado en una franja estrecha."
+   },
+   {
+    "t": 223.6,
+    "text": "Si los sumas tal cual, una búsqueda aplasta a la otra, sin que nadie lo haya decidido."
+   },
+   {
+    "t": 230.7,
+    "text": "La solución más popular se llama fusión por rango recíproco, o ere ere efe."
+   },
+   {
+    "t": 236,
+    "text": "Su idea es brillante: ignora los puntajes y usa solo la posición."
+   },
+   {
+    "t": 240.5,
+    "text": "Cada lista le da a cada documento uno dividido entre k más su posición."
+   },
+   {
+    "t": 245.5,
+    "text": "Con k igual a sesenta, el valor del artículo original, el primer puesto vale uno entre sesenta y uno, y el segundo, uno entre sesenta y dos."
+   },
+   {
+    "t": 255.3,
+    "text": "Luego se suman los aportes de todas las listas."
+   },
+   {
+    "t": 259.4,
+    "text": "Hagamos la cuenta con nuestra pregunta."
+   },
+   {
+    "t": 261.6,
+    "text": "La resolución es primera en la léxica y segunda en la vectorial: uno entre sesenta y uno más uno entre sesenta y dos, cero coma cero tres dos cinco."
+   },
+   {
+    "t": 270.1,
+    "text": "La política de vacaciones es tercera y primera, y queda casi empatada."
+   },
+   {
+    "t": 274.1,
+    "text": "El calendario y la guía aparecen en una sola lista, y quedan detrás."
+   },
+   {
+    "t": 277.9,
+    "text": "Estar bien ubicado en ambas listas es lo que más premia."
+   },
+   {
+    "t": 282.2,
+    "text": "El segundo método es la fusión ponderada."
+   },
+   {
+    "t": 284.8,
+    "text": "Primero normalizas cada lista a una escala de cero a uno, por ejemplo con el mínimo y el máximo."
+   },
+   {
+    "t": 290.8,
+    "text": "Después mezclas con un peso: w por el puntaje léxico, más uno menos w por el vectorial."
+   },
+   {
+    "t": 296.2,
+    "text": "A diferencia de ere ere efe, conserva cuánto mejor es un resultado que otro, no solo su posición."
+   },
+   {
+    "t": 302.3,
+    "text": "El precio es que el peso y la normalización hay que calibrarlos con preguntas reales."
+   },
+   {
+    "t": 308.2,
+    "text": "¿Cuál elegir?"
+   },
+   {
+    "t": 309,
+    "text": "Ere ere efe es el punto de partida ideal: no necesita calibración y aguanta escalas raras."
+   },
+   {
+    "t": 314.5,
+    "text": "La ponderada puede rendir más, porque usa más información, pero solo si la calibras con un conjunto de preguntas de respuesta conocida."
+   },
+   {
+    "t": 322.8,
+    "text": "Mi recomendación: empieza con ere ere efe, construye tu evaluación, y cambia cuando la medición lo justifique."
+   },
+   {
+    "t": 330.3,
+    "text": "Vamos al código."
+   },
+   {
+    "t": 331.3,
+    "text": "Esta función recibe varias listas ordenadas, de cualquier búsqueda, y devuelve el ranking fusionado."
+   },
+   {
+    "t": 337.8,
+    "text": "Fíjate en la línea cinco: cada documento suma uno entre k más su posición."
+   },
+   {
+    "t": 342.5,
+    "text": "Son seis líneas, sin librerías, y funciona igual con dos listas que con diez."
+   },
+   {
+    "t": 348.6,
+    "text": "Lo ejecutamos con las dos listas del ejemplo, y obtenemos exactamente los números de la tabla."
+   },
+   {
+    "t": 353.9,
+    "text": "La resolución primero, la política muy cerca, y los documentos que solo aparecieron en una lista, detrás."
+   },
+   {
+    "t": 359.8,
+    "text": "Te recomiendo correrlo y cambiar el valor de k, para ver cómo se separan o se juntan los puntajes."
+   },
+   {
+    "t": 366,
+    "text": "¿Y de dónde salen esas listas en un sistema real?"
+   },
+   {
+    "t": 369.2,
+    "text": "La léxica, de la tabla FTS5 que construiste en la lección anterior."
+   },
+   {
+    "t": 373.6,
+    "text": "Un detalle práctico: los signos y guiones de una pregunta rompen la sintaxis de FTS5, así que ponemos cada palabra entre comillas y las unimos con OR."
+   },
+   {
+    "t": 383.4,
+    "text": "BM25 se encarga de premiar los documentos con más términos, y más raros."
+   },
+   {
+    "t": 389,
+    "text": "La vectorial sale de un modelo de embeddings."
+   },
+   {
+    "t": 391.6,
+    "text": "Aquí usamos uno abierto y multilingüe de la librería sentence transformers."
+   },
+   {
+    "t": 395.8,
+    "text": "Calculamos los vectores de los documentos una sola vez, normalizados, y así la similitud de coseno se reduce a un producto punto: la línea once ordena todos los documentos de un solo golpe."
+   },
+   {
+    "t": 407.1,
+    "text": "Y juntamos todo."
+   },
+   {
+    "t": 408,
+    "text": "La misma pregunta va a las dos búsquedas, ere ere efe las fusiona, y nos quedamos con los cinco primeros."
+   },
+   {
+    "t": 414.1,
+    "text": "Ese corte a cinco es lo que llegaría al modelo como contexto."
+   },
+   {
+    "t": 417.6,
+    "text": "En producción, las dos búsquedas se lanzan en paralelo, y conviene registrar las listas para poder medir después."
+   },
+   {
+    "t": 424.9,
+    "text": "Tres errores comunes que vale la pena evitar."
+   },
+   {
+    "t": 428.2,
+    "text": "Uno: tratar la pregunta distinto de los documentos, por ejemplo quitar tildes al indexar y no al buscar."
+   },
+   {
+    "t": 435.5,
+    "text": "Dos: pedir muy pocos candidatos a cada búsqueda; si cada una trae cinco, la fusión no tiene con qué trabajar."
+   },
+   {
+    "t": 443.2,
+    "text": "Y tres: cambiar pesos sin medir."
+   },
+   {
+    "t": 445.5,
+    "text": "Un ajuste a ojo puede empeorar justo lo que ya funcionaba."
+   },
+   {
+    "t": 450.6,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 452.3,
+    "text": "Combina búsqueda por significado y por palabras clave sobre tu base de conocimiento, para encontrar tanto la idea como el número de contrato exacto."
+   },
+   {
+    "t": 462.1,
+    "text": "La parte de palabras usa el índice de texto completo de SQLite con BM25, sin importar las tildes."
+   },
+   {
+    "t": 468.4,
+    "text": "Las dos búsquedas se unen con una fusión ponderada y un umbral calibrado, y cada cambio en la búsqueda se mide antes y después."
+   },
+   {
+    "t": 477.9,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 480.5,
+    "text": "Buscas factura FE guion dos cero nueve tres uno."
+   },
+   {
+    "t": 483.9,
+    "text": "¿Qué búsqueda la encuentra mejor: la vectorial, la de palabras clave con BM25, o ninguna?"
+   },
+   {
+    "t": 490.3,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 492.4,
+    "text": "La respuesta correcta es la B, la de palabras clave."
+   },
+   {
+    "t": 495.5,
+    "text": "Un código exacto no tiene un significado que un embedding pueda capturar: o coincide o no coincide."
+   },
+   {
+    "t": 501.4,
+    "text": "Por eso, en una búsqueda híbrida, es la parte léxica la que pone esa factura arriba."
+   },
+   {
+    "t": 507.1,
+    "text": "En resumen."
+   },
+   {
+    "t": 507.8,
+    "text": "La búsqueda léxica brilla con lo exacto y la vectorial con el significado, y como fallan en sitios distintos, juntas se cubren."
+   },
+   {
+    "t": 516,
+    "text": "La arquitectura híbrida lanza las dos en paralelo y fusiona."
+   },
+   {
+    "t": 519.9,
+    "text": "Ere ere efe fusiona por posición, sin calibrar nada."
+   },
+   {
+    "t": 523.3,
+    "text": "Y la fusión ponderada usa los puntajes, pero se calibra midiendo."
+   },
+   {
+    "t": 528.1,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 529.4,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente, donde veremos qué pasa después de la fusión: umbrales y reranking."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 15,
+    "title": "Un código exacto"
+   },
+   {
+    "t": 22,
+    "title": "Lo busca por el código"
+   },
+   {
+    "t": 35,
+    "title": "El dato exacto"
+   },
+   {
+    "t": 46,
+    "title": "Ahora, otras palabras"
+   },
+   {
+    "t": 52,
+    "title": "Busca por la idea"
+   },
+   {
+    "t": 66,
+    "title": "La cláusula correcta"
+   },
+   {
+    "t": 79,
+    "title": "Fuentes y consultados"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de búsqueda híbrida."
+   },
+   {
+    "t": 3.8,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.6,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 12.5,
+    "text": "Le vamos a hacer dos preguntas muy distintas."
+   },
+   {
+    "t": 15.8,
+    "text": "La primera lleva un código exacto: ¿en qué estado está la factura FE-20931?"
+   },
+   {
+    "t": 22.9,
+    "text": "Un código así no tiene un significado que se pueda parecer a otro: hay que encontrarlo tal cual."
+   },
+   {
+    "t": 28.5,
+    "text": "Arriba ves lo que hace el agente: lee las columnas de la tabla de facturas y filtra las filas por ese número."
+   },
+   {
+    "t": 35.4,
+    "text": "La respuesta: la factura de Transportes Andinos, por dieciocho millones cuatrocientos cincuenta mil pesos, está en revisión."
+   },
+   {
+    "t": 43.3,
+    "text": "Y la fuente es la tabla de facturas."
+   },
+   {
+    "t": 46.1,
+    "text": "La segunda pregunta usa palabras que el contrato no usa: ¿qué pasa si el camión llega con demora a Cali?"
+   },
+   {
+    "t": 52.9,
+    "text": "El contrato no habla de camiones con demora; habla de retrasos y de entregas tarde."
+   },
+   {
+    "t": 58.7,
+    "text": "Arriba de la respuesta ves cómo buscó el agente: retraso, sanción, penalidad, incumplimiento, entrega tarde."
+   },
+   {
+    "t": 66.8,
+    "text": "Y llega a la cláusula correcta."
+   },
+   {
+    "t": 68.6,
+    "text": "La ruta Funza Cali tiene un plazo máximo de treinta horas; si se supera, el transportador paga el dos por ciento del flete por cada día de retraso, con tope del diez por ciento."
+   },
+   {
+    "t": 79.1,
+    "text": "Debajo están las fuentes que cita, y en «Consultados», otros tres documentos que revisó en el camino."
+   },
+   {
+    "t": 85.9,
+    "text": "Así se ve la búsqueda híbrida: el código exacto y la idea dicha con otras palabras, en la misma base."
+   },
+   {
+    "t": 92.4,
+    "text": "Doctiling combina búsqueda por significado y por palabras clave sobre tu base."
+   },
+   {
+    "t": 97.4,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 20,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "Dos preguntas, un mismo buscador",
+     "text": "Una persona pide «Resolución 2024-117»; otra pregunta «¿cómo pido mis días libres?».",
+     "example": "BM25 acierta la primera y falla la segunda. La búsqueda vectorial, al revés."
+    }
+   ]
+  },
+  {
+   "title": "Cuándo gana cada una",
+   "t": 68,
+   "intro": "Cada una ve algo que la otra no ve.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Cinco consultas de Nortera",
+     "cols": [
+      "Consulta",
+      "Léxica (BM25)",
+      "Vectorial"
+     ],
+     "rows": [
+      [
+       "«Resolución 2024-117»",
+       "Acierta",
+       "Falla"
+      ],
+      [
+       "«factura FE-20931»",
+       "Acierta",
+       "Falla"
+      ],
+      [
+       "«cómo pido mis días libres»",
+       "Falla",
+       "Acierta"
+      ],
+      [
+       "«multas por entregar tarde»",
+       "Parcial",
+       "Acierta"
+      ],
+      [
+       "«Transportes del Valle»",
+       "Acierta",
+       "Parcial"
+      ]
+     ],
+     "caption": ""
+    },
+    {
+     "type": "compare",
+     "title": "Por qué fallan en lugares distintos",
+     "left": {
+      "title": "Léxica",
+      "items": [
+       "Compara términos exactos",
+       "No sabe que «días libres» es «vacaciones»",
+       "Explicable: ves qué palabra coincidió"
+      ]
+     },
+     "right": {
+      "title": "Vectorial",
+      "items": [
+       "Compara significados",
+       "Confunde FE-20931 con FE-20913",
+       "Entiende paráfrasis y otros idiomas"
+      ]
+     },
+     "win": "",
+     "verdict": "Sus errores casi no se superponen: por eso combinarlas funciona."
+    }
+   ]
+  },
+  {
+   "title": "Arquitectura híbrida",
+   "t": 130,
+   "intro": "Dos búsquedas en paralelo, una fusión y un solo ranking.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Al modelo, solo los mejores",
+     "caption": "Recuperar muchos y mandar pocos: lo retoma la lección siguiente.",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«resolución 2024-117 y días libres»"
+      },
+      {
+       "label": "Léxica · BM25",
+       "sub": "códigos, nombres, números"
+      },
+      {
+       "label": "Vectorial",
+       "sub": "sinónimos y paráfrasis"
+      },
+      {
+       "label": "Fusión",
+       "sub": "un solo ranking"
+      },
+      {
+       "label": "LLM",
+       "sub": "los mejores pasajes"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Léxica · BM25",
+       "label": ""
+      },
+      {
+       "from": "Pregunta",
+       "to": "Vectorial",
+       "label": ""
+      },
+      {
+       "from": "Fusión",
+       "to": "LLM",
+       "label": "top 5"
+      },
+      {
+       "from": "Léxica · BM25",
+       "to": "Fusión",
+       "label": "20 candidatos"
+      },
+      {
+       "from": "Vectorial",
+       "to": "Fusión",
+       "label": "20 candidatos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fusión de resultados",
+   "t": 192,
+   "intro": "El problema: los puntajes de cada búsqueda no se pueden comparar.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Dos escalas que no se pueden sumar",
+     "items": [
+      {
+       "k": "BM25 no tiene techo",
+       "v": "depende de la consulta y de la colección; en SQLite FTS5, además, es negativo."
+      },
+      {
+       "k": "La similitud coseno vive entre −1 y 1",
+       "v": "y con muchos modelos casi todo cae en una franja estrecha."
+      },
+      {
+       "k": "Sumarlos tal cual",
+       "v": "deja que una búsqueda aplaste a la otra sin que nadie lo decida."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "definition",
+     "kicker": "Método 1",
+     "term": "Reciprocal Rank Fusion (RRF)",
+     "text": "Ignora los puntajes y usa solo la posición: cada lista aporta 1 / (k + posición), y los aportes se suman.",
+     "example": "k = 60, como en el artículo original (Cormack, Clarke y Büttcher, 2009). Puesto 1 → 1/61; puesto 2 → 1/62."
+    },
+    {
+     "type": "table",
+     "title": "Ejemplo: fusionar con RRF (k = 60)",
+     "cols": [
+      "Documento",
+      "Léxica",
+      "Vectorial",
+      "RRF"
+     ],
+     "rows": [
+      [
+       "Resolución 2024-117",
+       "1.º",
+       "2.º",
+       "0,0325"
+      ],
+      [
+       "Política de vacaciones",
+       "3.º",
+       "1.º",
+       "0,0323"
+      ],
+      [
+       "Calendario de diciembre",
+       "2.º",
+       "—",
+       "0,0161"
+      ],
+      [
+       "Guía de permisos",
+       "—",
+       "3.º",
+       "0,0159"
+      ]
+     ],
+     "caption": "1/61 + 1/62 = 0,0325: estar arriba en las dos listas es lo que gana."
+    },
+    {
+     "type": "definition",
+     "kicker": "Método 2",
+     "term": "Fusión ponderada",
+     "text": "Normaliza cada lista de 0 a 1 y mezcla con un peso: w · léxica + (1 − w) · vectorial.",
+     "example": "Usa los puntajes, no solo la posición. A cambio, el peso w y la normalización se calibran midiendo."
+    },
+    {
+     "type": "compare",
+     "title": "¿RRF o fusión ponderada?",
+     "left": {
+      "title": "RRF",
+      "items": [
+       "Funciona sin calibrar, desde el primer día",
+       "Robusta ante escalas raras",
+       "Pierde la distancia entre puntajes"
+      ]
+     },
+     "right": {
+      "title": "Ponderada",
+      "items": [
+       "Aprovecha cuánto mejor es cada resultado",
+       "Permite dar más peso a una búsqueda",
+       "Exige calibrar con una evaluación"
+      ]
+     },
+     "win": "",
+     "verdict": "Empieza con RRF; pasa a la ponderada cuando tengas cómo medir."
+    }
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 330,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: RRF en Python",
+     "lang": "python",
+     "file": "rrf.py",
+     "code": "def rrf(listas, k=60):\n    puntaje = {}\n    for lista in listas:\n        for pos, doc in enumerate(lista, start=1):\n            puntaje[doc] = puntaje.get(doc, 0) + 1 / (k + pos)\n    return sorted(puntaje.items(), key=lambda x: x[1], reverse=True)\n\nlexica = [\"Resolución 2024-117\", \"Calendario de diciembre\",\n          \"Política de vacaciones\"]\nvectorial = [\"Política de vacaciones\", \"Resolución 2024-117\", \"Guía de permisos\"]\n\nfor doc, p in rrf([lexica, vectorial]):\n    print(f\"{p:.4f}  {doc}\")",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python3 rrf.py",
+      "0.0325  Resolución 2024-117",
+      "0.0323  Política de vacaciones",
+      "0.0161  Calendario de diciembre",
+      "0.0159  Guía de permisos"
+     ],
+     "caption": "Las mismas cifras de la tabla: puedes comprobarlo tú."
+    },
+    {
+     "type": "code",
+     "title": "La lista léxica: SQLite FTS5",
+     "lang": "python",
+     "file": "hibrida.py",
+     "code": "import sqlite3\ndb = sqlite3.connect(\"nortera.db\")  # tabla de la lección anterior\n\ndef lexica(pregunta, n=20):\n    # cada palabra entre comillas: «2024-117» no rompe la sintaxis\n    palabras = pregunta.replace('\"', \"\").split()\n    consulta = \" OR \".join(f'\"{p}\"' for p in palabras)\n    sql = (\"SELECT titulo FROM docs WHERE docs MATCH ? \"\n           \"ORDER BY bm25(docs) LIMIT ?\")\n    return [t for (t,) in db.execute(sql, (consulta, n))]",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "La lista vectorial: embeddings",
+     "lang": "python",
+     "file": "hibrida.py",
+     "code": "import numpy as np\nfrom sentence_transformers import SentenceTransformer\n\nmodelo = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")\nfilas = db.execute(\"SELECT titulo, cuerpo FROM docs\").fetchall()\ntitulos = [t for t, _ in filas]\nM = modelo.encode([f\"{t}. {c}\" for t, c in filas], normalize_embeddings=True)\n\ndef vectorial(pregunta, n=20):\n    q = modelo.encode(pregunta, normalize_embeddings=True)\n    return [titulos[i] for i in np.argsort(-(M @ q))[:n]]",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Búsqueda híbrida completa",
+     "lang": "python",
+     "file": "hibrida.py",
+     "code": "pregunta = \"¿Qué dice la resolución 2024-117 de los días libres?\"\n\n# las dos búsquedas pueden correr en paralelo\nfor doc, puntaje in rrf([lexica(pregunta), vectorial(pregunta)])[:5]:\n    print(f\"{puntaje:.4f}  {doc}\")",
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "Tres errores comunes",
+     "items": [
+      {
+       "k": "Tratar distinto la pregunta",
+       "v": "pasa por la misma normalización que los documentos, en las dos búsquedas."
+      },
+      {
+       "k": "Pedir muy pocos candidatos",
+       "v": "si cada búsqueda trae cinco, la fusión no tiene con qué trabajar."
+      },
+      {
+       "k": "Cambiar sin medir",
+       "v": "un peso o un k elegido a ojo puede empeorar lo que ya funcionaba."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 507,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Léxica para lo exacto, vectorial para el significado: fallan en sitios distintos",
+      "Híbrida: dos búsquedas en paralelo, una fusión y los mejores al modelo",
+      "RRF fusiona por posición, 1 / (k + posición), sin calibrar",
+      "La fusión ponderada usa puntajes normalizados y se calibra midiendo"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. Le vamos a hacer dos preguntas muy distintas."
+  },
+  {
+   "t": 15,
+   "title": "Un código exacto",
+   "text": "La primera lleva un código exacto: ¿en qué estado está la factura FE-20931?"
+  },
+  {
+   "t": 22,
+   "title": "Lo busca por el código",
+   "text": "Un código así no tiene un significado que se pueda parecer a otro: hay que encontrarlo tal cual. Arriba ves lo que hace el agente: lee las columnas de la tabla de facturas y filtra las filas por ese número."
+  },
+  {
+   "t": 35,
+   "title": "El dato exacto",
+   "text": "La respuesta: la factura de Transportes Andinos, por dieciocho millones cuatrocientos cincuenta mil pesos, está en revisión. Y la fuente es la tabla de facturas."
+  },
+  {
+   "t": 46,
+   "title": "Ahora, otras palabras",
+   "text": "La segunda pregunta usa palabras que el contrato no usa: ¿qué pasa si el camión llega con demora a Cali?"
+  },
+  {
+   "t": 52,
+   "title": "Busca por la idea",
+   "text": "El contrato no habla de camiones con demora; habla de retrasos y de entregas tarde. Arriba de la respuesta ves cómo buscó el agente: retraso, sanción, penalidad, incumplimiento, entrega tarde."
+  },
+  {
+   "t": 66,
+   "title": "La cláusula correcta",
+   "text": "Y llega a la cláusula correcta. La ruta Funza Cali tiene un plazo máximo de treinta horas; si se supera, el transportador paga el dos por ciento del flete por cada día de retraso, con tope del diez por ciento."
+  },
+  {
+   "t": 79,
+   "title": "Fuentes y consultados",
+   "text": "Debajo están las fuentes que cita, y en «Consultados», otros tres documentos que revisó en el camino."
+  }
+ ]
+}

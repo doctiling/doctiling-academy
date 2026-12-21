@@ -1,0 +1,999 @@
+{
+ "id": "ontologias",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 69,
+    "title": "Clases"
+   },
+   {
+    "t": 120,
+    "title": "Sinónimos"
+   },
+   {
+    "t": 197,
+    "title": "Jerarquía"
+   },
+   {
+    "t": 258,
+    "title": "Demo"
+   },
+   {
+    "t": 448,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 468,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.2,
+    "text": "En esta lección vamos a ver las ontologías: qué son, por qué un agente que construye grafos con inteligencia artificial las necesita, y cómo escribir una pequeña para tu empresa, con sinónimos y jerarquías, que puedes usar desde el primer día."
+   },
+   {
+    "t": 14.9,
+    "text": "Empecemos con un caso."
+   },
+   {
+    "t": 16.3,
+    "text": "Nortera Logística le pide a un agente que construya un grafo a partir de sus documentos."
+   },
+   {
+    "t": 21.6,
+    "text": "El contrato habla del proveedor Transportes del Valle."
+   },
+   {
+    "t": 25,
+    "text": "La factura dice vendedor."
+   },
+   {
+    "t": 26.5,
+    "text": "El acta del comité habla del contratista TDV."
+   },
+   {
+    "t": 29.7,
+    "text": "El agente, muy aplicado, crea tres nodos distintos, con tres tipos distintos."
+   },
+   {
+    "t": 35.2,
+    "text": "Ahora pregunta cuántos proveedores tiene Nortera con contrato vigente."
+   },
+   {
+    "t": 39.1,
+    "text": "El grafo cuenta mal, porque una misma empresa aparece tres veces, y además no encuentra a los vendedores cuando preguntas por proveedores."
+   },
+   {
+    "t": 46.7,
+    "text": "El problema no es el modelo."
+   },
+   {
+    "t": 48.3,
+    "text": "Es que nadie le dijo cuáles son los tipos de cosas de tu negocio, ni cómo se llaman."
+   },
+   {
+    "t": 53.5,
+    "text": "Eso es lo que resuelve una ontología."
+   },
+   {
+    "t": 56.1,
+    "text": "El plan: primero, las clases."
+   },
+   {
+    "t": 58.1,
+    "text": "Segundo, los sinónimos y sus dos usos."
+   },
+   {
+    "t": 60.7,
+    "text": "Tercero, la jerarquía."
+   },
+   {
+    "t": 62.3,
+    "text": "Cuarto, una demo con el estándar eskos y un poco de Python."
+   },
+   {
+    "t": 66.4,
+    "text": "Y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 69.7,
+    "text": "Paso uno: las clases."
+   },
+   {
+    "t": 71.2,
+    "text": "Una ontología es, ante todo, un vocabulario acordado."
+   },
+   {
+    "t": 75,
+    "text": "Su pieza básica es la clase: un tipo de cosa de tu dominio, como Contrato, Proveedor o Factura."
+   },
+   {
+    "t": 82.2,
+    "text": "Cada clase tiene dos cosas."
+   },
+   {
+    "t": 83.8,
+    "text": "Un nombre canónico, el que se usa siempre, por ejemplo Proveedor, en singular."
+   },
+   {
+    "t": 88.5,
+    "text": "Y una definición corta, que le dice a cualquier persona, o a cualquier agente, qué entra en la clase y qué no."
+   },
+   {
+    "t": 95,
+    "text": "Transportes del Valle es una instancia de Proveedor."
+   },
+   {
+    "t": 98.2,
+    "text": "Proveedor es la clase."
+   },
+   {
+    "t": 100.2,
+    "text": "¿Cómo eliges las clases?"
+   },
+   {
+    "t": 101.6,
+    "text": "Parte de las preguntas que la gente hace de verdad, no de un diagrama ideal."
+   },
+   {
+    "t": 106.1,
+    "text": "Escribe definiciones que excluyan: en logística, el cliente que paga y el destinatario que recibe no son lo mismo, y la definición tiene que decirlo."
+   },
+   {
+    "t": 114.7,
+    "text": "Y empieza pequeño: unas pocas clases bien definidas valen más que cien a medias."
+   },
+   {
+    "t": 120,
+    "text": "Paso dos: los sinónimos."
+   },
+   {
+    "t": 121.5,
+    "text": "Son las otras formas en que tu gente y tus documentos nombran la misma clase."
+   },
+   {
+    "t": 126.5,
+    "text": "Proveedor también se dice vendedor, contratista o suplidor."
+   },
+   {
+    "t": 130.3,
+    "text": "Y no es solo cuestión de idioma: cada área tiene su propia jerga."
+   },
+   {
+    "t": 135.2,
+    "text": "El primer uso de los sinónimos es normalizar."
+   },
+   {
+    "t": 138,
+    "text": "Cuando el agente encuentra vendedor o contratista, no inventa un tipo nuevo: lo traduce a la clase canónica, Proveedor."
+   },
+   {
+    "t": 145.4,
+    "text": "Lo mismo con las siglas: OC-4471, y pedido cuatro cuatro siete uno, son una Orden de compra."
+   },
+   {
+    "t": 153.1,
+    "text": "Así queda el caso de Nortera con la ontología en el contexto del agente."
+   },
+   {
+    "t": 157.1,
+    "text": "Los tres documentos dicen cosas distintas, pero el agente conoce el vocabulario y usa un solo tipo, Proveedor."
+   },
+   {
+    "t": 163.2,
+    "text": "Con el tipo unificado, también es mucho más fácil reconocer que los tres nombres son la misma empresa, y ahora la pregunta de cuántos proveedores tenemos cuenta bien."
+   },
+   {
+    "t": 173.1,
+    "text": "El segundo uso es ampliar la búsqueda."
+   },
+   {
+    "t": 175.6,
+    "text": "Recuerda la lección de búsqueda léxica: BM25 no sabe que vendedor y proveedor significan lo mismo."
+   },
+   {
+    "t": 182,
+    "text": "Con la ontología, antes de buscar, la consulta se amplía con los sinónimos de la clase."
+   },
+   {
+    "t": 187.7,
+    "text": "Así la factura y el acta aparecen aunque no digan proveedor."
+   },
+   {
+    "t": 191.6,
+    "text": "La búsqueda vectorial intuye sinónimos; la léxica necesita que se los digas."
+   },
+   {
+    "t": 197.9,
+    "text": "Paso tres: la jerarquía."
+   },
+   {
+    "t": 199.6,
+    "text": "Las clases no viven sueltas."
+   },
+   {
+    "t": 201.7,
+    "text": "Una Orden de compra es un Documento comercial."
+   },
+   {
+    "t": 205.1,
+    "text": "Una Factura también, y una Nota crédito también."
+   },
+   {
+    "t": 208.7,
+    "text": "Esta relación, es un, organiza las clases en un árbol."
+   },
+   {
+    "t": 213.2,
+    "text": "Aquí está el árbol: Documento comercial arriba, y sus tres subclases debajo."
+   },
+   {
+    "t": 217.6,
+    "text": "¿Para qué sirve?"
+   },
+   {
+    "t": 218.5,
+    "text": "Si alguien pide los documentos comerciales con Transportes del Valle de este trimestre, la búsqueda no busca la frase documento comercial, que casi nadie escribe."
+   },
+   {
+    "t": 227.8,
+    "text": "Busca las subclases y sus sinónimos, y encuentra órdenes, facturas y notas crédito."
+   },
+   {
+    "t": 233.2,
+    "text": "Tres cuidados."
+   },
+   {
+    "t": 234.2,
+    "text": "Primero, que el es un sea verdad siempre: si hay excepciones, no es una jerarquía, es otra relación."
+   },
+   {
+    "t": 240.6,
+    "text": "Segundo, poca profundidad: en una empresa, dos o tres niveles suelen bastar."
+   },
+   {
+    "t": 245.5,
+    "text": "Y tercero, no confundas la jerarquía de clases con las relaciones entre cosas concretas: que Transportes del Valle firmó el contrato CT cero cuatro cinco siete es una arista del grafo, no parte del árbol."
+   },
+   {
+    "t": 258.6,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 260,
+    "text": "Para escribir una ontología existe un estándar del doble ve tres ce pensado para vocabularios: eskos."
+   },
+   {
+    "t": 266.1,
+    "text": "Cada clase es un concepto, con una etiqueta preferida, que es el nombre canónico, etiquetas alternativas, que son los sinónimos, y una definición."
+   },
+   {
+    "t": 275,
+    "text": "La jerarquía se expresa con broader: Documento comercial es el concepto más general de Orden de compra."
+   },
+   {
+    "t": 281.9,
+    "text": "Quizá hayas oído de OWL, el otro estándar del doble ve tres ce."
+   },
+   {
+    "t": 286.6,
+    "text": "La diferencia: eskos describe vocabularios, con etiquetas y relaciones de más general y más específico."
+   },
+   {
+    "t": 294.1,
+    "text": "OWL describe ontologías formales, con subclases, propiedades y reglas que un razonador puede comprobar."
+   },
+   {
+    "t": 301.7,
+    "text": "Para darle vocabulario a un agente, eskos, o incluso una tabla bien hecha, suele bastar."
+   },
+   {
+    "t": 309.2,
+    "text": "Ahora en Python, con la misma ontología en dos diccionarios: los sinónimos de cada clase y su clase padre."
+   },
+   {
+    "t": 316.5,
+    "text": "La función normalizar recibe el tipo que propuso el agente y devuelve la clase canónica."
+   },
+   {
+    "t": 322.5,
+    "text": "Vendedor, contratista o proveedor, con mayúsculas o espacios de más, terminan en Proveedor."
+   },
+   {
+    "t": 328.8,
+    "text": "Y si el tipo no existe, no se inventa uno: se devuelve nada y se marca para que una persona lo revise."
+   },
+   {
+    "t": 337.3,
+    "text": "La función ampliar hace el segundo uso."
+   },
+   {
+    "t": 340,
+    "text": "Toma una clase, junta su nombre y sus sinónimos, y baja por la jerarquía sumando las subclases."
+   },
+   {
+    "t": 346.5,
+    "text": "Con eso armamos la consulta de FTS5 de la lección de búsqueda léxica, uniendo los términos con OR."
+   },
+   {
+    "t": 353.2,
+    "text": "Una sola búsqueda encuentra órdenes, pedidos, facturas y facturas electrónicas."
+   },
+   {
+    "t": 359.4,
+    "text": "Al probarlo, vendedor, contratista con un espacio al final, y proveedor dan Proveedor, y cliente devuelve nada, porque no está en la ontología."
+   },
+   {
+    "t": 368.3,
+    "text": "Y ampliar documento comercial devuelve seis términos que nadie habría escrito juntos en una búsqueda."
+   },
+   {
+    "t": 374.6,
+    "text": "Así de simple es el núcleo: el valor está en acordar bien el vocabulario."
+   },
+   {
+    "t": 379.9,
+    "text": "Falta la tercera pieza: el agente."
+   },
+   {
+    "t": 381.9,
+    "text": "La forma más directa es poner la ontología en su contexto, como en este fragmento: las clases permitidas, con su definición y sus sinónimos, y dos reglas."
+   },
+   {
+    "t": 391.6,
+    "text": "Usar siempre el nombre canónico, y no inventar clases: lo que no encaja se marca como sin clasificar."
+   },
+   {
+    "t": 398,
+    "text": "Después, la función normalizar revisa lo que el agente escribió."
+   },
+   {
+    "t": 402.9,
+    "text": "Un cuidado con los sinónimos ambiguos."
+   },
+   {
+    "t": 405.1,
+    "text": "En el ejemplo pusimos pedido como sinónimo de Orden de compra, porque en Nortera esa palabra solo se usa para compras."
+   },
+   {
+    "t": 411.9,
+    "text": "Pero donde pedido también es lo que hace un cliente, ese sinónimo haría que la búsqueda trajera pedidos de clientes, y que el agente clasificara mal."
+   },
+   {
+    "t": 420.6,
+    "text": "La regla: un sinónimo ambiguo no se agrega, o se agrega con una nota en la definición que diga cómo distinguirlo."
+   },
+   {
+    "t": 427.7,
+    "text": "Y una ontología no se escribe una vez y se olvida."
+   },
+   {
+    "t": 430.5,
+    "text": "Necesita un dueño en el negocio, que decida qué clases entran."
+   },
+   {
+    "t": 434,
+    "text": "La lista de entidades sin clasificar es tu mejor fuente: si la revisas cada semana, ahí aparecen las clases y los sinónimos que faltan."
+   },
+   {
+    "t": 441.5,
+    "text": "Y cada sinónimo nuevo cambia lo que encuentra la búsqueda, así que pruébalo con preguntas reales antes de dejarlo."
+   },
+   {
+    "t": 448.2,
+    "text": "¿Y en Doctiling?"
+   },
+   {
+    "t": 449.1,
+    "text": "Doctiling puede usar una ontología por base de conocimiento, con clases que tienen nombre, sinónimos y definición."
+   },
+   {
+    "t": 455.4,
+    "text": "Es opcional."
+   },
+   {
+    "t": 456.1,
+    "text": "Cuando la base la tiene, el agente la recibe en su contexto y nombra las entidades del grafo con ese vocabulario."
+   },
+   {
+    "t": 462.4,
+    "text": "Y la búsqueda por palabras se amplía a los sinónimos y a las subclases, igual que en la demo."
+   },
+   {
+    "t": 468,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 469.9,
+    "text": "¿Qué problema resuelve primero una ontología en un grafo creado por inteligencia artificial?"
+   },
+   {
+    "t": 474.7,
+    "text": "¿La velocidad de búsqueda, que la misma cosa aparezca con muchos nombres distintos, o el costo de los embeddings?"
+   },
+   {
+    "t": 481.7,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 483.6,
+    "text": "Sin un vocabulario común, cada documento inventa sus tipos, y el grafo se fragmenta en nodos repetidos."
+   },
+   {
+    "t": 490.2,
+    "text": "La ontología no hace la búsqueda más rápida ni más barata: la hace coherente."
+   },
+   {
+    "t": 495.9,
+    "text": "En resumen."
+   },
+   {
+    "t": 496.6,
+    "text": "Una clase es un tipo de cosa de tu dominio, con nombre canónico y definición."
+   },
+   {
+    "t": 501.6,
+    "text": "Los sinónimos normalizan lo que escribe el agente y amplían la búsqueda."
+   },
+   {
+    "t": 506.3,
+    "text": "La jerarquía permite que buscar lo general encuentre lo particular."
+   },
+   {
+    "t": 510.7,
+    "text": "Y para empezar, basta un vocabulario pequeño en eskos o en una tabla."
+   },
+   {
+    "t": 516.2,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 517.5,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: investigar en la web sin perder la fuente."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 9,
+    "title": "Pedir una ontología"
+   },
+   {
+    "t": 28,
+    "title": "Primero lee la base"
+   },
+   {
+    "t": 36,
+    "title": "Ocho pasos de lectura"
+   },
+   {
+    "t": 57,
+    "title": "Clases, sinónimos, definición"
+   },
+   {
+    "t": 83,
+    "title": "Relaciones y fuentes"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de ontologías: un vocabulario común para la IA."
+   },
+   {
+    "t": 5.5,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 9.1,
+    "text": "Estamos en la base de Nortera Logística, una empresa ficticia, con su contrato, sus políticas, un acta, una remisión y dos tablas."
+   },
+   {
+    "t": 18.2,
+    "text": "Le pedimos al agente: propón una ontología para esta base, con las clases principales, sus sinónimos y una definición corta de cada una."
+   },
+   {
+    "t": 28,
+    "text": "El agente no inventa el vocabulario: primero lee lo que hay en la base, documento por documento."
+   },
+   {
+    "t": 36.8,
+    "text": "Si abres los pasos, ves que fueron ocho: leyó el acta, el acuerdo de tarifas, el contrato, la política de devoluciones, el procedimiento de recepción y la remisión, y las columnas de las dos tablas, envíos y facturas."
+   },
+   {
+    "t": 52.2,
+    "text": "Con eso arma una tabla de tres columnas: clase, sinónimos y definición."
+   },
+   {
+    "t": 57.7,
+    "text": "Por ejemplo: Transportador, con sinónimos como transportista o porteador, es el actor que moviliza la carga por contrato."
+   },
+   {
+    "t": 66.3,
+    "text": "Contrato, o convenio, es el vínculo formal con un transportador por ruta, vigencia, plazos y tarifas."
+   },
+   {
+    "t": 73.6,
+    "text": "Y siguen Cláusula, Anexo tarifario, Ruta, Envío, Remisión, Referencia y Factura, cada una definida con ejemplos de la propia base."
+   },
+   {
+    "t": 83.4,
+    "text": "Más abajo, Novedad, Reclamo, Política, Indicador, Comité, Acta, Decisión y Penalidad."
+   },
+   {
+    "t": 89.6,
+    "text": "Después, las relaciones clave: un contrato tiene rutas, cláusulas y un anexo tarifario; un envío tiene cliente, transportador, ruta y remisión; un acta lleva a un comité y a sus decisiones."
+   },
+   {
+    "t": 103.3,
+    "text": "Y al final, las fuentes: los documentos y las tablas de donde salió cada clase."
+   },
+   {
+    "t": 109.1,
+    "text": "Ojo: esto es una propuesta en el chat, para revisarla; todavía no es la ontología de la base."
+   },
+   {
+    "t": 116.3,
+    "text": "Así se construye un vocabulario común: clases con nombre, sinónimos y definición, sacadas de tus propios documentos."
+   },
+   {
+    "t": 124.2,
+    "text": "Cuando la base tiene una ontología, el agente la recibe en su contexto y la búsqueda por palabras se amplía a sinónimos y subclases."
+   },
+   {
+    "t": 133.3,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 14,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "El problema: un grafo fragmentado",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Contrato CT-0457",
+       "sub": "«el proveedor Transportes del Valle»"
+      },
+      {
+       "label": "Factura FE-20931",
+       "sub": "«vendedor: Transportes del Valle S.A.S.»"
+      },
+      {
+       "label": "Acta de comité",
+       "sub": "«el contratista TdV»"
+      },
+      {
+       "label": "Agente",
+       "sub": "extrae entidades"
+      },
+      {
+       "label": "Transportes del Valle",
+       "sub": "tipo: Proveedor"
+      },
+      {
+       "label": "Transportes del Valle S.A.S.",
+       "sub": "tipo: Vendedor"
+      },
+      {
+       "label": "TdV",
+       "sub": "tipo: Contratista"
+      }
+     ],
+     "links": [
+      {
+       "from": "Contrato CT-0457",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Factura FE-20931",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Acta de comité",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Agente",
+       "to": "Transportes del Valle",
+       "label": ""
+      },
+      {
+       "from": "Agente",
+       "to": "Transportes del Valle S.A.S.",
+       "label": ""
+      },
+      {
+       "from": "Agente",
+       "to": "TdV",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "definition",
+     "kicker": "La consecuencia",
+     "term": "¿Cuántos proveedores tenemos?",
+     "text": "El grafo cuenta tres empresas donde hay una, y no encuentra a los «vendedores» cuando preguntas por «proveedores».",
+     "example": "Cada documento inventó su vocabulario: nadie le dijo al agente cuáles son los tipos de tu negocio."
+    }
+   ]
+  },
+  {
+   "title": "Clases",
+   "t": 69,
+   "intro": "Los tipos de cosas de tu dominio, cada uno con un nombre canónico y una definición.",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Clase",
+     "term": "Proveedor",
+     "text": "Empresa o persona que le vende bienes o servicios a Nortera bajo un contrato o una orden de compra.",
+     "example": "Instancias: Transportes del Valle, Empaques Andinos, Combustibles del Norte."
+    },
+    {
+     "type": "points",
+     "title": "Cómo elegir las clases",
+     "items": [
+      {
+       "k": "Parte de las preguntas reales",
+       "v": "si nadie pregunta por «muelle de carga», todavía no es una clase."
+      },
+      {
+       "k": "Definiciones que excluyan",
+       "v": "el «cliente» que paga y el «destinatario» que recibe no son lo mismo."
+      },
+      {
+       "k": "Empieza pequeño",
+       "v": "unas pocas clases bien definidas valen más que cien a medias."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Sinónimos",
+   "t": 120,
+   "intro": "Normalizan lo que escribe el agente y amplían lo que encuentra la búsqueda.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Primer uso: normalizar",
+     "cols": [
+      "Lo que dice el documento",
+      "Clase canónica"
+     ],
+     "rows": [
+      [
+       "«el proveedor Transportes del Valle»",
+       "Proveedor"
+      ],
+      [
+       "«vendedor: Transportes del Valle S.A.S.»",
+       "Proveedor"
+      ],
+      [
+       "«el contratista TdV»",
+       "Proveedor"
+      ],
+      [
+       "«OC 4471» · «pedido 4471»",
+       "Orden de compra"
+      ]
+     ],
+     "caption": "El agente escribe en el grafo el nombre canónico, no el del documento."
+    },
+    {
+     "type": "diagram",
+     "title": "Con ontología: un solo tipo",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Contrato CT-0457",
+       "sub": "«el proveedor Transportes del Valle»"
+      },
+      {
+       "label": "Factura FE-20931",
+       "sub": "«vendedor: Transportes del Valle S.A.S.»"
+      },
+      {
+       "label": "Acta de comité",
+       "sub": "«el contratista TdV»"
+      },
+      {
+       "label": "Ontología",
+       "sub": "Proveedor = vendedor, contratista"
+      },
+      {
+       "label": "Agente",
+       "sub": "extrae entidades"
+      },
+      {
+       "label": "Transportes del Valle",
+       "sub": "clase: Proveedor"
+      }
+     ],
+     "links": [
+      {
+       "from": "Contrato CT-0457",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Factura FE-20931",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Acta de comité",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Ontología",
+       "to": "Agente",
+       "label": "en su contexto"
+      },
+      {
+       "from": "Agente",
+       "to": "Transportes del Valle",
+       "label": "un solo tipo"
+      }
+     ]
+    },
+    {
+     "type": "compare",
+     "title": "Segundo uso: ampliar la búsqueda",
+     "left": {
+      "title": "Sin ontología",
+      "items": [
+       "Buscas «proveedor»",
+       "BM25 no encuentra «vendedor» ni «contratista»",
+       "Se pierden la factura y el acta"
+      ]
+     },
+     "right": {
+      "title": "Con ontología",
+      "items": [
+       "Buscas «proveedor»",
+       "Se busca proveedor OR vendedor OR contratista",
+       "Aparecen los tres documentos"
+      ]
+     },
+     "win": "right",
+     "verdict": "La vectorial intuye sinónimos; la léxica necesita que se los digas."
+    }
+   ]
+  },
+  {
+   "title": "Jerarquía",
+   "t": 197,
+   "intro": "Una Orden de compra es un Documento comercial. Buscar lo general encuentra lo particular.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Buscar lo general encuentra lo particular",
+     "caption": "«Documentos comerciales» → órdenes de compra, facturas y notas crédito.",
+     "nodes": [
+      {
+       "label": "Documento comercial",
+       "sub": "clase general"
+      },
+      {
+       "label": "Orden de compra",
+       "sub": "sinónimos: OC, pedido"
+      },
+      {
+       "label": "Factura",
+       "sub": "sinónimo: factura electrónica"
+      },
+      {
+       "label": "Nota crédito",
+       "sub": "ajusta una factura"
+      }
+     ],
+     "links": [
+      {
+       "from": "Orden de compra",
+       "to": "Documento comercial",
+       "label": "es un"
+      },
+      {
+       "from": "Factura",
+       "to": "Documento comercial",
+       "label": "es un"
+      },
+      {
+       "from": "Nota crédito",
+       "to": "Documento comercial",
+       "label": "es un"
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Buenas prácticas de jerarquía",
+     "items": [
+      {
+       "k": "«Es un» siempre verdadero",
+       "v": "toda Factura es un Documento comercial; si hay excepciones, no es jerarquía."
+      },
+      {
+       "k": "Poca profundidad",
+       "v": "en una empresa, dos o tres niveles suelen bastar."
+      },
+      {
+       "k": "Las relaciones entre cosas van aparte",
+       "v": "«Transportes del Valle firmó CT-0457» es una arista del grafo."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 258,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: la ontología en SKOS",
+     "lang": "turtle",
+     "file": "nortera.ttl",
+     "code": "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n@prefix nt:   <https://nortera.example/vocab#> .\n\nnt:Proveedor a skos:Concept ;\n    skos:prefLabel  \"Proveedor\"@es ;\n    skos:altLabel   \"vendedor\"@es, \"contratista\"@es, \"suplidor\"@es ;\n    skos:definition \"Empresa que vende bienes o servicios a Nortera.\"@es .\n\nnt:OrdenDeCompra a skos:Concept ;\n    skos:prefLabel  \"Orden de compra\"@es ;\n    skos:altLabel   \"OC\"@es, \"pedido\"@es ;\n    skos:broader    nt:DocumentoComercial .",
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "SKOS u OWL",
+     "items": [
+      {
+       "k": "SKOS",
+       "v": "vocabularios y tesauros: etiquetas, sinónimos, más general y más específico."
+      },
+      {
+       "k": "OWL",
+       "v": "ontologías formales: subclases, propiedades y reglas que un razonador puede verificar."
+      },
+      {
+       "k": "Para darle vocabulario a un agente",
+       "v": "SKOS, o una tabla bien hecha, suele bastar."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "code",
+     "title": "Normalizar lo que escribe el agente",
+     "lang": "python",
+     "file": "ontologia.py",
+     "code": "SINONIMOS = {\n    \"Proveedor\": [\"vendedor\", \"contratista\", \"suplidor\"],\n    \"Orden de compra\": [\"oc\", \"pedido\"],\n    \"Factura\": [\"factura electrónica\"],\n}\nPADRE = {\"Orden de compra\": \"Documento comercial\",\n         \"Factura\": \"Documento comercial\"}\n\ndef normalizar(tipo):\n    t = tipo.strip().lower()\n    for clase, sinonimos in SINONIMOS.items():\n        if t == clase.lower() or t in sinonimos:\n            return clase\n    return None  # tipo desconocido: se marca para revisión",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Ampliar la búsqueda",
+     "lang": "python",
+     "file": "ontologia.py",
+     "code": "def ampliar(clase):\n    terminos = [clase] + SINONIMOS.get(clase, [])\n    for hija, padre in PADRE.items():\n        if padre == clase:\n            terminos += ampliar(hija)  # baja por la jerarquía\n    return terminos\n\n# la consulta FTS5 de la lección de búsqueda léxica\nq = \" OR \".join(f'\"{t}\"' for t in ampliar(\"Documento comercial\"))\nsql = \"SELECT titulo FROM docs WHERE docs MATCH ?\"\nfilas = db.execute(sql, (q,)).fetchall()",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Probarlo",
+     "lines": [
+      "$ python3 -i ontologia.py",
+      ">>> [normalizar(t) for t in [\"Vendedor\", \"Contratista \", \"proveedor\", \"Cliente\"]]",
+      "['Proveedor', 'Proveedor', 'Proveedor', None]",
+      ">>> ampliar(\"Documento comercial\")",
+      "['Documento comercial', 'Orden de compra', 'oc', 'pedido',",
+      " 'Factura', 'factura electrónica']"
+     ],
+     "caption": "Salida real del código de esta lección."
+    },
+    {
+     "type": "code",
+     "title": "La ontología en el contexto del agente",
+     "lang": "text",
+     "file": "instrucciones.txt",
+     "code": "Clases permitidas para las entidades del grafo:\n- Proveedor: empresa que vende bienes o servicios a Nortera.\n  Sinónimos: vendedor, contratista, suplidor.\n- Orden de compra (es un Documento comercial). Sinónimos: OC, pedido.\n- Factura (es un Documento comercial). Sinónimo: factura electrónica.\nUsa siempre el nombre canónico. Si una entidad no encaja en\nninguna clase, no inventes una: márcala como «sin clasificar».",
+     "caption": ""
+    },
+    {
+     "type": "definition",
+     "kicker": "Cuidado",
+     "term": "«pedido»: ¿de compra o de venta?",
+     "text": "Un sinónimo ambiguo amplía la búsqueda hacia lo que no es y confunde al agente al clasificar.",
+     "example": "O no se agrega, o la definición dice cómo distinguirlo: «Orden de compra: lo que Nortera le pide a un proveedor»."
+    },
+    {
+     "type": "points",
+     "title": "Mantener la ontología viva",
+     "items": [
+      {
+       "k": "Un dueño en el negocio",
+       "v": "alguien que decide qué clases y qué sinónimos entran."
+      },
+      {
+       "k": "La lista de «sin clasificar»",
+       "v": "revisada cada semana, muestra las clases que faltan."
+      },
+      {
+       "k": "Cambios probados",
+       "v": "un sinónimo nuevo cambia la búsqueda; pruébalo con preguntas reales."
+      }
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 495,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Clase: un tipo de cosa, con nombre canónico y definición",
+      "Sinónimos: normalizan el grafo y amplían la búsqueda",
+      "Jerarquía «es un»: buscar lo general encuentra las subclases",
+      "Empieza pequeño: SKOS o una tabla bien hecha"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 9,
+   "title": "Pedir una ontología",
+   "text": "Estamos en la base de Nortera Logística, una empresa ficticia, con su contrato, sus políticas, un acta, una remisión y dos tablas. Le pedimos al agente: propón una ontología para esta base, con las clases principales, sus sinónimos y una definición corta de cada una."
+  },
+  {
+   "t": 28,
+   "title": "Primero lee la base",
+   "text": "El agente no inventa el vocabulario: primero lee lo que hay en la base, documento por documento."
+  },
+  {
+   "t": 36,
+   "title": "Ocho pasos de lectura",
+   "text": "Si abres los pasos, ves que fueron ocho: leyó el acta, el acuerdo de tarifas, el contrato, la política de devoluciones, el procedimiento de recepción y la remisión, y las columnas de las dos tablas, envíos y facturas. Con eso arma una tabla de tres columnas: clase, sinónimos y definición."
+  },
+  {
+   "t": 57,
+   "title": "Clases, sinónimos, definición",
+   "text": "Por ejemplo: Transportador, con sinónimos como transportista o porteador, es el actor que moviliza la carga por contrato. Contrato, o convenio, es el vínculo formal con un transportador por ruta, vigencia, plazos y tarifas. Y siguen Cláusula, Anexo tarifario, Ruta, Envío, Remisión, Referencia y Factura, cada una definida con ejemplos de la propia base."
+  },
+  {
+   "t": 83,
+   "title": "Relaciones y fuentes",
+   "text": "Más abajo, Novedad, Reclamo, Política, Indicador, Comité, Acta, Decisión y Penalidad. Después, las relaciones clave: un contrato tiene rutas, cláusulas y un anexo tarifario; un envío tiene cliente, transportador, ruta y remisión; un acta lleva a un comité y a sus decisiones. Y al final, las fuentes: los documentos y las tablas de donde salió cada clase. Ojo: esto es una propuesta en el chat, para revisarla; todavía no es la ontología de la base."
+  }
+ ]
+}

@@ -1,0 +1,839 @@
+{
+ "id": "chunking",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 58,
+    "title": "Qué es un bloque"
+   },
+   {
+    "t": 98,
+    "title": "Tamaño"
+   },
+   {
+    "t": 149,
+    "title": "Partir por estructura"
+   },
+   {
+    "t": 238,
+    "title": "Procedencia y demo"
+   },
+   {
+    "t": 310,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 335,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vas a ver el paso que más decide la calidad de una búsqueda con inteligencia artificial, y el que menos se mira: cómo partir los documentos en bloques."
+   },
+   {
+    "t": 10.8,
+    "text": "Lo que se conoce como chunking."
+   },
+   {
+    "t": 13.6,
+    "text": "Empecemos con un caso real."
+   },
+   {
+    "t": 15.3,
+    "text": "Nortera Logística tiene un contrato de transporte refrigerado."
+   },
+   {
+    "t": 19.2,
+    "text": "La cláusula siete dice: si la entrega se retrasa más de cuarenta y ocho horas, el proveedor paga una penalidad del cinco por ciento."
+   },
+   {
+    "t": 27.5,
+    "text": "Alguien pregunta: ¿cuándo se cobra la penalidad?"
+   },
+   {
+    "t": 30.4,
+    "text": "Si el sistema partió el texto justo en medio de esa frase, recupera la penalidad sin su condición."
+   },
+   {
+    "t": 36.6,
+    "text": "Y la respuesta sale mal."
+   },
+   {
+    "t": 38.8,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 39.9,
+    "text": "Primero, qué es un bloque y por qué no se indexa el documento entero."
+   },
+   {
+    "t": 44.6,
+    "text": "Segundo, el tamaño: ni muy grande ni muy pequeño."
+   },
+   {
+    "t": 47.8,
+    "text": "Tercero, partir respetando la estructura."
+   },
+   {
+    "t": 50.6,
+    "text": "Cuarto, la procedencia, para poder citar."
+   },
+   {
+    "t": 53.3,
+    "text": "Después, una demo en Python, y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 58.4,
+    "text": "Primer paso."
+   },
+   {
+    "t": 59.2,
+    "text": "Un bloque, o chunk, es la unidad que se indexa y se recupera: un párrafo, una sección o una fila de tabla."
+   },
+   {
+    "t": 66.4,
+    "text": "Cada bloque recibe su propio vector."
+   },
+   {
+    "t": 68.8,
+    "text": "Cuando alguien pregunta, el sistema no devuelve documentos: devuelve bloques."
+   },
+   {
+    "t": 74.8,
+    "text": "¿Por qué no indexar el documento entero?"
+   },
+   {
+    "t": 77.3,
+    "text": "Por tres razones."
+   },
+   {
+    "t": 78.4,
+    "text": "Un solo vector para un contrato de cuarenta páginas es el promedio de todo lo que dice, y no se parece mucho a ninguna pregunta concreta."
+   },
+   {
+    "t": 87,
+    "text": "El modelo de lenguaje tiene un contexto limitado, y no le caben veinte contratos enteros."
+   },
+   {
+    "t": 92.5,
+    "text": "Y la cita: decir está en el contrato no ayuda."
+   },
+   {
+    "t": 95.3,
+    "text": "Decir está en la cláusula siete, sí."
+   },
+   {
+    "t": 98.3,
+    "text": "Segundo paso: el tamaño."
+   },
+   {
+    "t": 99.8,
+    "text": "Aquí hay una tensión."
+   },
+   {
+    "t": 101.1,
+    "text": "Bloques muy grandes diluyen el significado."
+   },
+   {
+    "t": 103.9,
+    "text": "Bloques muy pequeños pierden el contexto."
+   },
+   {
+    "t": 106.5,
+    "text": "El trabajo está en encontrar el punto medio."
+   },
+   {
+    "t": 110,
+    "text": "Si el bloque es muy grande, mezcla penalidades, tarifas y seguros en un solo vector, y no se parece de verdad a ninguna pregunta."
+   },
+   {
+    "t": 117.9,
+    "text": "Además, la cita te manda a leer diez páginas."
+   },
+   {
+    "t": 121.3,
+    "text": "Si es muy pequeño, el bloque dice paga una penalidad del cinco por ciento, pero no dice quién, ni de qué contrato, ni bajo qué condición."
+   },
+   {
+    "t": 129.8,
+    "text": "Se encuentra, pero no sirve para responder."
+   },
+   {
+    "t": 133.3,
+    "text": "El punto medio es una idea completa por bloque."
+   },
+   {
+    "t": 135.9,
+    "text": "Y un truco común es el solapamiento: repetir un poco del final de un bloque al inicio del siguiente, para que una idea que cruza el borde no quede huérfana."
+   },
+   {
+    "t": 144.3,
+    "text": "No hay un tamaño mágico: depende de tus documentos y se mide con preguntas reales."
+   },
+   {
+    "t": 149,
+    "text": "Tercer paso, y el más importante."
+   },
+   {
+    "t": 151.8,
+    "text": "La forma más fácil de partir es contar caracteres: un bloque cada quinientos, por ejemplo."
+   },
+   {
+    "t": 159.4,
+    "text": "Es fácil, pero ciego."
+   },
+   {
+    "t": 161.1,
+    "text": "Veamos qué pasa con nuestro contrato."
+   },
+   {
+    "t": 164.8,
+    "text": "Este es el contrato, en Markdown."
+   },
+   {
+    "t": 166.8,
+    "text": "Un título, la cláusula siete con su párrafo, y la cláusula ocho con una tabla de tarifas por ruta."
+   },
+   {
+    "t": 172.7,
+    "text": "Fíjate que el autor ya hizo el trabajo: cada cláusula tiene su título, y cada idea, su párrafo."
+   },
+   {
+    "t": 179,
+    "text": "Ahora lo partimos a ciegas, cada cien caracteres, para que se vea en pantalla."
+   },
+   {
+    "t": 183.8,
+    "text": "Mira el resultado."
+   },
+   {
+    "t": 184.9,
+    "text": "El primer trozo termina en se retrasa más."
+   },
+   {
+    "t": 187.5,
+    "text": "El segundo empieza en de cuarenta y ocho horas."
+   },
+   {
+    "t": 190.4,
+    "text": "La condición quedó partida en dos."
+   },
+   {
+    "t": 192.4,
+    "text": "Y el tercer trozo trae la tabla de tarifas sin su título: nadie sabe de qué contrato ni de qué cláusula son esos precios."
+   },
+   {
+    "t": 200.5,
+    "text": "En cambio, si partimos por estructura, los cortes caen donde el autor los puso."
+   },
+   {
+    "t": 204.9,
+    "text": "Primero se leen los títulos y los párrafos."
+   },
+   {
+    "t": 207.3,
+    "text": "La cláusula siete queda como un bloque, con la penalidad y su condición juntas."
+   },
+   {
+    "t": 211.7,
+    "text": "La tabla queda entera, con su encabezado."
+   },
+   {
+    "t": 213.9,
+    "text": "Si la tabla fuera enorme, se parte por filas, repitiendo el encabezado en cada bloque."
+   },
+   {
+    "t": 219.3,
+    "text": "Así se ve una tabla partida por filas."
+   },
+   {
+    "t": 221.4,
+    "text": "Cada bloque lleva el contrato, la cláusula y el encabezado de las columnas, y después una sola fila."
+   },
+   {
+    "t": 227,
+    "text": "Si alguien pregunta cuánto cuesta el kilo de Bogotá a Cali, el bloque que llega dice de qué contrato es, qué significa cada columna y el valor: cuatrocientos cincuenta y cinco pesos."
+   },
+   {
+    "t": 238.1,
+    "text": "Cuarto paso: la procedencia."
+   },
+   {
+    "t": 239.7,
+    "text": "Cada bloque guarda de qué documento salió, en qué sección y en qué posición."
+   },
+   {
+    "t": 244.1,
+    "text": "Sin eso, el sistema encuentra el texto pero no puede decirte de dónde viene, y una respuesta sin fuente no se puede comprobar."
+   },
+   {
+    "t": 252.2,
+    "text": "Ahora la demo."
+   },
+   {
+    "t": 253.1,
+    "text": "Esta función en Python parte un documento Markdown por títulos y luego por párrafos."
+   },
+   {
+    "t": 258.6,
+    "text": "Fíjate en dos cosas."
+   },
+   {
+    "t": 259.9,
+    "text": "Cada vez que encuentra un título, lo recuerda como la sección actual."
+   },
+   {
+    "t": 264.4,
+    "text": "Y cada bloque se guarda con su documento, su sección y su orden."
+   },
+   {
+    "t": 268.6,
+    "text": "Esa es la procedencia."
+   },
+   {
+    "t": 271.1,
+    "text": "Lo corremos sobre el contrato."
+   },
+   {
+    "t": 273.1,
+    "text": "Salen dos bloques."
+   },
+   {
+    "t": 274.2,
+    "text": "El cero es la cláusula siete, con la condición y la penalidad juntas."
+   },
+   {
+    "t": 278.8,
+    "text": "El uno es la tabla de tarifas, entera, con su título de sección."
+   },
+   {
+    "t": 283,
+    "text": "Cada bloque sabe de qué contrato y de qué cláusula viene."
+   },
+   {
+    "t": 287.4,
+    "text": "Esa procedencia es la que permite citar."
+   },
+   {
+    "t": 289.8,
+    "text": "Cuando la respuesta diga que la penalidad aplica después de cuarenta y ocho horas, puede señalar contrato CT cero cuatro uno dos, cláusula siete, bloque cero."
+   },
+   {
+    "t": 299.4,
+    "text": "Y quien lee puede ir a comprobarlo en un clic."
+   },
+   {
+    "t": 302.2,
+    "text": "Con documentos escaneados o imágenes, antes de partir hay que sacar el texto con OCR, y el resto del camino es el mismo."
+   },
+   {
+    "t": 310.1,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 311.6,
+    "text": "Guarda tus documentos como bloques: párrafos, tablas y diagramas."
+   },
+   {
+    "t": 315.5,
+    "text": "Parte por estructura, por títulos, párrafos, tablas y código, con algo de solapamiento."
+   },
+   {
+    "t": 320.7,
+    "text": "Las tablas van enteras o por filas, repitiendo el encabezado, y cada bloque lleva el título más cercano."
+   },
+   {
+    "t": 326.9,
+    "text": "Para imágenes y escaneados usa OCR."
+   },
+   {
+    "t": 329,
+    "text": "Y como cada bloque sabe de qué documento viene, la cita te lleva al párrafo exacto, no solo al archivo."
+   },
+   {
+    "t": 335.7,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 337.6,
+    "text": "¿Qué se pierde si se corta el documento cada quinientos caracteres sin mirar su estructura?"
+   },
+   {
+    "t": 342.5,
+    "text": "¿Nada?"
+   },
+   {
+    "t": 342.8,
+    "text": "¿Se parten párrafos y tablas a la mitad y la respuesta pierde contexto?"
+   },
+   {
+    "t": 346.7,
+    "text": "¿O se gasta menos?"
+   },
+   {
+    "t": 347.7,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 349.7,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 351.6,
+    "text": "Un corte ciego separa una tabla de su título, o una cláusula de su condición, como viste con el contrato de Nortera."
+   },
+   {
+    "t": 358.7,
+    "text": "El bloque se encuentra, pero ya no alcanza para responder bien."
+   },
+   {
+    "t": 363.7,
+    "text": "En resumen."
+   },
+   {
+    "t": 364.4,
+    "text": "El bloque es la unidad que se indexa, se recupera y se cita."
+   },
+   {
+    "t": 368.6,
+    "text": "Muy grande diluye el significado; muy pequeño pierde el contexto."
+   },
+   {
+    "t": 373.1,
+    "text": "Partir por títulos, párrafos y tablas da mejores bloques que contar caracteres."
+   },
+   {
+    "t": 378.5,
+    "text": "Y cada bloque guarda su procedencia, para poder citarlo."
+   },
+   {
+    "t": 383.3,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 384.7,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: RAG en una lección."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 9,
+    "title": "El contrato, por bloques"
+   },
+   {
+    "t": 23,
+    "title": "Resumen: 11 bloques"
+   },
+   {
+    "t": 33,
+    "title": "Fragmentos por bloque"
+   },
+   {
+    "t": 52,
+    "title": "La cláusula 7, un fragmento"
+   },
+   {
+    "t": 71,
+    "title": "Directo al párrafo"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de chunking, cómo se parten los documentos."
+   },
+   {
+    "t": 5.3,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 9,
+    "text": "Abrimos el contrato de transporte de Nortera Logística, una empresa ficticia, y su radiografía."
+   },
+   {
+    "t": 15.3,
+    "text": "Fíjate en el documento: ya no es un texto corrido, cada bloque, el título y cada cláusula, tiene su propio color."
+   },
+   {
+    "t": 23.3,
+    "text": "La pestaña Resumen cuenta cómo quedó partido: 11 bloques, 11 fragmentos indexados, 11 comparables y 0 desactualizados."
+   },
+   {
+    "t": 33.3,
+    "text": "En Fragmentos aparecen los 11, agrupados por bloque y en el orden del documento."
+   },
+   {
+    "t": 39,
+    "text": "El primero es el título del contrato, de 254 caracteres; el segundo, la cláusula 1, objeto."
+   },
+   {
+    "t": 45.5,
+    "text": "Cada fragmento dice de qué bloque viene, cuántos caracteres y tokens tiene, y cuándo se indexó."
+   },
+   {
+    "t": 52.8,
+    "text": "Bajamos por la lista hasta el bloque 8, la cláusula 7, penalidad por incumplimiento: un solo fragmento, de 312 caracteres, unos 78 tokens."
+   },
+   {
+    "t": 62.7,
+    "text": "Al pasar el cursor, la radiografía avisa: ver este fragmento en el documento, lleva la vista a su bloque y lo resalta."
+   },
+   {
+    "t": 71.7,
+    "text": "Lo pulsamos, y el documento salta a la cláusula 7 y la marca: si una entrega supera el plazo máximo de la cláusula 3, el Transportador paga una penalidad del 2 % del valor del flete por cada día de retraso."
+   },
+   {
+    "t": 86.1,
+    "text": "Del fragmento al párrafo exacto, sin buscarlo a mano."
+   },
+   {
+    "t": 90.3,
+    "text": "Así se parte un documento: Doctiling guarda tus documentos como bloques, párrafos, tablas y diagramas, y cada bloque sabe de qué documento viene."
+   },
+   {
+    "t": 100.1,
+    "text": "Por eso la cita te lleva al párrafo exacto y no solo al archivo."
+   },
+   {
+    "t": 104.4,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 13,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«¿Cuándo se cobra la penalidad?»",
+     "text": "La respuesta está en una sola frase de la cláusula 7. Si el corte la parte en dos, la condición y la penalidad quedan en bloques distintos.",
+     "example": "Contrato CT-0412 · «Si la entrega se retrasa más de 48 horas, el proveedor paga una penalidad del 5 %»."
+    }
+   ]
+  },
+  {
+   "title": "Qué es un bloque",
+   "t": 58,
+   "intro": "Un párrafo, una sección o una fila de tabla. Cada uno con su propio vector.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "¿Documento entero o bloques?",
+     "left": {
+      "title": "Documento entero",
+      "items": [
+       "Un vector promedia 40 páginas",
+       "No cabe en el contexto",
+       "La cita dice «el contrato»"
+      ]
+     },
+     "right": {
+      "title": "Bloques",
+      "items": [
+       "Un vector por idea",
+       "Solo entran los pasajes útiles",
+       "La cita dice «cláusula 7»"
+      ]
+     },
+     "win": "right",
+     "verdict": ""
+    }
+   ]
+  },
+  {
+   "title": "Tamaño",
+   "t": 98,
+   "intro": "Grande diluye el significado; pequeño pierde el contexto.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "El tamaño del bloque",
+     "items": [
+      {
+       "k": "Muy grandes",
+       "v": "un vector para diez páginas promedia muchas ideas; el significado se diluye y la cita apunta a todo."
+      },
+      {
+       "k": "Muy pequeños",
+       "v": "«paga una penalidad del 5 %» sin decir quién ni cuándo; el bloque pierde su contexto."
+      },
+      {
+       "k": "El punto medio",
+       "v": "una idea completa por bloque, con un poco de solapamiento con el vecino."
+      }
+     ],
+     "note": "No hay un tamaño mágico: se elige midiendo con preguntas reales."
+    }
+   ]
+  },
+  {
+   "title": "Partir por estructura",
+   "t": 149,
+   "intro": "Títulos, párrafos y tablas: el documento ya trae sus cortes naturales.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "El documento de ejemplo",
+     "lang": "markdown",
+     "file": "contrato-transporte.md",
+     "code": "# Contrato CT-0412 · Transporte refrigerado\n\n## Cláusula 7. Penalidades\nSi la entrega se retrasa más de 48 horas, el proveedor\npaga una penalidad del 5 % del valor del flete.\n\n## Cláusula 8. Tarifas\n| Ruta | Tarifa por kg |\n|---|---|\n| Bogotá–Medellín | 410 COP |\n| Bogotá–Cali | 455 COP |",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Corte ciego: cada 100 caracteres",
+     "lines": [
+      ">>> trozos = [md[i:i + 100] for i in range(0, len(md), 100)]",
+      "[1] …## Cláusula 7. Penalidades  Si la entrega se retrasa más",
+      "[2]  de 48 horas, el proveedor paga una penalidad del 5 %…",
+      "    …## Cláusula 8. Tarifas  |",
+      "[3]  Ruta | Tarifa por kg | … Bogotá–Medellín | 410 COP …"
+     ],
+     "caption": "La condición, partida en dos; la tabla, separada de su título."
+    },
+    {
+     "type": "diagram",
+     "title": "Partir por estructura",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Contrato CT-0412",
+       "sub": "títulos, párrafos y una tabla"
+      },
+      {
+       "label": "Leer la estructura",
+       "sub": "títulos · párrafos · tablas"
+      },
+      {
+       "label": "Bloque: párrafo",
+       "sub": "Cláusula 7 · penalidad + condición"
+      },
+      {
+       "label": "Bloque: tabla",
+       "sub": "Cláusula 8 · entera, con encabezado"
+      },
+      {
+       "label": "Procedencia",
+       "sub": "doc · sección · posición"
+      }
+     ],
+     "links": [
+      {
+       "from": "Contrato CT-0412",
+       "to": "Leer la estructura",
+       "label": ""
+      },
+      {
+       "from": "Leer la estructura",
+       "to": "Bloque: párrafo",
+       "label": ""
+      },
+      {
+       "from": "Leer la estructura",
+       "to": "Bloque: tabla",
+       "label": ""
+      },
+      {
+       "from": "Leer la estructura",
+       "to": "Procedencia",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Tabla grande: un bloque por fila, con encabezado",
+     "cols": [
+      "Bloque",
+      "Contexto repetido",
+      "Fila"
+     ],
+     "rows": [
+      [
+       "Tarifas · 1",
+       "CT-0412 › Cláusula 8 · Ruta | Tarifa por kg",
+       "Bogotá–Medellín | 410 COP"
+      ],
+      [
+       "Tarifas · 2",
+       "CT-0412 › Cláusula 8 · Ruta | Tarifa por kg",
+       "Bogotá–Cali | 455 COP"
+      ]
+     ],
+     "caption": "Cada fila se entiende sola, sin el resto de la tabla."
+    }
+   ]
+  },
+  {
+   "title": "Procedencia y demo",
+   "t": 238,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Cada bloque sabe de dónde viene",
+     "caption": "",
+     "nodes": [
+      {
+       "label": "Contrato CT-0412",
+       "sub": "títulos, párrafos y una tabla"
+      },
+      {
+       "label": "Leer la estructura",
+       "sub": "títulos · párrafos · tablas"
+      },
+      {
+       "label": "Bloque: párrafo",
+       "sub": "Cláusula 7 · penalidad + condición"
+      },
+      {
+       "label": "Bloque: tabla",
+       "sub": "Cláusula 8 · entera, con encabezado"
+      },
+      {
+       "label": "Procedencia",
+       "sub": "doc · sección · posición"
+      }
+     ],
+     "links": [
+      {
+       "from": "Contrato CT-0412",
+       "to": "Leer la estructura",
+       "label": ""
+      },
+      {
+       "from": "Leer la estructura",
+       "to": "Bloque: párrafo",
+       "label": ""
+      },
+      {
+       "from": "Leer la estructura",
+       "to": "Bloque: tabla",
+       "label": ""
+      },
+      {
+       "from": "Leer la estructura",
+       "to": "Procedencia",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "title": "Partir por títulos y párrafos",
+     "lang": "python",
+     "file": "partir.py",
+     "code": "import re\n\ndef partir(md, doc):\n    bloques, seccion = [], doc\n    for parte in re.split(r\"\\n(?=#{1,3} )\", md):\n        if parte.startswith(\"#\"):\n            cabeza, _, parte = parte.partition(\"\\n\")\n            seccion = cabeza.lstrip(\"# \").strip()\n        for parrafo in re.split(r\"\\n\\s*\\n\", parte):\n            if parrafo.strip():\n                bloques.append({\"doc\": doc, \"seccion\": seccion,\n                                \"orden\": len(bloques),\n                                \"texto\": parrafo.strip()})\n    return bloques",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python partir.py",
+      "0 Cláusula 7. Penalidades | Si la entrega se retrasa más de 48 horas,",
+      "1 Cláusula 8. Tarifas     | | Ruta | Tarifa por kg | |---|---| …",
+      "",
+      "Cada bloque: {doc: CT-0412, seccion, orden, texto}"
+     ],
+     "caption": "Dos bloques: la cláusula completa y la tabla con su título."
+    },
+    {
+     "type": "table",
+     "title": "La procedencia hace posible la cita",
+     "cols": [
+      "Campo",
+      "Valor",
+      "Para qué sirve"
+     ],
+     "rows": [
+      [
+       "doc",
+       "CT-0412",
+       "Abrir el documento"
+      ],
+      [
+       "seccion",
+       "Cláusula 7. Penalidades",
+       "Dar contexto"
+      ],
+      [
+       "orden",
+       "0",
+       "Llegar al párrafo"
+      ],
+      [
+       "texto",
+       "Si la entrega se retrasa…",
+       "Lo que lee el modelo"
+      ]
+     ],
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 363,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "El bloque es lo que se indexa, se recupera y se cita",
+      "Muy grande diluye; muy pequeño pierde el contexto",
+      "Parte por títulos, párrafos y tablas, no cada N caracteres",
+      "Cada bloque guarda su procedencia: documento, sección, posición"
+     ]
+    }
+   ]
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 9,
+   "title": "El contrato, por bloques",
+   "text": "Abrimos el contrato de transporte de Nortera Logística, una empresa ficticia, y su radiografía. Fíjate en el documento: ya no es un texto corrido, cada bloque, el título y cada cláusula, tiene su propio color."
+  },
+  {
+   "t": 23,
+   "title": "Resumen: 11 bloques",
+   "text": "La pestaña Resumen cuenta cómo quedó partido: 11 bloques, 11 fragmentos indexados, 11 comparables y 0 desactualizados."
+  },
+  {
+   "t": 33,
+   "title": "Fragmentos por bloque",
+   "text": "En Fragmentos aparecen los 11, agrupados por bloque y en el orden del documento. El primero es el título del contrato, de 254 caracteres; el segundo, la cláusula 1, objeto. Cada fragmento dice de qué bloque viene, cuántos caracteres y tokens tiene, y cuándo se indexó."
+  },
+  {
+   "t": 52,
+   "title": "La cláusula 7, un fragmento",
+   "text": "Bajamos por la lista hasta el bloque 8, la cláusula 7, penalidad por incumplimiento: un solo fragmento, de 312 caracteres, unos 78 tokens. Al pasar el cursor, la radiografía avisa: ver este fragmento en el documento, lleva la vista a su bloque y lo resalta."
+  },
+  {
+   "t": 71,
+   "title": "Directo al párrafo",
+   "text": "Lo pulsamos, y el documento salta a la cláusula 7 y la marca: si una entrega supera el plazo máximo de la cláusula 3, el Transportador paga una penalidad del 2 % del valor del flete por cada día de retraso. Del fragmento al párrafo exacto, sin buscarlo a mano."
+  }
+ ]
+}
