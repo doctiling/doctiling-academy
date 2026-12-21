@@ -226,7 +226,7 @@ describe("timestamp preview in the written lesson", () => {
     expect(src).toContain("controls=0");
     expect(screen.getByRole("button", { name: "Pausar" })).toBeInTheDocument();
     expect(src).toContain(`start=${Math.floor(sec.t)}`);
-    expect(screen.getByRole("button", { name: "🔊 Activar sonido" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "🔊 Sin sonido · activar" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: /Vista previa del video/ })).toBeNull();
     await userEvent.click(link);

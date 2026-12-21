@@ -43,8 +43,39 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
     };
   }, [open, peek]);
 
-  const command = (func: string) =>
-    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [], id: 1, channel: "widget" }), "*");
+  const command = (func: string, args: unknown[] = []) =>
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" }), "*");
+
+  // YouTube obeys commands only after the «listening» handshake. Once the player answers, jump to the exact second
+  // and play muted: autoplay alone is not reliable (browsers, and `start` is sometimes ignored).
+  const started = useRef(false);
+  const listen = () => {
+    started.current = false;
+    let n = 0;
+    const tick = () => {
+      frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+      if (!started.current && ++n < 12) window.setTimeout(tick, 250);
+    };
+    tick();
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onMsg = (e: MessageEvent) => {
+      if (!frame.current || e.source !== frame.current.contentWindow || typeof e.data !== "string") return;
+      let m: { info?: { playerState?: number } | number };
+      try { m = JSON.parse(e.data); } catch { return; }
+      if (!started.current) {
+        started.current = true;
+        command("mute"); command("seekTo", [t, true]); command("playVideo");
+      }
+      const state = typeof m.info === "object" && m.info ? m.info.playerState : undefined;
+      if (state === 1) setPaused(false);
+      else if (state === 2) setPaused(true);
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, t]);
   const toggleSound = () => { command(sound ? "mute" : "unMute"); command("playVideo"); setPaused(false); setSound(!sound); };
   const togglePlay = () => { command(paused ? "playVideo" : "pauseVideo"); setPaused(!paused); };
   const touch = () => typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches;
@@ -72,11 +103,12 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
             title={`Video desde ${clock(t)}`}
             src={`https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&enablejsapi=1&start=${Math.floor(t)}`}
             allow="autoplay; encrypted-media; picture-in-picture"
+            onLoad={listen}
             className="block aspect-video w-full"
           />
           <span className="flex items-center gap-2 px-3 py-2 text-xs">
             <button type="button" onClick={togglePlay} aria-label={paused ? "Seguir" : "Pausar"} className="rounded-full bg-pill px-2.5 py-1 text-ink hover:bg-secondary">{paused ? "▶" : "⏸"}</button>
-            <button type="button" onClick={toggleSound} className="rounded-full bg-pill px-3 py-1 text-ink hover:bg-secondary">{sound ? "🔇 Silenciar" : "🔊 Activar sonido"}</button>
+            <button type="button" onClick={toggleSound} className={sound ? "rounded-full bg-pill px-3 py-1 text-ink hover:bg-secondary" : "animate-pulse rounded-full bg-primary px-3 py-1 font-medium text-bg hover:animate-none"}>{sound ? "🔇 Silenciar" : "🔊 Sin sonido · activar"}</button>
             <button type="button" onClick={() => { setOpen(false); onSeek(t); }} className="ml-auto text-primary hover:underline">Ver en el video principal →</button>
           </span>
         </span>
