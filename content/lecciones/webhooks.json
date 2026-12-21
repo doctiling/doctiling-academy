@@ -536,6 +536,10 @@
    }
   ]
  },
+ "intro": [
+  "Un agente de inteligencia artificial a menudo necesita avisar a otros sistemas cuando pasa algo. Los webhooks son la forma más directa de hacerlo, pero recibirlos exige cuidado: tu dirección es pública y cualquiera en internet puede intentar engañarte.",
+  "En esta lección verás el webhook saliente, la firma que permite saber quién te habla, la idempotencia para procesar cada evento una sola vez y el riesgo de SSRF, con código real en Python para firmar, verificar y procesar eventos."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -549,6 +553,10 @@
      "text": "Una llamada HTTP que un sistema hace a otro cuando pasa algo: en vez de preguntar a cada rato, te avisan.",
      "example": "El agente termina el pedido semanal y hace un POST con el JSON al sistema de compras."
     }
+   ],
+   "text": [
+    "En Nortera Logística, un agente revisa el inventario cada lunes y arma el pedido semanal de cajas, pero ese pedido tiene que llegar al sistema de compras. El sistema podría preguntar cada cinco minutos si hay algo nuevo; es mucho más eficiente que el agente le avise justo cuando el pedido está listo. Eso es un webhook.",
+    "Hacerlo bien implica cuatro piezas: el webhook saliente, con el que el agente envía datos; la firma del webhook entrante, para saber quién te habla; la idempotencia, porque los avisos se repiten; y la defensa frente a SSRF, un riesgo poco conocido."
    ]
   },
   {
@@ -604,6 +612,11 @@
      "code": "{\n  \"id\": \"evt_0193\",\n  \"tipo\": \"pedido.creado\",\n  \"data\": {\n    \"ref\": \"PED-0412\",\n    \"cajas\": 40,\n    \"bodega\": \"Medellín\"\n  }\n}",
      "caption": ""
     }
+   ],
+   "text": [
+    "Un webhook saliente es la forma más simple de que un agente actúe fuera de su base de conocimiento: no necesita conocer el sistema de destino por dentro, solo una dirección y el formato del mensaje.",
+    "El recorrido es el siguiente. Una tarea programada despierta al agente el lunes a las seis; el agente lee el inventario, calcula cuántas cajas faltan y arma el pedido. Luego usa una herramienta webhook que hace un POST por HTTPS al sistema de compras con el pedido en JSON. El sistema de compras no sabe nada del agente: solo recibe un mensaje con un formato acordado y responde con un código 200 si lo aceptó.",
+    "El mensaje tiene tres elementos. Un identificador único del evento, que servirá para no procesarlo dos veces. Un tipo, que dice qué pasó. Y los datos: la referencia del pedido y la cantidad de cajas. Un buen evento es pequeño y se explica solo."
    ]
   },
   {
@@ -678,6 +691,12 @@
      ],
      "caption": "Un solo byte distinto en el cuerpo y la firma ya no coincide."
     }
+   ],
+   "text": [
+    "Este es el paso más importante. Del lado de quien recibe el webhook, la dirección es pública, y cualquiera que la conozca puede enviar un JSON que diga «pago aprobado». Si le crees sin verificar, regalas el servicio.",
+    "La solución es un secreto compartido. El emisor legítimo y tú conocen una clave que nunca viaja en el mensaje. Con ella, el emisor calcula una firma HMAC con SHA256 sobre el contenido. Quien no conoce el secreto no puede producir una firma válida, aunque copie el formato exacto.",
+    "El lado que firma sigue la convención de Standard Webhooks, una especificación abierta. Se firman el identificador, la marca de tiempo y el cuerpo, unidos por puntos, y el resultado va en base64 con el prefijo de versión v1. El lado que recibe primero descarta los mensajes de hace más de cinco minutos, para que nadie reenvíe uno viejo que capturó. Luego recalcula la firma con su copia del secreto y la compara con «compare_digest», que tarda lo mismo acierte o falle, para que no se pueda adivinar la firma midiendo tiempos. Se firma el cuerpo tal como llegó, en bytes, antes de convertirlo a JSON.",
+    "En la prueba, con el mensaje original la verificación da verdadero. Si alguien cambia 40 cajas por 400, da falso. Y si alguien intenta firmar con un secreto adivinado, también da falso. Cuando da falso, respondes con un error y no haces nada más."
    ]
   },
   {
@@ -704,6 +723,11 @@
      ],
      "caption": "Mismo id de evento → un solo pedido."
     }
+   ],
+   "text": [
+    "Las redes fallan. Si el emisor no recibe tu respuesta a tiempo, vuelve a enviar el mismo evento, a veces varias veces. Eso es normal; el problema es que tu sistema cree el pedido dos veces o active dos meses de plan por un solo pago.",
+    "La técnica que lo evita se llama idempotencia y se apoya en el identificador del evento. Guardas cada identificador en una tabla con clave primaria; si el insert no inserta nada, el evento ya se procesó y respondes que todo está bien sin repetir el efecto. Lo clave está en la línea siete del código: registrar el evento y crear el pedido van en la misma transacción, todo o nada.",
+    "Al llamar dos veces con el mismo evento, la primera respuesta dice «procesado» y la segunda «repetido», y en la tabla de pedidos hay exactamente uno. Dos consejos más: responde rápido, con un 200, y deja el trabajo pesado para después. Y si eres tú quien envía, reintenta con esperas cada vez más largas, no en un bucle sin pausa."
    ]
   },
   {
@@ -778,6 +802,12 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "Es el riesgo que más se olvida. Cuando dejas que el usuario escriba la URL de un webhook, tu servidor va a llamar a donde el usuario diga, y tu servidor tiene acceso a lugares que el usuario no debería ver.",
+    "Lo esperado es que la URL apunte a un servicio externo. Lo peligroso es que apunte a la red interna: a localhost, a una base de datos privada o a la dirección de metadatos de la nube, 169.254, que en muchos proveedores entrega credenciales. A eso se le llama falsificación de peticiones del lado del servidor, o SSRF.",
+    "La defensa empieza validando. Solo aceptas HTTPS, resuelves el nombre a sus direcciones IP y rechazas cualquiera que no sea pública: loopback, redes privadas, link local. La librería estándar de Python ya sabe clasificarlas con «is_global».",
+    "Pero validar no basta. Un atacante puede hacer que el nombre resuelva a una dirección pública al validar y a una privada al llamar, así que debes conectarte a la misma dirección que validaste. Una redirección puede llevar a la red interna, así que cada salto se vuelve a validar y las cabeceras secretas no viajan al nuevo destino. Y toda llamada tiene un tiempo límite."
    ]
   },
   {
@@ -794,6 +824,9 @@
       "SSRF: solo HTTPS, sin redes internas, con tiempo límite"
      ]
     }
+   ],
+   "text": [
+    "Un webhook saliente es un POST con un JSON pequeño a una URL acordada. Quien recibe verifica la firma HMAC antes de creer y descarta lo viejo. Cada evento se procesa una sola vez gracias a su identificador. Y si el usuario elige la URL: solo HTTPS, nada de redes internas, redirecciones con cuidado y tiempo límite."
    ]
   }
  ],

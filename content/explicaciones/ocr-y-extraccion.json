@@ -1,0 +1,37 @@
+{
+ "id": "ocr-y-extraccion",
+ "intro": [
+  "Un documento escaneado es, para la computadora, solo una foto: no se puede buscar ni citar. El OCR lo convierte en texto, pero el texto solo no alcanza si se pierde la forma del documento o si un valor se lee mal sin que nadie lo note.",
+  "En esta lección ves cómo funciona el OCR con una herramienta libre, cómo recuperar la estructura de líneas, celdas y campos, y cómo comprobar que ningún valor se leyó mal."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística cada entrega se firma en papel y se escanea. La remisión RM-4471 llega como PDF; alguien busca ese número en el sistema y no aparece nada. El archivo está ahí, pero para la computadora es solo una foto.",
+   "El camino tiene cuatro etapas: reconocer un escaneado y prepararlo, aplicar OCR con Tesseract, una herramienta libre, recuperar la estructura en líneas, celdas y campos, y verificar sin perder nada."
+  ],
+  "Preparar": [
+   "Antes de leer hay que saber si hace falta leer. Muchos PDF ya traen su texto adentro, y pasarlos por OCR solo agrega errores. El OCR es para lo que no tiene texto: escaneados, fotos y capturas.",
+   "Una prueba rápida usa poppler, una librería libre para PDF. El comando «pdffonts» lista las fuentes del archivo: un PDF digital tiene fuentes y uno escaneado no tiene ninguna. Y si de todas formas extraes el texto con «pdftotext», sale vacío.",
+   "El camino completo es rasterizar el PDF, es decir, convertir cada página en una imagen; limpiarla; pasarla por el OCR; reconstruir la estructura; verificar; y solo al final guardar bloques que se pueden buscar. Los dos primeros pasos deciden la calidad de todo lo demás. La documentación de Tesseract recomienda imágenes de al menos 300 puntos por pulgada, y con «pdftoppm» conviertes cada página en un PNG a esa resolución. Si la hoja quedó torcida o con manchas, se endereza y se mejora el contraste antes de leer."
+  ],
+  "OCR": [
+   "El reconocimiento óptico de caracteres busca formas de letras en la imagen y las convierte en texto. Tesseract es un motor libre que reconoce más de 100 idiomas, entre ellos el español. Bastan dos comandos: el primero rasteriza la remisión a 300 puntos por pulgada y el segundo la lee con el modelo de español, «-l spa». Si no indicas el idioma, Tesseract usa inglés y las tildes y la eñe salen mal.",
+   "Un ajuste que conviene conocer es el modo de segmentación, la opción «--psm», que le dice al motor qué forma tiene la página. El modo 3, el habitual, analiza la página completa; el 4 supone una sola columna de líneas; el 6, un único bloque de texto; y el 11 busca texto disperso, útil en formularios con campos sueltos. Si una página sale desordenada, prueba otro modo antes de tocar el código.",
+   "El resultado real de la prueba parece perfecto a primera vista, pero tiene errores. El número de remisión perdió el guion. El cable 12 AWG se leyó como ANG. Y, peor aún, los campos de dos columnas quedaron pegados en una sola línea: «Ciudad Medellín Bultos 12». Ese último error es el que más daño hace, porque si un programa busca lo que sigue a «Ciudad», se lleva «Medellín Bultos 12». El texto está completo, pero perdió su forma. Por eso el OCR no termina en el texto plano: hay que pedirle también dónde está cada palabra."
+  ],
+  "Estructura": [
+   "Además del texto importa la forma: qué es un título, qué es una tabla y qué valor pertenece a qué campo. Tesseract ya sabe dónde está cada palabra; solo hay que pedírselo. En Python, con la librería pytesseract, la función «image_to_data» devuelve cada palabra con su caja: posición izquierda, ancho, alto, confianza y los números de bloque, párrafo y línea. Con eso se agrupan las palabras por línea, en el orden de lectura que propone el motor.",
+   "La idea clave es recorrer las palabras de cada línea de izquierda a derecha: si entre una palabra y la siguiente hay un hueco grande, más de 3 veces la altura del texto, empieza otra celda. No depende de esta remisión, sino que funciona igual con cualquier formulario o tabla alineada.",
+   "El resultado cambia por completo. «Ciudad» y «Bultos» ahora son celdas distintas, y la tabla de artículos sale con sus tres columnas: código, descripción y cantidad. Así puedes guardar la tabla como tabla y cada campo con su valor. Lo mismo aplica al orden de lectura: en una página de dos columnas, leer de izquierda a derecha cruzando toda la hoja mezcla frases de ambas. Los bloques y las posiciones dicen qué se lee primero y qué va con qué."
+  ],
+  "Verificar": [
+   "Este es el paso más importante: no perder nada. Un valor mal leído en un formulario no es un detalle; si el peso dice 1.250 y se lee 125, la factura del flete sale mal. Cada valor se verifica contra el original.",
+   "La primera señal es la confianza que el motor asigna a cada palabra, de 0 a 100. En la prueba, el número de remisión salió con 52 y hay que revisarlo. Pero en la última fila, «ANG» salió con 97 y está mal: la confianza ayuda, pero no basta. Por eso se combinan tres defensas: un umbral de confianza que manda lo dudoso a revisión; reglas de negocio, como que el código tenga el formato de la empresa, la fecha exista, la suma de cantidades cuadre y el artículo esté en el catálogo; y el original siempre a un clic para comparar.",
+   "Para que esa comparación sea posible, cada valor se guarda con su rastro: la página, la caja donde estaba y la confianza con que se leyó. Así, cuando alguien duda del peso de la remisión, no busca el papel en un archivador: abre la imagen justo en ese recuadro y lo comprueba en segundos.",
+   "Y una regla de oro: si un valor no se pudo leer, se marca como ilegible y nunca se completa con lo que parece probable. Un campo vacío y marcado se corrige en un minuto; un valor inventado pasa a la contabilidad y nadie lo vuelve a mirar."
+  ],
+  "En resumen": [
+   "Un escaneado es una imagen: primero compruebas si tiene texto y, si no, lo rasterizas nítido y derecho. El OCR te da palabras con su posición y su confianza; con la geometría recuperas líneas, celdas y campos; y cada valor se verifica con umbral, reglas y el original a la vista."
+  ]
+ }
+}

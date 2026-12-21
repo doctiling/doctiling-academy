@@ -1,0 +1,41 @@
+{
+ "id": "modelos-locales",
+ "intro": [
+  "Usar un modelo de lenguaje por API es cómodo, pero tus datos viajan fuera de tu red en cada consulta. Correr un modelo local los mantiene en casa, a cambio de operar la infraestructura. Ninguna opción gana siempre.",
+  "En esta lección comparas ambas formas, entiendes qué significa de verdad la soberanía de los datos y levantas un modelo abierto en tu propia máquina para medirlo antes de decidir, todo con comandos reales."
+ ],
+ "sections": {
+  "El problema": [
+   "El área legal de Nortera Logística quiere un asistente que responda preguntas sobre sus contratos con proveedores: fechas de vencimiento, tarifas y penalizaciones. Pero esos contratos están clasificados como confidenciales, así que no pueden llegar a una IA externa. Eso no obliga a quedarse sin asistente: se puede traer el modelo a casa.",
+   "Para decidir con criterio verás las dos formas de usar un modelo, qué es un modelo abierto y cuánta máquina necesita, la soberanía de punta a punta, una demo en la que levantas un modelo local y lo llamas con curl, y la forma de medir antes de elegir."
+  ],
+  "Por API o local": [
+   "En las dos formas, tu aplicación manda un texto y recibe una respuesta. La diferencia está en dónde ocurre el cálculo y, por lo tanto, por dónde viaja tu información.",
+   "Con un modelo por API, tu aplicación envía la pregunta y los fragmentos del contrato por internet a los servidores del proveedor. Es cómodo, porque no instalas nada y tienes los modelos más grandes del mercado, pero los datos salen de tu red en cada consulta. Con un modelo local, el mismo pedido va por tu red interna a un servidor que tú controlas, en tu centro de datos o en tu propia cuenta de nube, y la pregunta y los fragmentos nunca cruzan tu frontera.",
+   "Lado a lado, el modelo por API te da la máxima capacidad sin infraestructura y pagas por uso. El local depende del hardware que tengas y alguien tiene que operarlo, pero el costo es fijo, funciona sin conexión y los datos se quedan en casa. Ninguno gana siempre."
+  ],
+  "Modelos abiertos": [
+   "Para correr un modelo en casa necesitas uno que puedas descargar. Un modelo abierto es aquel cuyos pesos, es decir, los números que aprendió durante el entrenamiento, se pueden descargar. Los corres en tus servidores o en tu nube sin pedirle permiso a nadie en cada consulta. Un ejemplo es la familia Gemma, que publica Google. Revisa siempre la licencia de uso de cada modelo.",
+   "La pregunta práctica es cuánta máquina necesitas, y se responde con tres ideas. El tamaño se mide en parámetros, en miles de millones: más parámetros, más capacidad y más memoria. La cuantización guarda cada peso con menos bits, por ejemplo 4 en lugar de 16, de modo que ocupa mucho menos a cambio de perder un poco de calidad. Y la regla rápida: memoria igual a parámetros por bits, dividido entre 8, más un margen.",
+   "Con un modelo real descargado en el equipo, el listado indica 7,5 mil millones de parámetros cuantizados a unos 4 bits. La regla da unos 3,8 GB, pero el archivo pesa 6,3 GB, porque algunas capas se guardan con más precisión. La moraleja: la regla te da un piso, y el número real lo mides."
+  ],
+  "Soberanía": [
+   "Soberanía significa que tus documentos y tus preguntas nunca salen de tu infraestructura. La trampa más común es creer que basta con que el modelo de chat sea local, cuando un asistente sobre documentos tiene varias piezas y cada una toca tus datos.",
+   "Están los embeddings: si los calculas por API, cada fragmento de cada contrato sale de tu red al indexar, aunque el chat sea local. Están el índice y la base de datos, que tienen que vivir en tu disco o en tu nube. Está el modelo de chat, que recibe la pregunta y los fragmentos citados. Y están los registros: los logs de la aplicación también guardan preguntas y respuestas, así que no pueden irse a un servicio externo de monitoreo. Si una sola pieza sale, el dato sale."
+  ],
+  "Demo": [
+   "La demo usa LM Studio, que trae una herramienta de línea de comandos. Descargas un modelo abierto en formato GGUF, arrancas un servidor local y cargas el modelo en memoria; la última línea comprueba qué modelos está sirviendo. Otros servidores, como Ollama o llama.cpp, exponen la misma interfaz.",
+   "La pregunta va en un archivo JSON con la forma estándar de una API de chat: el modelo, la temperatura y la lista de mensajes. Hay un mensaje de sistema con las reglas y la pregunta de legal: el contrato vence el 30 de junio de 2026, el preaviso es de 60 días, ¿cuál es la fecha límite? Se llama con curl a localhost, de modo que la pregunta no sale de la máquina. La forma de la petición es la misma que usarías con un proveedor por API: para cambiar de uno a otro, cambias la dirección, el modelo y la clave.",
+   "La respuesta fue el 1 de mayo de 2026, y en cuatro corridas acertó las cuatro veces. Pero cuando al mismo modelo se le dio el contrato completo como contexto, con otras instrucciones, respondió 30 de abril. Un día de diferencia, en un contrato, puede ser una renovación automática que nadie quería. Una respuesta correcta no prueba nada; por eso, antes de elegir un modelo, se mide."
+  ],
+  "Medir antes de elegir": [
+   "Un modelo pequeño bien guiado puede bastar para tu caso, o puede no bastar. No lo decides por intuición ni por moda: lo compruebas con la misma evaluación contra los dos candidatos.",
+   "El punto de partida es un cliente mínimo en Python: una sola función que llama a cualquier servidor compatible y recibe la dirección, el modelo, las instrucciones y la pregunta. La clave es opcional, porque tu servidor local no la necesita y el proveedor por API sí. La evaluación tiene 4 preguntas sobre el contrato, cada una con su respuesta esperada; una de ellas pregunta algo que el contrato no dice, para comprobar que el modelo no lo invente. Cada pregunta se repite 3 veces, porque una sola corrida engaña, y al final se cuentan los aciertos.",
+   "El modelo local obtuvo 9 aciertos de 12. Los 3 fallos son la misma pregunta, la de la fecha; la tarifa, la penalización y el dato que no consta salieron perfectos en las tres rondas, sin inventar nada. Ahora sabes exactamente dónde falla y puedes corregirlo, por ejemplo calculando la fecha con código y dándole al modelo el resultado. Después corres la misma evaluación contra el modelo por API, cambiando solo la dirección, el modelo y la clave, y comparas.",
+   "La decisión la manda el dato. Si los documentos son confidenciales, el candidato es el local, siempre que pase tu evaluación. Si son públicos, elige el que mida mejor por su costo. Y si el pequeño no alcanza, guíalo mejor y vuelve a medir."
+  ],
+  "En resumen": [
+   "Un modelo por API es potente y no requiere infraestructura, pero tus datos viajan. Uno abierto corre en tu servidor, y la regla de parámetros por bits te da un piso de memoria. La soberanía abarca toda la cadena: embeddings, índice, modelo y registros. Y antes de elegir, mides con la misma evaluación y varias rondas."
+  ]
+ }
+}

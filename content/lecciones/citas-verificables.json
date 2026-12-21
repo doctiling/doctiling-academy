@@ -452,6 +452,10 @@
    }
   ]
  },
+ "intro": [
+  "Una cita solo sirve si permite comprobar el dato. Para eso tiene que cumplir dos condiciones: llevarte al lugar exacto del documento y estar respaldada por algo que el modelo realmente leyó. Muchas citas de asistentes de inteligencia artificial no cumplen ninguna de las dos.",
+  "En esta lección aprendes a citar con identificadores de pasaje, a verificar en pocas líneas de Python que cada cita corresponde a un pasaje que el modelo recibió, y a convertir cada cita en un enlace que abre la fuente en el párrafo exacto."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -472,6 +476,11 @@
      "text": "El modelo nunca recibió B15. La cita tiene el formato correcto, pero no apunta a nada que haya leído.",
      "example": "El contrato dice «más de 48 horas». El dato y la cita son inventados."
     }
+   ],
+   "text": [
+    "Piensa en dos respuestas de un asistente cualquiera. En la primera, sobre la penalidad del contrato de transporte de Nortera, la cita dice: fuente, contrato CT-0412.pdf. El documento tiene 40 páginas. Para comprobar el dato tendrías que leerlas todas, y en la práctica nadie lo hace. La cita existe, pero no sirve para verificar nada.",
+    "La segunda respuesta es peor. Cita un pasaje que el modelo nunca recibió. El modelo vio el formato de las citas, inventó una que parecía correcta y la puso junto a un dato que tampoco está en el contrato. El resultado se ve impecable y es falso.",
+    "La solución se construye en tres pasos: identificadores de pasaje para citar bien, una verificación de cada cita contra lo que el modelo recibió y un enlace que lleva a la fuente con un clic."
    ]
   },
   {
@@ -512,6 +521,11 @@
      ],
      "caption": ""
     }
+   ],
+   "text": [
+    "Cada pasaje que se le entrega al modelo lleva un identificador corto, como B7, y la respuesta cita identificadores, no frases sueltas ni nombres de archivo. Es el mismo detalle que aparece al armar el contexto de un RAG, y es el que lo cambia todo.",
+    "Hay tres razones para preferir un identificador a una frase copiada. Es corto y único entre los pasajes que recibió el modelo. Se puede comprobar, porque un identificador se busca en una lista, mientras que una frase parafraseada no. Y se puede resolver a un lugar exacto: B7 es el contrato CT-0412, cláusula siete, primer bloque.",
+    "En la práctica, el contexto marca cada pasaje con su identificador y la instrucción pide citar entre corchetes. La respuesta pone B7 al final de cada dato. Ya no hay que adivinar de dónde salió una frase: la cita dice exactamente qué pasaje la respalda."
    ]
   },
   {
@@ -624,6 +638,12 @@
      "win": "",
      "verdict": "Una cita verificada es el mínimo, no el máximo."
     }
+   ],
+   "text": [
+    "El sistema sabe exactamente qué pasajes le dio al modelo, así que puede revisar cada cita de la respuesta. Si el modelo cita un identificador que no estaba en su contexto, la cita se descarta. Por ejemplo, el contexto tenía B7 y B9, y el modelo responde citando B7 y B15. El verificador compara: B7 estaba, así que se muestra y abre la cláusula siete; B15 nunca estuvo en el contexto, así que se descarta antes de que nadie la vea.",
+    "En código, la verificación cabe en una función. Primero se arma el conjunto de identificadores que el modelo leyó; después, con una expresión regular, se extraen los que citó. Los que no están en el primer conjunto son citas falsas: la función los quita del texto y los devuelve aparte para registrarlos. Quitar la cita falsa deja un problema, porque la frase que la llevaba queda sin respaldo. Por eso una segunda función busca las frases que quedaron sin ninguna cita.",
+    "Con la respuesta inventada del ejemplo, el resultado es claro. La primera frase conserva su cita, B7. La cita B15 se descarta. Y la frase «se cobra desde el primer día» queda marcada como afirmación sin cita. Tu sistema puede quitarla, pedirle al modelo que la corrija o mostrarla con una advertencia; lo que no puede es presentarla como verificada.",
+    "Conviene ser honesto sobre el alcance: esta verificación prueba que el modelo recibió el pasaje que cita, no que el pasaje diga lo que la frase afirma. Para eso hay controles más finos, como comprobar que el número citado aparece en el pasaje o pedir a un segundo paso que confirme cada frase contra su fuente."
    ]
   },
   {
@@ -639,6 +659,10 @@
      "code": "def enlace(p):\n    return f\"/docs/{p['doc']}#bloque-{p['orden']}\"\n\nenlace({\"doc\": \"ct-0412\", \"orden\": 0})   # '/docs/ct-0412#bloque-0'\n\n# En la página, cada bloque lleva su ancla:\n#   <p id=\"bloque-0\">Si la entrega se retrasa más de 48 horas…</p>\n# y el CSS resalta el bloque al que llegas:\n#   :target { outline: 3px solid; }",
      "caption": ""
     }
+   ],
+   "text": [
+    "Una cita verificable no se queda en un identificador: se convierte en un enlace que abre el documento en el párrafo citado, para que la persona lo compruebe con sus propios ojos.",
+    "Esto es posible gracias a la procedencia que cada bloque guardó al partir el documento, que permite resolver el identificador en un lugar concreto. La función de enlace arma la dirección con el documento y un ancla al bloque. En la página, cada bloque lleva esa ancla, y el navegador salta justo ahí y lo resalta. Con un clic estás leyendo la cláusula siete."
    ]
   },
   {
@@ -655,6 +679,9 @@
       "La cita abre el documento en el párrafo citado"
      ]
     }
+   ],
+   "text": [
+    "Cada pasaje del contexto lleva un identificador y la respuesta cita identificadores. Si el modelo cita uno que no estaba en su contexto, la cita se descarta y la frase sin respaldo se señala. Y cada cita se convierte en un enlace al párrafo exacto, para que cualquiera pueda comprobarla."
    ]
   }
  ],

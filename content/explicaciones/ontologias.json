@@ -1,0 +1,38 @@
+{
+ "id": "ontologias",
+ "intro": [
+  "Nortera Logística le pide a un agente que construya un grafo a partir de sus documentos. El contrato habla del proveedor Transportes del Valle, la factura dice «vendedor» y el acta del comité habla del «contratista TDV». El agente, muy aplicado, crea tres nodos distintos con tres tipos distintos.",
+  "En esta lección ves qué es una ontología, por qué un agente que construye grafos con inteligencia artificial la necesita y cómo escribir una pequeña para tu empresa, con sinónimos y jerarquías, que puedes usar desde el primer día."
+ ],
+ "sections": {
+  "El problema": [
+   "Si después preguntas cuántos proveedores tiene Nortera con contrato vigente, el grafo cuenta mal, porque una misma empresa aparece tres veces, y además no encuentra a los vendedores cuando preguntas por proveedores.",
+   "El problema no es el modelo: nadie le dijo cuáles son los tipos de cosas de tu negocio ni cómo se llaman. Eso es lo que resuelve una ontología. Para construirla verás las clases, los sinónimos y sus dos usos, la jerarquía y una demo con el estándar SKOS y un poco de Python."
+  ],
+  "Clases": [
+   "Una ontología es, ante todo, un vocabulario acordado. Su pieza básica es la clase: un tipo de cosa de tu dominio, como Contrato, Proveedor o Factura. Cada clase tiene un nombre canónico, el que se usa siempre, por ejemplo Proveedor, en singular, y una definición corta que le dice a cualquier persona o agente qué entra en la clase y qué no. Transportes del Valle es una instancia de Proveedor; Proveedor es la clase.",
+   "Para elegir las clases, parte de las preguntas que la gente hace de verdad, no de un diagrama ideal. Escribe definiciones que excluyan: en logística, el cliente que paga y el destinatario que recibe no son lo mismo, y la definición tiene que decirlo. Y empieza pequeño: unas pocas clases bien definidas valen más que cien a medias."
+  ],
+  "Sinónimos": [
+   "Los sinónimos son las otras formas en que tu gente y tus documentos nombran la misma clase. Proveedor también se dice vendedor, contratista o suplidor. No es solo cuestión de idioma: cada área tiene su propia jerga.",
+   "El primer uso de los sinónimos es normalizar. Cuando el agente encuentra «vendedor» o «contratista», no inventa un tipo nuevo, sino que lo traduce a la clase canónica, Proveedor. Lo mismo ocurre con las siglas: OC-4471 y «pedido 4471» son una Orden de compra. Con la ontología en el contexto del agente, los tres documentos de Nortera siguen diciendo cosas distintas, pero el agente conoce el vocabulario y usa un solo tipo, Proveedor. Con el tipo unificado es mucho más fácil reconocer que los tres nombres son la misma empresa, y la pregunta de cuántos proveedores hay cuenta bien.",
+   "El segundo uso es ampliar la búsqueda. Como se vio en la lección de búsqueda léxica, BM25 no sabe que vendedor y proveedor significan lo mismo. Con la ontología, antes de buscar, la consulta se amplía con los sinónimos de la clase, y así la factura y el acta aparecen aunque no digan «proveedor». La búsqueda vectorial intuye sinónimos; la léxica necesita que se los digas."
+  ],
+  "Jerarquía": [
+   "Las clases no viven sueltas. Una Orden de compra es un Documento comercial, y también lo son una Factura y una Nota crédito. Esta relación, «es un», organiza las clases en un árbol, con Documento comercial arriba y sus tres subclases debajo.",
+   "Su utilidad se ve en la búsqueda. Si alguien pide los documentos comerciales con Transportes del Valle de este trimestre, el sistema no busca la frase «documento comercial», que casi nadie escribe, sino las subclases y sus sinónimos, y encuentra órdenes, facturas y notas crédito.",
+   "Hay tres cuidados. El «es un» debe ser verdad siempre: si hay excepciones, no es una jerarquía, es otra relación. La profundidad debe ser poca: en una empresa, dos o tres niveles suelen bastar. Y no confundas la jerarquía de clases con las relaciones entre cosas concretas: que Transportes del Valle firmó el contrato CT-0457 es una arista del grafo, no parte del árbol."
+  ],
+  "Demo": [
+   "Para escribir una ontología existe un estándar del W3C pensado para vocabularios: SKOS. Cada clase es un concepto con una etiqueta preferida, que es el nombre canónico, etiquetas alternativas, que son los sinónimos, y una definición. La jerarquía se expresa con «broader»: Documento comercial es el concepto más general de Orden de compra. El otro estándar del W3C, OWL, describe ontologías formales, con subclases, propiedades y reglas que un razonador puede comprobar, mientras que SKOS describe vocabularios con etiquetas y relaciones de más general y más específico. Para darle vocabulario a un agente, SKOS, o incluso una tabla bien hecha, suele bastar.",
+   "En Python, la misma ontología cabe en dos diccionarios: los sinónimos de cada clase y su clase padre. La función «normalizar» recibe el tipo que propuso el agente y devuelve la clase canónica: vendedor, contratista o proveedor, con mayúsculas o espacios de más, terminan en Proveedor. Si el tipo no existe, no se inventa uno: se devuelve nada y se marca para que una persona lo revise. La función «ampliar» toma una clase, junta su nombre y sus sinónimos y baja por la jerarquía sumando las subclases; con eso se arma la consulta de FTS5 de la lección de búsqueda léxica, uniendo los términos con OR, y una sola búsqueda encuentra órdenes, pedidos, facturas y facturas electrónicas.",
+   "En la prueba, «vendedor», «contratista » con un espacio al final y «proveedor» dan Proveedor, mientras que «cliente» devuelve nada porque no está en la ontología. Y ampliar Documento comercial devuelve 6 términos que nadie habría escrito juntos en una búsqueda. El núcleo es así de simple: el valor está en acordar bien el vocabulario.",
+   "La tercera pieza es el agente. La forma más directa es poner la ontología en su contexto: las clases permitidas, con su definición y sus sinónimos, y dos reglas, usar siempre el nombre canónico y no inventar clases, de modo que lo que no encaja se marca como sin clasificar. Después, la función «normalizar» revisa lo que el agente escribió.",
+   "Cuidado con los sinónimos ambiguos. En el ejemplo, «pedido» es sinónimo de Orden de compra porque en Nortera esa palabra solo se usa para compras; donde «pedido» también es lo que hace un cliente, ese sinónimo traería pedidos de clientes en la búsqueda y haría que el agente clasificara mal. Un sinónimo ambiguo no se agrega, o se agrega con una nota en la definición que diga cómo distinguirlo.",
+   "Además, una ontología no se escribe una vez y se olvida: necesita un dueño en el negocio que decida qué clases entran. La lista de entidades sin clasificar es tu mejor fuente, porque si la revisas cada semana ahí aparecen las clases y los sinónimos que faltan. Y como cada sinónimo nuevo cambia lo que encuentra la búsqueda, pruébalo con preguntas reales antes de dejarlo."
+  ],
+  "En resumen": [
+   "Una clase es un tipo de cosa de tu dominio, con nombre canónico y definición. Los sinónimos normalizan lo que escribe el agente y amplían la búsqueda, y la jerarquía permite que buscar lo general encuentre lo particular. Para empezar, basta un vocabulario pequeño en SKOS o en una tabla."
+  ]
+ }
+}

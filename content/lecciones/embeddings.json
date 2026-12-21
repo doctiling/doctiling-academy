@@ -520,6 +520,10 @@
    }
   ]
  },
+ "intro": [
+  "Un buscador por palabras solo encuentra lo que coincide letra por letra. Si la pregunta usa otras palabras que el documento, la respuesta queda oculta aunque esté ahí. Los embeddings resuelven ese problema convirtiendo el significado de un texto en números.",
+  "En esta lección ves qué es un vector y por qué un texto puede ser un punto en un espacio, cómo se mide la cercanía entre dos textos, en qué se diferencia un modelo de embeddings del modelo que conversa y cómo calcular embeddings tú mismo en Python con unas pocas líneas."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -533,6 +537,9 @@
      "text": "El contrato dice «fecha de vencimiento». No comparten ni una palabra, pero dicen lo mismo.",
      "example": "Días libres y vacaciones · proveedor y contratista · pagar y cancelar una factura."
     }
+   ],
+   "text": [
+    "En Nortera Logística, alguien del área de compras pregunta cuándo expira el contrato con Transportes Andinos. El contrato no dice «expira» en ninguna parte: dice «fecha de vencimiento». Un buscador por palabras no encuentra nada, aunque la respuesta está ahí. Para encontrarla, el sistema tiene que comparar significados y no palabras. Eso es lo que hacen los embeddings."
    ]
   },
   {
@@ -578,6 +585,10 @@
       }
      ]
     }
+   ],
+   "text": [
+    "Las computadoras no comparan ideas: comparan números. La pregunta es cómo convertir una frase en números de forma que frases parecidas den números parecidos. Piensa en un mapa. Cada ciudad tiene dos coordenadas, latitud y longitud, y las ciudades vecinas tienen coordenadas parecidas. Un embedding hace lo mismo con los textos, pero en lugar de dos coordenadas usa cientos. Esa lista de números se llama vector.",
+    "El proceso es directo. Entra un texto, por ejemplo «fecha de vencimiento del contrato». Un modelo de embeddings lo lee completo, con todas sus palabras en contexto, y devuelve un vector. En el modelo de la demo son 384 números, todos pequeños, cerca de cero. Un número suelto no significa nada que puedas leer: lo que importa es el conjunto y, sobre todo, cómo se compara con los vectores de otros textos."
    ]
   },
   {
@@ -666,6 +677,12 @@
      "win": "",
      "verdict": "No compiten: en producción se combinan."
     }
+   ],
+   "text": [
+    "Con cada texto convertido en un punto, hace falta una forma de decir qué tan cerca están dos puntos, porque esa cercanía es la que usa la búsqueda para encontrar el pasaje correcto. La medida más usada es la similitud coseno. Imagina cada vector como una flecha que sale del origen: el coseno mide el ángulo entre dos flechas. Si apuntan igual vale 1; si no tienen nada que ver, se acerca a 0. Su largo no importa, solo la dirección.",
+    "Hay un truco práctico: si normalizas los vectores para que todos midan 1, el coseno se reduce a un producto punto, que es multiplicar posición por posición y sumar. Es una operación muy barata, y por eso se puede comparar una pregunta contra miles de bloques en milisegundos.",
+    "Con tres textos se ve claro. «Fecha de vencimiento del contrato» y «cuándo expira el contrato» quedan juntos, con un coseno de 0,75, aunque solo comparten la palabra «contrato». La política de vacaciones queda lejos, con 0,21. Una pregunta nueva, «cuándo se acaba el acuerdo con Transportes Andinos», cae junto a «cuándo expira el contrato» aunque ni «acaba» ni «acuerdo» aparecen en los otros textos. Eso es la cercanía semántica.",
+    "La búsqueda léxica busca coincidencias exactas, ideal para códigos como la factura FE-20931. Los embeddings buscan significado, ideales para sinónimos y preguntas en lenguaje natural. Cada una cubre el punto ciego de la otra."
    ]
   },
   {
@@ -750,6 +767,12 @@
       }
      ]
     }
+   ],
+   "text": [
+    "Mucha gente cree que el modelo que hace la conversión es el mismo con el que conversa. No lo es, y entender la diferencia evita errores de diseño y de costo. Primero, es un modelo especializado: no genera texto, solo convierte texto en vectores, y por eso es mucho más pequeño. El de la demo se ejecuta en un portátil, sin tarjeta gráfica.",
+    "Segundo, documentos y preguntas tienen que convertirse con el mismo modelo. Cada modelo arma su propio espacio, y comparar un vector de un modelo con uno de otro es como comparar coordenadas de dos mapas distintos. Si cambias de modelo, hay que volver a calcular todos los vectores.",
+    "Tercero, cada modelo produce siempre vectores del mismo tamaño, sean de una palabra o de un párrafo entero. Más dimensiones pueden capturar más matices, pero ocupan más espacio y tardan más en compararse. Elige un modelo que entienda español, porque muchos se entrenaron sobre todo en inglés.",
+    "En un sistema real esto ocurre en dos momentos. Al guardar, el documento se parte en bloques, cada bloque pasa por el modelo y su vector queda en un índice. Al preguntar, la pregunta pasa por el mismo modelo y se buscan los bloques con mayor coseno."
    ]
   },
   {
@@ -827,6 +850,12 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "La demo usa la librería sentence-transformers y un modelo abierto y multilingüe de Hugging Face. La librería se instala con pip, y la primera vez el modelo se descarga solo. El código carga el modelo, define los tres textos de ejemplo y llama a «encode» con «normalize_embeddings=True», que deja todos los vectores con largo 1; así el coseno es solo un producto punto, que es lo que hace la línea 11.",
+    "El resultado real son tres vectores de 384 dimensiones. Los primeros cinco números no dicen nada a simple vista, pero en la matriz de similitud, vencimiento contra expira da 0,75 y contra vacaciones apenas 0,21.",
+    "Para la búsqueda, la pregunta «cuándo se acaba el acuerdo con Transportes Andinos» se convierte con el mismo modelo, se compara con los tres textos y se ordena de mayor a menor coseno. Primero aparece «cuándo expira el contrato», luego «fecha de vencimiento» y la política de vacaciones queda al final. Ninguna palabra clave coincide, y el orden es justo el esperado. Eso es lo que hace posible preguntar con tus propias palabras.",
+    "Antes de llevarlo a producción, ten en cuenta dos advertencias. Los puntajes no son probabilidades: un 0,6 no significa 60 % de acierto, y cada modelo tiene su propia escala, así que el umbral se calibra con preguntas reales. Y los embeddings son débiles con lo exacto: un código de factura o un número de contrato se busca mejor por palabras."
    ]
   },
   {
@@ -843,6 +872,9 @@
       "Débil con códigos exactos: se combina con la búsqueda por palabras"
      ]
     }
+   ],
+   "text": [
+    "Un embedding convierte un texto en un vector de cientos de números. Los textos con significado parecido quedan cerca, y la cercanía se mide con el coseno. Lo calcula un modelo especializado, el mismo para documentos y preguntas, y para lo exacto se combina con la búsqueda por palabras."
    ]
   }
  ],

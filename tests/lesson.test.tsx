@@ -67,6 +67,7 @@ describe("lesson page (US3)", () => {
     const extra = getLessonExtra(first.id)!;
     const { container } = renderAt(`/lecciones/${first.id}`);
     const ch = extra.tutorial.chapters[1];
+    await userEvent.click(screen.getByRole("tab", { name: "Capítulos" }));
     await userEvent.click(within(screen.getByRole("list", { name: "Capítulos" })).getByRole("button", { name: new RegExp(ch.title) }));
     expect(container.querySelector("iframe")!.getAttribute("src")).toContain(`&start=${ch.t}`);
     await userEvent.click(screen.getByRole("tab", { name: "Transcripción" }));
@@ -77,13 +78,15 @@ describe("lesson page (US3)", () => {
   it("the lesson is also written: every section, its examples and the demo step by step", async () => {
     const extra = getLessonExtra(first.id)!;
     const { container } = renderAt(`/lecciones/${first.id}`);
+    await userEvent.click(screen.getByRole("tab", { name: "Lección escrita" }));
     expect(screen.getByRole("heading", { name: "La lección, por escrito" })).toBeInTheDocument();
+    for (const p of extra.intro) expect(screen.getByText(p)).toBeInTheDocument();
     for (const sec of extra.article) {
       const h = screen.getByRole("heading", { level: 3, name: sec.title });
       expect(h.parentElement!.parentElement!.id).toBe(slug(sec.title));
     }
     expect(slug("Medir la cercanía")).toBe("medir-la-cercania");
-    expect(screen.getByRole("heading", { name: "Demo en vivo en Doctiling, paso a paso" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Demo en vivo en Doctiling, paso a paso", hidden: true })).toBeInTheDocument();
     const sec = extra.article[1];
     await userEvent.click(screen.getAllByRole("button", { name: `Ver en el video desde ${clock(sec.t)}` })[0]);
     expect(container.querySelector("iframe")!.getAttribute("src")).toContain(`&start=${sec.t}`);
@@ -98,6 +101,12 @@ describe("lesson page (US3)", () => {
       expect(x!.tutorial.transcript.length, l.id).toBeGreaterThan(20);
       expect(x!.demo.transcript.length, l.id).toBeGreaterThan(3);
       expect(x!.demoSteps.length, l.id).toBeGreaterThan(1);
+      expect(x!.intro.length, `${l.id} intro`).toBeGreaterThan(0);
+      for (const sec of x!.article) {
+        expect(sec.text.length, `${l.id} › ${sec.title}`).toBeGreaterThan(0);
+        // Written for reading: figures in digits, not as the voice said them.
+        for (const p of sec.text) expect(p, `${l.id} › ${sec.title}`).not.toMatch(/\b(cero coma|uno coma|por ciento)\b/i);
+      }
     }
   });
 

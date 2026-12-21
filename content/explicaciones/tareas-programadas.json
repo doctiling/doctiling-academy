@@ -1,0 +1,37 @@
+{
+ "id": "tareas-programadas",
+ "intro": [
+  "No todo el trabajo de un agente empieza con una pregunta. Una tarea programada hace que el agente trabaje solo, a una hora fija, y avise cuando encuentra algo que importa. El riesgo es que esos avisos se conviertan en ruido que nadie lee.",
+  "En esta lección verás las tres piezas de una tarea programada, el disparador, la instrucción fija y el aviso, cómo diseñarlas para que los avisos sean útiles y qué topes necesita un agente que trabaja sin supervisión."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística, un contrato con un transportista se renovó solo, con una tarifa más alta, porque nadie avisó a tiempo. Para que no se repita, alguien propone un reporte diario de todos los contratos. A la segunda semana, nadie lo abre.",
+   "El problema no es la falta de información, sino el diseño. Para que una tarea programada sirva hay que decidir bien tres cosas: cuándo corre, qué revisa y cuándo vale la pena avisar, y qué debe llevar el aviso para que alguien pueda actuar."
+  ],
+  "El disparador": [
+   "Toda tarea programada empieza con un disparador: una hora o una frecuencia. No hay una persona escribiendo una pregunta; es el reloj el que inicia el trabajo, aunque sea domingo o todo el equipo esté de vacaciones.",
+   "El formato más usado para expresar esa frecuencia es cron, que viene de los sistemas Unix. Tiene cinco campos: minuto, hora, día del mes, mes y día de la semana. La expresión «0 7 * * 1-5» significa minuto cero, hora siete, cualquier día del mes, cualquier mes, de lunes a viernes; es decir, las siete de la mañana en días hábiles.",
+   "Algunas frecuencias típicas son cada día hábil a las siete, para revisar lo que vence; cada lunes a las seis, para un resumen semanal; y el primer día de cada mes, para un cierre. La frecuencia se elige por el ritmo del negocio, no por la tecnología: revisar cada minuto algo que cambia una vez al día solo produce ruido."
+  ],
+  "La instrucción fija": [
+   "Es la pieza más importante. Como nadie va a escribir una pregunta, la tarea lleva una instrucción fija que dice dos cosas: qué revisar y cuándo vale la pena avisar. La segunda parte es la que casi todos olvidan.",
+   "La diferencia se ve al comparar dos instrucciones. La primera, «revisa los contratos y mándame un resumen», produce un mensaje cada mañana, haya o no algo importante. La segunda define un criterio: contratos que vencen en los próximos 30 días y que tienen renovación automática; si no hay ninguno, no se avisa.",
+   "La instrucción completa para el agente de Nortera define tres cosas. El alcance: contratos de transporte. El criterio exacto: 30 días y renovación automática. Y qué hacer si no hay nada: no enviar aviso. Esa última línea es la que separa una alerta útil del ruido."
+  ],
+  "El aviso": [
+   "Cuando la tarea encuentra algo, el resultado llega como una notificación, y un aviso sirve solo si quien lo recibe puede actuar sin investigar de nuevo. El recorrido completo es este: a las siete, el disparador despierta al agente; el agente sigue la instrucción, busca en los contratos con sus herramientas y aplica el criterio escrito. Si encuentra algo, envía el aviso con el enlace al documento. Si no, guarda silencio, pero ese silencio también queda registrado, para que puedas comprobar que la tarea sí corrió y no encontró nada, en vez de preguntarte si se rompió.",
+   "Un buen aviso tiene cuatro partes: qué pasó, en una línea, como «el contrato con Transportes Andes vence el 5 de enero y se renueva solo»; por qué importa; qué hacer y antes de cuándo; y el enlace al documento, para comprobar la fuente con un clic, sin buscar de nuevo.",
+   "Queda un último cuidado: no repetir el mismo aviso todos los días. Si el contrato sigue pendiente mañana, la tarea lo volverá a encontrar, así que la instrucción debe decidir qué hacer: avisar una sola vez, o recordar solo cuando cambie algo o se acerque la fecha límite. Si cada mañana llega lo mismo, la gente deja de leer, y se vuelve al reporte diario que nadie abre."
+  ],
+  "Ejemplo práctico": [
+   "Para ver las piezas desnudas, primero sin inteligencia artificial, un script en Python consulta una tabla de contratos en SQLite y lista los que vencen en los próximos 30 días sin renovar. La clave está en la línea once: si no hay filas, termina sin imprimir nada.",
+   "Luego se programa con cron, aprovechando un truco clásico: cron envía por correo la salida de la tarea, pero solo si hubo salida. Como el script no imprime nada cuando no hay novedades, compras recibe un correo únicamente cuando hay contratos por vencer. Es la regla de avisar poco, aplicada con herramientas de hace décadas.",
+   "En una mañana con novedades, el resultado muestra dos contratos que vencen pronto: Transportes Andes y Bodegas del Norte. Pero este enfoque tiene un límite: el script solo sabe lo que está en columnas y no puede leer la cláusula de renovación dentro del PDF del contrato. Para eso se necesita un agente.",
+   "Con un agente, la tarea cambia de naturaleza. La instrucción fija reemplaza a la consulta, y el agente puede leer cada contrato, encontrar la cláusula de renovación y citarla. Pero un agente sin supervisión necesita topes, como se vio en la lección del bucle: pasos, tiempo, escrituras y reintentos por ejecución. Y si escribe algo, reintentar no debe duplicarlo."
+  ],
+  "En resumen": [
+   "El disparador decide cuándo corre la tarea, y su frecuencia sigue el ritmo del negocio. La instrucción fija dice qué revisar y cuándo avisar. El aviso lleva lo necesario para actuar y el enlace al documento. Y como nadie está mirando, los topes de pasos, tiempo, escrituras y reintentos son la supervisión."
+  ]
+ }
+}

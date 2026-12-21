@@ -432,6 +432,10 @@
    }
   ]
  },
+ "intro": [
+  "Un modelo de lenguaje, o LLM, puede responder con un texto impecable y, aun así, estar equivocado. Para usarlo bien en una empresa conviene entender qué hace exactamente cuando te responde y de dónde sale lo que parece saber.",
+  "En esta lección verás cómo genera texto un modelo token a token, por qué su conocimiento está congelado en el momento del entrenamiento, por qué la fluidez no equivale a verdad y cómo se corrige ese problema entregándole fuentes."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -445,6 +449,10 @@
      "text": "El contrato no existe. El modelo no lo sabe, y completa igual, con total fluidez.",
      "example": "Salida real de un modelo abierto pequeño; la verás en la demo."
     }
+   ],
+   "text": [
+    "Una prueba real lo muestra mejor que cualquier definición. A un modelo pequeño y abierto se le dio este comienzo: «según el contrato de Nortera Logística con Transportes Andinos, la tarifa por kilómetro es de». Ese contrato no existe. Aun así, el modelo completó la frase sin dudar: 1.500 pesos.",
+    "Para entender por qué ocurre, hay que recorrer tres ideas: cómo genera texto un modelo, de dónde sale lo que sabe y por qué ese conocimiento está congelado, y por qué un texto fluido no es necesariamente verdadero. Con eso claro, la solución, darle fuentes, resulta casi obvia."
    ]
   },
   {
@@ -532,6 +540,12 @@
      "text": "La atención deja que cada predicción tenga en cuenta todo el texto anterior, no solo la última palabra.",
      "example": "Vaswani y otros, «Attention Is All You Need», 2017 · arxiv.org/abs/1706.03762"
     }
+   ],
+   "text": [
+    "En esencia, un LLM hace una sola cosa: dado un texto, calcula qué fragmento es más probable que venga después. A esos fragmentos se les llama tokens, y pueden ser una palabra completa o un pedazo de palabra.",
+    "El proceso funciona como un ciclo. Entra el texto escrito hasta el momento, por ejemplo «el plazo para pagar la factura es de 30». El modelo lo lee completo y produce una probabilidad para cada token posible de su vocabulario. Se elige uno, en este caso «días», se añade al texto y el ciclo vuelve a empezar con un texto un poco más largo. Así, pieza a pieza, se construye cada respuesta de un chat de inteligencia artificial.",
+    "Para elegir el token hay dos estrategias. Puedes tomar siempre el más probable, lo que da un resultado estable pero repetitivo, o puedes sortear según las probabilidades, controlado por un parámetro llamado temperatura. Con temperatura baja casi siempre sale lo más probable; con temperatura alta, el texto varía más.",
+    "La pieza que hace posible todo esto es el Transformer, la arquitectura presentada en 2017 en el artículo «Attention Is All You Need». Su mecanismo de atención permite que, para predecir cada token, el modelo pese todas las palabras anteriores y no solo la última."
    ]
   },
   {
@@ -574,6 +588,10 @@
       }
      ]
     }
+   ],
+   "text": [
+    "Si el modelo solo predice, cabe preguntarse de dónde sale lo que parece saber. La respuesta está en el entrenamiento, que explica tanto lo que sabe como lo que nunca va a saber. Durante el entrenamiento, el modelo lee enormes cantidades de texto, como libros, páginas web y código, y practica una y otra vez la tarea de predecir el siguiente token. Cada error ajusta sus parámetros. Al terminar, lo aprendido queda fijo en ellos, y a partir de ese momento el modelo no aprende nada nuevo por el hecho de usarlo.",
+    "Eso deja dos huecos. El primero es la fecha de corte: lo que pasó después del entrenamiento, el modelo no lo conoce. El segundo es más importante para una empresa: el modelo nunca vio tus documentos internos. El contrato que Nortera firmó ayer no estaba en ningún texto de entrenamiento."
    ]
   },
   {
@@ -643,6 +661,10 @@
       }
      ]
     }
+   ],
+   "text": [
+    "Al juntar las dos ideas anteriores aparece el problema. El modelo escribe lo más probable y no conoce tus documentos, de modo que, cuando le preguntas por ellos, responde con lo que suena plausible. Es lo que ocurrió al inicio. Ante la tarifa de un contrato inexistente, lo más probable después de «es de» es una cifra con su moneda, y eso fue lo que escribió. Ante la pregunta por la política de vacaciones de Nortera, contestó que cada empleado tiene derecho a 15 días. Suena razonable, pero no lo leyó en ninguna parte.",
+    "La solución no es pedirle que recuerde mejor, sino cambiarle la tarea. Primero buscas en tus documentos los pasajes que responden la pregunta, por ejemplo la cláusula séptima del contrato. Luego se los entregas junto con la pregunta y le pides que responda solo a partir de ellos."
    ]
   },
   {
@@ -696,6 +718,12 @@
      "code": "Responde SOLO con el contexto. Si el dato no está,\ndi «No lo encuentro en los documentos».\n\nContexto:\n[Contrato Transportes Andinos, cláusula séptima]\nLas tarifas por kilómetro se ajustarán una vez al año,\nen enero, según la variación del IPC del año anterior.\n\nPregunta: ¿cuál es la tarifa por kilómetro?",
      "caption": "Aquí la respuesta correcta es: el pasaje no da la cifra."
     }
+   ],
+   "text": [
+    "La demostración usa un modelo abierto pequeño, Qwen2.5 de 500 millones de parámetros, con la librería transformers de Hugging Face. El primer fragmento de código le pasa un texto al modelo y muestra los cinco tokens más probables para continuarlo.",
+    "El resultado real es revelador. «Días» se lleva el 95 % de la probabilidad; la misma palabra sin tilde, el 2 %; y «años» o «minutos» quedan casi en cero. El modelo no sabe cuál es el plazo de tu factura: sabe que después de «es de 30» casi siempre viene «días».",
+    "Después se le deja generar solo, con «do_sample» en False para que tome siempre el token más probable. Se le da el comienzo sobre la tarifa del contrato con Transportes Andinos y se le piden 20 tokens. La salida es «1.500 pesos», y el texto sigue hablando de una ruta. Ninguna de esas cifras existe. No es un error del código: el modelo hizo lo que sabe hacer, continuar de la forma más probable.",
+    "La versión correcta cambia el texto que entra. Le pasas el pasaje del contrato, le pides responder solo con él y le das una salida honesta para cuando no encuentre el dato. Ese patrón es la base de toda esta ruta de aprendizaje."
    ]
   },
   {
@@ -712,6 +740,9 @@
       "Para trabajo serio, se le dan los pasajes como fuente"
      ]
     }
+   ],
+   "text": [
+    "Un LLM genera texto token a token, eligiendo la continuación más probable. Lo que sabe viene de su entrenamiento, tiene fecha de corte y no incluye tus documentos. Por eso una respuesta fluida puede ser falsa, y para trabajo serio hay que darle fuentes."
    ]
   }
  ],

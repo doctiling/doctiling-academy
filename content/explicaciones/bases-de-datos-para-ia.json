@@ -1,0 +1,45 @@
+{
+ "id": "bases-de-datos-para-ia",
+ "intro": [
+  "Debajo de todo RAG hay una base de datos, y de cómo la diseñes depende que el asistente cite lo que existe y deje de citar lo que ya no existe. Un descuido en esa capa no produce un error visible: produce respuestas que siguen apoyándose en datos borrados.",
+  "En esta lección ves qué hay que guardar, cómo se guardan los vectores, cómo se buscan rápido entre millones y por qué tener todo en una sola base te ahorra problemas serios. Al final lo pruebas con libSQL, la variante de SQLite con vectores."
+ ],
+ "sections": {
+  "El problema": [
+   "Nortera Logística termina el contrato con un proveedor y debe retirar todos sus documentos. El equipo los borra de la base principal, pero los vectores viven en otro servicio y nadie se acordó de borrarlos ahí. Una semana después, el asistente sigue citando un contrato que ya no existe.",
+   "El caso ilustra el recorrido de la lección: qué guarda un RAG, los vectores como una columna más, el índice de vecinos aproximados, la búsqueda exacta como plan B y la decisión de usar una base o dos."
+  ],
+  "Qué se guarda": [
+   "Un RAG en producción no guarda solo vectores. Guarda cuatro cosas, y cada una tiene que estar sincronizada con las demás. Arriba de todo están los documentos, con su título, su tipo y quién puede verlos. Cada documento se parte en bloques, como en el chunking: el texto, su miga de pan y su posición. Los permisos viven arriba, en el documento, y todo lo que cuelga de él los hereda.",
+   "De cada bloque salen dos índices. Uno de palabras, para la búsqueda léxica con BM25. Y uno de significado: el embedding de cada bloque, con su índice de vecinos aproximados. Son cuatro piezas que tienen que decir siempre lo mismo."
+  ],
+  "Vectores": [
+   "Un embedding es un arreglo de números, cientos de ellos. No necesita una base exótica: puede ser una columna más, en una tabla al lado de los bloques. En libSQL, la tabla de embeddings tiene el id del bloque, el modelo y el vector, de tipo F32_BLOB con su número de dimensiones. Para que la demo se lea se usan 4 dimensiones; un modelo real usa cientos. La cláusula ON DELETE CASCADE hace que, si se borra el bloque, se borre su vector.",
+   "Guardar el modelo tiene una razón: los vectores de dos modelos distintos no se pueden comparar, porque cada modelo inventa su propio espacio. Si un día cambias de modelo, tienes que volver a generar todos los embeddings, y la columna del modelo te dice exactamente cuáles faltan.",
+   "Haz la cuenta antes de elegir dónde guardarlos. Un vector en float32 ocupa 4 bytes por dimensión. Con 768 dimensiones son unos 3 KB por bloque, y un millón de bloques son unos 3 GB solo de vectores, sin contar el índice. Cabe de sobra en un disco, pero ya no es gratis recorrerlo entero en cada consulta."
+  ],
+  "Índice ANN": [
+   "Para encontrar los bloques más parecidos a una pregunta, la forma ingenua es comparar la pregunta con todos los vectores. Con mil bloques va bien; con 10 millones, cada consulta recorre 10 millones de vectores de cientos de números.",
+   "La solución es un índice ANN, de Approximate Nearest Neighbors: vecinos más cercanos aproximados. En vez de recorrer todo, el índice arma un grafo donde cada vector está conectado con sus vecinos, y la búsqueda salta de vecino en vecino hacia la pregunta. Los más conocidos son HNSW, un grafo de varias capas, y DiskANN, pensado para vivir en disco.",
+   "En libSQL el índice se crea con una función especial, «libsql_vector_idx», que según su documentación implementa DiskANN y usa distancia coseno por defecto. Se consulta con «vector_top_k», que devuelve el id de las filas más cercanas, y el resultado se une con las tablas para traer el texto.",
+   "La palabra aproximado importa. Un índice ANN puede, de vez en cuando, dejar fuera a un vecino que una búsqueda exacta sí habría encontrado. Para documentos casi nunca se nota, pero conviene medirlo: compara de vez en cuando los resultados del índice con los de la búsqueda exacta sobre las mismas preguntas."
+  ],
+  "Plan B exacto": [
+   "Si el índice no existe todavía, se está reconstruyendo o se corrompe, la búsqueda no debe caerse. La alternativa es la comparación exacta, escrita en SQL: una consulta normal que calcula la distancia coseno entre cada vector y la pregunta, ordena de menor a mayor y se queda con los primeros. No usa el índice, así que recorre todo, pero devuelve exactamente los vecinos correctos. Para una base pequeña, incluso es suficiente como estrategia principal.",
+   "Un detalle que muerde en producción son los permisos. Si una persona solo puede ver ciertos documentos, el filtro se aplica en la misma consulta, con un join a la tabla de documentos. Pero si pides los 5 vecinos y después filtras, pueden quedar 2. Pide más candidatos al índice, por ejemplo 50, filtra y quédate con los 5 mejores."
+  ],
+  "Una base o dos": [
+   "La decisión de arquitectura es poner los vectores en una base vectorial aparte o usar una base de siempre con extensiones para vectores y texto completo, como Postgres con pgvector o SQLite con libSQL. Las dos funcionan; la diferencia está en todo lo que pasa alrededor de la búsqueda.",
+   "Con dos sistemas, cada operación se hace dos veces, y tarde o temprano una de las dos falla. Con una sola base, filas, texto completo y vectores viven juntos: un borrado es una transacción, una copia de seguridad lo incluye todo y los permisos se aplican en un solo lugar.",
+   "El índice de palabras también puede vivir en la misma base. En SQLite, una tabla virtual FTS5 indexa la columna de texto de los bloques. Con la opción «content = bloques», el índice no duplica el texto, sino que lo lee de la tabla original. Eso sí, hay que mantenerlo al día con disparadores al insertar, cambiar o borrar un bloque. Es el mismo problema de sincronía, pero resuelto dentro de una transacción."
+  ],
+  "Demo": [
+   "La línea de comandos de Turso levanta un servidor de libSQL en tu máquina con «turso dev». En otra terminal abres la consola con «turso db shell» y la dirección local, y le pasas el archivo con las tablas, tres bloques de ejemplo y las consultas vistas en la lección.",
+   "Los tres bloques son la política de vacaciones, una cláusula del contrato marco y una factura. Cada vector se escribe como texto y la función «vector32» lo convierte al formato binario de la columna.",
+   "El resultado real muestra que el índice y la búsqueda exacta coinciden: primero la política de vacaciones, a una distancia casi cero de la pregunta, y después el contrato. Por último se borra el contrato marco de la tabla de bloques, y su vector desaparece con él: quedan dos vectores, no tres. No hay nada que olvidar en otro sistema, y todo vive en un solo archivo que se copia y se restaura de una vez."
+  ],
+  "En resumen": [
+   "Un RAG guarda documentos, bloques, un índice de palabras y vectores, y los cuatro deben estar de acuerdo. El vector es una columna más, junto al bloque y al modelo que lo generó. El índice ANN busca rápido sin recorrerlo todo, y la comparación exacta es su plan B. Una sola base simplifica borrados, copias y permisos."
+  ]
+ }
+}

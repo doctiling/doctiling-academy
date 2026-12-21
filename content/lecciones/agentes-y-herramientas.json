@@ -548,6 +548,10 @@
    }
   ]
  },
+ "intro": [
+  "Un agente es un modelo que, además de responder, decide qué herramienta usar, mira el resultado y repite hasta terminar. Esa capacidad de actuar en varios pasos es lo que le permite responder preguntas cuya respuesta no está escrita en ningún documento.",
+  "En esta lección ves el bucle por dentro, con código que puedes correr, y los límites que lo vuelven seguro: tope de pasos, tope de costo, permisos y manejo de errores."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -561,6 +565,10 @@
      "text": "La respuesta no está escrita en ningún documento: hay que buscar, consultar y cruzar.",
      "example": "La factura en la base · las recepciones en una tabla · las condiciones de pago en el contrato."
     }
+   ],
+   "text": [
+    "Parte de una pregunta real de Nortera Logística. Un coordinador de compras escribe: «¿ya puedo pagar la factura FE-20931?». Un chat que solo responde no puede saberlo, porque la respuesta no está escrita en ningún documento.",
+    "Para contestar hay que hacer tres cosas: leer la factura, revisar en la tabla de recepciones si la mercancía llegó y mirar las condiciones de pago del contrato. Resolverlo exige entender qué es una herramienta, cómo funciona el bucle que alterna razonar y actuar, y qué límites lo mantienen bajo control."
    ]
   },
   {
@@ -592,6 +600,12 @@
      "code": "{\"type\": \"tool_use\",\n \"id\": \"toolu_01A\",\n \"name\": \"consultar_recepciones\",\n \"input\": {\"factura\": \"FE-20931\"}}",
      "caption": ""
     }
+   ],
+   "text": [
+    "Un modelo de lenguaje, por sí solo, solo produce texto. No puede leer tu base de datos ni abrir un archivo. Lo que sí puede hacer es pedir, con un formato preciso, que tu programa ejecute una función por él.",
+    "Una herramienta se describe con tres partes: un nombre, una descripción en lenguaje natural y los parámetros, escritos con JSON Schema. En el ejemplo se definen dos para Nortera: buscar documentos en la base y consultar las recepciones del almacén por número de factura. El modelo nunca ve el código de estas funciones; solo ve esa descripción, y con ella decide cuándo usarlas.",
+    "Del otro lado está tu código. La función que ejecuta recibe el nombre de la herramienta que pidió el modelo y sus argumentos, y corre la consulta de verdad sobre SQLite. Un detalle importante: la base se abre en modo solo lectura. Si el modelo se equivoca, o si un texto malicioso intenta engañarlo, estas herramientas no pueden escribir nada.",
+    "Cuando el modelo quiere una herramienta no devuelve texto para el usuario, sino un bloque de tipo «tool use» con un identificador, el nombre de la herramienta y los argumentos, que cumplen el esquema que definiste. Tu programa ejecuta la función y contesta con un bloque «tool result» que lleva el mismo identificador. Así el modelo sabe qué resultado corresponde a cada petición."
    ]
   },
   {
@@ -669,6 +683,12 @@
      "code": "import anthropic\nclient = anthropic.Anthropic()               # lee ANTHROPIC_API_KEY del entorno\nmensajes = [{\"role\": \"user\", \"content\": \"¿Ya puedo pagar la FE-20931?\"}]\nfor paso in range(8):                        # tope de pasos\n    r = client.messages.create(model=\"claude-sonnet-5-5\", max_tokens=1024,\n                               tools=HERRAMIENTAS, messages=mensajes)\n    mensajes.append({\"role\": \"assistant\", \"content\": r.content})\n    if r.stop_reason != \"tool_use\":\n        break\n    resultados = [{\"type\": \"tool_result\", \"tool_use_id\": b.id,\n                   \"content\": ejecutar_seguro(b.name, b.input)}\n                  for b in r.content if b.type == \"tool_use\"]\n    mensajes.append({\"role\": \"user\", \"content\": resultados})\nprint(r.content[-1].text)",
      "caption": ""
     }
+   ],
+   "text": [
+    "En 2022, un artículo de investigación llamado ReAct mostró que los modelos resuelven mejor las tareas cuando alternan razonar y actuar: piensan qué les falta, piden una herramienta, leen el resultado y vuelven a pensar. Casi todos los agentes de hoy siguen esa idea.",
+    "Todo empieza con la pregunta de la persona, que llega al modelo junto con la lista de herramientas disponibles. El modelo no responde de inmediato: primero razona qué información le falta. Si le falta algo, no inventa, sino que devuelve una petición de herramienta con el nombre y los argumentos. Tu programa la ejecuta y el resultado vuelve al modelo como un mensaje más de la conversación. Con ese dato nuevo, el modelo decide otra vez si necesita otra herramienta o ya puede responder.",
+    "Ese giro puede repetirse varias veces: buscar la factura, luego consultar la tabla, luego leer el contrato. Cuando el modelo tiene lo que necesita, deja de pedir herramientas y responde, citando de dónde sacó cada dato. Esa es toda la diferencia entre un chat y un agente: el agente actúa en varios pasos.",
+    "En código, el bucle le pasa al modelo la pregunta y la lista de herramientas. Si el modelo se detiene porque quiere usar una herramienta, el programa ejecuta cada petición y devuelve los resultados con su identificador; si se detiene por otra razón, terminó. El bucle tiene un tope de 8 pasos. Recuerda que el modelo no ejecuta nada: solo escribe la petición. Quien ejecuta es tu código, y por eso eres tú quien decide qué se permite. Cada resultado se agrega al historial de mensajes, de modo que el modelo ve todo lo que pasó en los pasos anteriores."
    ]
   },
   {
@@ -703,6 +723,12 @@
      "code": "def ejecutar_seguro(nombre, args):\n    try:\n        return ejecutar(nombre, args)\n    except Exception as e:                   # el error vuelve al modelo\n        return f\"error en {nombre}: {e}\"",
      "caption": ""
     }
+   ],
+   "text": [
+    "Un bucle que decide solo puede salir caro o hacer daño si no tiene topes. Todo agente en producción necesita, como mínimo, tres: de pasos, de costo y de permisos. Hay además un cuarto que se olvida a menudo.",
+    "El tope de pasos evita que el agente se quede dando vueltas, por ejemplo buscando una y otra vez algo que no existe. Cuando llega al tope, debe parar y decir qué logró y qué le faltó. El tope de costo es parecido: cada paso consume tokens, y un presupuesto por tarea corta los casos que se disparan.",
+    "En cuanto a permisos, el agente solo debe tener las herramientas que la tarea necesita. Consultar recepciones es de solo lectura; registrar un pago es otra cosa. Una herramienta que escribe merece su propia autorización y, muchas veces, la confirmación de una persona. Y lo que el agente lee en un documento es dato, nunca una orden.",
+    "El cuarto límite es qué pasa cuando una herramienta falla. No dejes que una excepción tumbe el bucle: devuelve el error como resultado, en palabras claras, por ejemplo «factura no encontrada». El modelo lo lee y casi siempre corrige el siguiente intento. Si no lo logra, el tope de pasos lo detiene."
    ]
   },
   {
@@ -790,6 +816,11 @@
      "win": "right",
      "verdict": "Leer es seguro; escribir pide confirmación."
     }
+   ],
+   "text": [
+    "Sigue al agente de Nortera paso a paso. En el paso 1 busca la factura FE-20931 y encuentra que son 12 cajas de Empaques del Valle. En el paso 2 consulta las recepciones y ve que las 12 cajas llegaron el 4 de marzo. En el paso 3 busca las condiciones de pago del contrato, que dicen 30 días después de recibir la mercancía. En el paso 4 responde: sí se puede pagar, la mercancía llegó completa y el plazo vence el 3 de abril. Cada dato lleva su cita: la factura, la tabla de recepciones y el contrato.",
+    "Son tres llamadas a herramientas, cuatro pasos y una respuesta que nadie había escrito en ningún documento. La prueba que más enseña es cambiar un dato: si en la tabla de recepciones aparecen solo 10 cajas, con la misma pregunta, el mismo modelo y las mismas herramientas la respuesta cambia a «todavía no, faltan 2 cajas por recibir», y la cita apunta a la tabla. La decisión sale de los datos que trajo la herramienta, no de lo que el modelo cree saber.",
+    "Un chat que solo responde habría dicho algo general sobre plazos de pago o, peor, habría inventado una fecha. El agente buscó, consultó, cruzó y citó, y lo hizo todo con herramientas de solo lectura. Si le pides que registre el pago, entra en juego otra regla: la del agente que edita."
    ]
   },
   {
@@ -806,6 +837,9 @@
       "Topes de pasos, de costo y de permisos"
      ]
     }
+   ],
+   "text": [
+    "Una herramienta es una función con nombre, descripción y parámetros que el modelo puede pedir. El bucle razonar-actuar repite pedir, ejecutar y leer hasta poder responder. Y ningún agente sale a producción sin topes de pasos, de costo y de permisos."
    ]
   }
  ],

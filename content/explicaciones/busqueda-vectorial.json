@@ -1,0 +1,36 @@
+{
+ "id": "busqueda-vectorial",
+ "intro": [
+  "Muchas preguntas no comparten ninguna palabra con el documento que las responde. Para encontrarlo, un sistema de inteligencia artificial tiene que buscar por significado. En esta lección ves cómo se mide el parecido entre dos textos, para qué sirve un umbral y cómo un índice vectorial evita comparar contra todo."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística, un conductor escribe en el chat interno: «cómo pido mis días libres». La respuesta está en la sección 3 de la política de vacaciones, pero esa sección nunca dice «días libres»: dice «vacaciones» y «anticipación». Una búsqueda por palabras no la encuentra.",
+   "Hay que buscar por significado, y para eso necesitas tres piezas: la similitud coseno, la selección top-k con su umbral y el índice vectorial que lo hace rápido con millones de bloques."
+  ],
+  "Similitud coseno": [
+   "Un modelo de embeddings convierte cada texto en un vector, una lista de cientos de números, y los textos con significado parecido quedan cerca. La cuestión es cómo medir esa cercanía, y la medida más usada es la similitud coseno.",
+   "Imagina cada vector como una flecha. El coseno mira el ángulo entre las dos flechas, no su largo, y eso es útil porque un párrafo largo y una pregunta corta pueden hablar de lo mismo. Si las flechas apuntan exactamente al mismo lado, el ángulo es cero y el coseno vale 1: los textos dicen prácticamente lo mismo. Si son perpendiculares, el coseno vale 0: no tienen relación. En teoría puede llegar a -1, pero con embeddings de texto los valores negativos son raros.",
+   "La fórmula cabe en una línea: el producto punto de los dos vectores dividido por el producto de sus largos. Con vectores de juguete, «vacaciones» y «días libres» dan 0,98, mientras que «vacaciones» y «factura» dan 0,24. Si normalizas los vectores para que midan 1, el denominador desaparece y el coseno es solo el producto punto."
+  ],
+  "Top-k y umbral": [
+   "Para buscar, comparas la pregunta con todos los bloques de la base, ordenas de mayor a menor similitud y te quedas con los primeros. A ese número se le llama k, y a la técnica, top-k.",
+   "Para la pregunta del conductor, con k = 3, aparece primero la sección 3 de la política de vacaciones, después la resolución de vacaciones colectivas y el reglamento de permisos, y la factura queda al fondo. Ninguno de los tres primeros dice «días libres», y aun así se encuentran. No se pasan todos los bloques porque el contexto del modelo es limitado y el relleno lo distrae.",
+   "Top-k tiene una trampa. Si alguien pregunta qué hay de almuerzo hoy en el casino, ningún documento de Nortera responde eso. Aun así, top-k devuelve tres pasajes, porque siempre hay tres que son los menos malos, y con ellos el modelo puede inventar.",
+   "La solución es un umbral de similitud: tomas los k mejores, pero descartas los que quedan por debajo de cierto valor. Si ninguno lo supera, la respuesta honesta es «no lo encontré». El umbral no es universal: cada modelo reparte sus puntajes de forma distinta, así que se calibra con preguntas reales de respuesta conocida."
+  ],
+  "Índice vectorial": [
+   "Comparar la pregunta con cada bloque, uno por uno, se llama búsqueda exacta o por fuerza bruta. Con mil bloques es instantánea; con 10 millones, son miles de millones de multiplicaciones por pregunta. Ahí entra el índice vectorial.",
+   "Los índices más comunes usan dos ideas. HNSW arma un grafo de vecinos en varias capas, y la búsqueda salta de nodo en nodo hacia la pregunta. IVF agrupa los vectores en zonas y solo revisa las más cercanas. Son búsquedas de vecinos aproximados: mucho más rápidas, aunque a veces se escape algún vecino.",
+   "Con todo junto, el camino de una pregunta es este. El mismo modelo de embeddings que indexó los documentos la convierte en vector, porque vectores de modelos distintos no se comparan. El índice trae los vecinos más cercanos, top-k se queda con los mejores, el umbral descarta lo que se parece poco, y solo lo que sobrevive llega al modelo de lenguaje, que redacta la respuesta. Si no sobrevive nada, no hay nada que inventar."
+  ],
+  "Demo": [
+   "El ejemplo usa la librería sentence-transformers y un modelo multilingüe abierto que corre en un portátil. Convierte tres bloques de ejemplo en vectores normalizados, luego la pregunta, calcula el coseno contra cada bloque y muestra los dos más cercanos. Arriba aparece la regla de anticipación de vacaciones, luego la resolución, y la factura queda fuera. Los puntajes exactos dependen del modelo, y por eso los umbrales no se copian de un tutorial: se miden.",
+   "Después se agrega el umbral. La función de búsqueda toma los k mejores y filtra los que no llegan; el valor 0,5 es solo un punto de partida. Si nada supera el umbral, recibes una lista vacía, y tu sistema puede decir con honestidad que no lo encontró.",
+   "Si la base crece a millones de bloques, la fuerza bruta se cambia por un índice. El ejemplo usa la librería Faiss con un índice HNSW de producto interno, que con vectores normalizados es exactamente el coseno. El parámetro 32 indica cuántos vecinos guarda cada nodo, y cada búsqueda revisa solo una fracción de la base."
+  ],
+  "En resumen": [
+   "La similitud coseno mide el ángulo entre dos vectores: 1 es la misma dirección y 0 es sin relación. Con vectores normalizados, es un simple producto punto. Top-k toma los mejores, el umbral descarta lo que se parece poco, y un índice vectorial encuentra los vecinos cercanos sin comparar contra toda la base."
+  ]
+ }
+}

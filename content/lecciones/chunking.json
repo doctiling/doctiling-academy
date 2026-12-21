@@ -516,6 +516,10 @@
    }
   ]
  },
+ "intro": [
+  "Hay un paso que decide buena parte de la calidad de una búsqueda con inteligencia artificial y que casi nunca se mira: cómo se parten los documentos en bloques, lo que se conoce como chunking.",
+  "En esta lección ves qué es un bloque y por qué no se indexa el documento entero, cómo elegir su tamaño, por qué conviene partir respetando la estructura del documento y cómo guardar la procedencia de cada bloque para poder citarlo. Al final lo pones en práctica con una función en Python."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -529,6 +533,10 @@
      "text": "La respuesta está en una sola frase de la cláusula 7. Si el corte la parte en dos, la condición y la penalidad quedan en bloques distintos.",
      "example": "Contrato CT-0412 · «Si la entrega se retrasa más de 48 horas, el proveedor paga una penalidad del 5 %»."
     }
+   ],
+   "text": [
+    "Nortera Logística tiene un contrato de transporte refrigerado. Su cláusula siete dice que si la entrega se retrasa más de 48 horas, el proveedor paga una penalidad del 5 %. Alguien pregunta cuándo se cobra la penalidad.",
+    "Si el sistema partió el texto justo en medio de esa frase, recupera la penalidad sin su condición, y la respuesta sale mal. El problema no está en el modelo ni en la búsqueda, sino en cómo se cortó el documento."
    ]
   },
   {
@@ -558,6 +566,10 @@
      "win": "right",
      "verdict": ""
     }
+   ],
+   "text": [
+    "Un bloque, o chunk, es la unidad que se indexa y se recupera: un párrafo, una sección o una fila de tabla. Cada bloque recibe su propio vector. Cuando alguien pregunta, el sistema no devuelve documentos: devuelve bloques.",
+    "Hay tres razones para no indexar el documento entero. Un solo vector para un contrato de 40 páginas es el promedio de todo lo que dice, y no se parece mucho a ninguna pregunta concreta. El modelo de lenguaje tiene un contexto limitado, y no le caben veinte contratos enteros. Y está la cita: decir «está en el contrato» no ayuda; decir «está en la cláusula siete», sí."
    ]
   },
   {
@@ -584,6 +596,10 @@
      ],
      "note": "No hay un tamaño mágico: se elige midiendo con preguntas reales."
     }
+   ],
+   "text": [
+    "El tamaño del bloque implica una tensión: los bloques muy grandes diluyen el significado y los muy pequeños pierden el contexto. El trabajo está en encontrar el punto medio. Si el bloque es muy grande, mezcla penalidades, tarifas y seguros en un solo vector, que no se parece de verdad a ninguna pregunta; además, la cita te manda a leer diez páginas. Si es muy pequeño, el bloque dice «paga una penalidad del 5 %», pero no dice quién, ni de qué contrato, ni bajo qué condición. Se encuentra, pero no sirve para responder.",
+    "El punto medio es una idea completa por bloque. Un truco común es el solapamiento: repetir un poco del final de un bloque al inicio del siguiente, para que una idea que cruza el borde no quede huérfana. No hay un tamaño mágico: depende de tus documentos y se mide con preguntas reales."
    ]
   },
   {
@@ -682,6 +698,12 @@
      ],
      "caption": "Cada fila se entiende sola, sin el resto de la tabla."
     }
+   ],
+   "text": [
+    "La forma más fácil de partir es contar caracteres, por ejemplo un bloque cada 500. Es fácil, pero ciego. El contrato de ejemplo, en Markdown, tiene un título, la cláusula siete con su párrafo y la cláusula ocho con una tabla de tarifas por ruta. El autor ya hizo el trabajo: cada cláusula tiene su título y cada idea, su párrafo.",
+    "Si se parte a ciegas cada 100 caracteres, el primer trozo termina en «se retrasa más» y el segundo empieza en «de 48 horas»: la condición quedó partida en dos. El tercer trozo trae la tabla de tarifas sin su título, así que nadie sabe de qué contrato ni de qué cláusula son esos precios.",
+    "Si en cambio se parte por estructura, los cortes caen donde el autor los puso. Primero se leen los títulos y los párrafos. La cláusula siete queda como un bloque, con la penalidad y su condición juntas, y la tabla queda entera, con su encabezado. Si la tabla fuera enorme, se parte por filas repitiendo el encabezado en cada bloque.",
+    "En una tabla partida por filas, cada bloque lleva el contrato, la cláusula y el encabezado de las columnas, y después una sola fila. Si alguien pregunta cuánto cuesta el kilo de Bogotá a Cali, el bloque que llega dice de qué contrato es, qué significa cada columna y el valor: 455 pesos."
    ]
   },
   {
@@ -790,6 +812,12 @@
      ],
      "caption": ""
     }
+   ],
+   "text": [
+    "Cada bloque guarda de qué documento salió, en qué sección y en qué posición: es su procedencia. Sin ella, el sistema encuentra el texto pero no puede decirte de dónde viene, y una respuesta sin fuente no se puede comprobar.",
+    "La demo es una función en Python que parte un documento Markdown por títulos y luego por párrafos. Cada vez que encuentra un título, lo recuerda como la sección actual, y cada bloque se guarda con su documento, su sección y su orden. Esa es la procedencia.",
+    "Al correrla sobre el contrato salen dos bloques. El bloque 0 es la cláusula siete, con la condición y la penalidad juntas. El bloque 1 es la tabla de tarifas, entera, con su título de sección. Cada bloque sabe de qué contrato y de qué cláusula viene.",
+    "Esa procedencia es la que permite citar. Cuando la respuesta diga que la penalidad aplica después de 48 horas, puede señalar el contrato CT-0412, cláusula siete, bloque 0, y quien lee puede comprobarlo con un clic. Con documentos escaneados o imágenes, antes de partir hay que sacar el texto con OCR; el resto del camino es el mismo."
    ]
   },
   {
@@ -806,6 +834,9 @@
       "Cada bloque guarda su procedencia: documento, sección, posición"
      ]
     }
+   ],
+   "text": [
+    "El bloque es la unidad que se indexa, se recupera y se cita. Muy grande diluye el significado; muy pequeño pierde el contexto. Partir por títulos, párrafos y tablas da mejores bloques que contar caracteres, y cada bloque guarda su procedencia para poder citarlo."
    ]
   }
  ],

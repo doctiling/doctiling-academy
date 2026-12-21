@@ -1,0 +1,36 @@
+{
+ "id": "auditoria",
+ "intro": [
+  "Cuando un documento confidencial se filtra, la primera pregunta es quién lo abrió, quién lo exportó y cuándo. Sin un registro, nadie puede responder; con un registro que alguien pudo editar, la respuesta no prueba nada.",
+  "En esta lección aprendes a diseñar una auditoría que sirva de verdad: qué registrar, cómo lograr que nadie pueda editarla, cómo llevarla a tu sistema de seguridad y cómo usarla para revisar accesos. Todo con un caso real y código que puedes correr."
+ ],
+ "sections": {
+  "El problema": [
+   "Un lunes, el área legal de Nortera Logística descubre que el contrato con Transportes Andes, que es confidencial, apareció en manos de un competidor. La pregunta inmediata es quién lo abrió, quién lo exportó y cuándo.",
+   "Si no hay registro, nadie puede responder. Y si el registro existe pero alguien pudo editarlo, la respuesta no prueba nada. Por eso una auditoría útil se construye en cuatro capas: qué registrar, cómo impedir que nadie edite el registro, ni siquiera un administrador, cómo enviarlo a un SIEM y cómo usarlo para revisar accesos con una consulta SQL."
+  ],
+  "Qué registrar": [
+   "Una auditoría útil es completa. Si registras las lecturas pero no las exportaciones, el hueco que dejas es justo la puerta por donde se va a ir el documento.",
+   "Cada evento responde cuatro preguntas. Quién: la persona o el token, nunca «el sistema» a secas. Qué hizo y sobre qué documento: leer, exportar, consultar al agente o llamar por MCP. Cuándo: con fecha, hora y zona. Y con qué resultado, incluidos los intentos denegados, que suelen ser la primera señal de que algo anda mal.",
+   "Un evento real de Nortera se guarda en formato JSON, una línea por evento y con campos fijos, para que una máquina pueda filtrarlos y contarlos. Conviene incluir el nivel del documento en el propio evento: así puedes buscar después todo lo que pasó con lo confidencial."
+  ],
+  "Un registro que nadie edita": [
+   "El registro no debe poder editarlo nadie, ni siquiera un administrador. Parece exagerado, pero quien se lleva un documento y además tiene permisos de administrador, lo primero que intenta es borrar su rastro.",
+   "En SQLite puedes probarlo en un minuto. Creas la tabla de auditoría y dos disparadores que, antes de cualquier actualización o borrado, abortan la operación con un mensaje claro. Insertar sigue funcionando; cambiar el pasado, no. Si intentas borrar la exportación del 9 de marzo, la base se niega, y lo mismo ocurre si intentas cambiar quién la hizo. Eso sí, esto protege contra la aplicación, no contra alguien con acceso al archivo, que podría borrar el disparador.",
+   "Para ese caso se encadenan los eventos con un hash. Cada evento guarda una huella SHA256 calculada con su contenido y con la huella del evento anterior, de modo que queda amarrado a toda la historia previa. Para verificar, se recalcula la cadena desde el principio. Si alguien cambia un solo evento, su huella ya no coincide, y como esa huella entra en el cálculo del siguiente, para ocultarlo tendría que rehacer toda la cadena desde ahí. Si guardas una copia fuera de su alcance, eso deja de ser posible.",
+   "La prueba usa tres eventos. Se sellan, se verifican y la cadena está íntegra. Luego alguien maquilla el segundo evento y cambia «exportar» por «leer». Al verificar otra vez, la cadena se rompe exactamente en el evento 2."
+  ],
+  "Llevarlo a tu SIEM": [
+   "Un SIEM es el sistema donde el equipo de seguridad centraliza los eventos de todas las aplicaciones para detectar anomalías y responder a incidentes. Enviarle tu auditoría tiene dos ventajas: alguien la mira, y la copia queda bajo otra custodia.",
+   "El flujo es sencillo. Cada acceso genera un evento en el registro. Una copia continua viaja al SIEM, que está en manos del equipo de seguridad y no de quien administra la aplicación. Allí corren reglas de detección, y cuando una se dispara, seguridad recibe una alerta."
+  ],
+  "Revisión de accesos": [
+   "La revisión de accesos consiste en revisar periódicamente quién tiene acceso a qué y si de verdad lo necesita. La auditoría es tu mejor insumo, porque muestra quién usa realmente cada documento.",
+   "Para responder la pregunta inicial sobre el contrato, una consulta cuenta quién lo tocó desde el 1 de marzo, qué hizo cada persona y cuándo fue la última vez. El resultado muestra que la analista de compras lo leyó dos veces, algo esperable. Pero una cuenta de soporte lo exportó el 9 de marzo y lo leyó dos veces cerca de la medianoche del 15.",
+   "Aquí la revisión de accesos hace la pregunta que faltaba: por qué soporte puede ver un contrato de finanzas. La conclusión es retirar ese acceso."
+  ],
+  "En resumen": [
+   "Registra todo lo que importa, incluidos los intentos denegados. Haz que el registro solo admita agregar y encadénalo con hashes para detectar cualquier cambio. Envía una copia a tu SIEM, bajo otra custodia. Y usa la auditoría para revisar periódicamente quién tiene acceso a qué."
+  ]
+ }
+}

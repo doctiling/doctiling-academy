@@ -544,6 +544,10 @@
    }
   ]
  },
+ "intro": [
+  "MCP, Model Context Protocol, es un estándar abierto para que un asistente de inteligencia artificial use herramientas y datos de otros sistemas. Resuelve un problema muy concreto: conectar cada asistente con cada sistema, uno por uno, no escala.",
+  "En esta lección construyes un servidor MCP en Python, lo conectas a un cliente local y remoto, y lo proteges con un token de acceso siguiendo el principio de mínimo privilegio."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -557,6 +561,10 @@
      "text": "Cada asistente con su propia integración, o con documentos pegados a mano: sin permisos, sin fuente y siempre desactualizados.",
      "example": "Alguien pega la política de vacaciones de 2024 en el chat y el asistente responde con la versión vieja."
     }
+   ],
+   "text": [
+    "En Nortera Logística cada equipo usa un asistente distinto. Para preguntar por una política, la gente copia y pega el documento en el chat. Ese texto está desactualizado, no respeta permisos y nadie sabe de dónde salió la respuesta. Y conectar cada asistente con cada sistema, uno por uno, no escala.",
+    "Para resolverlo verás qué es MCP y qué problema resuelve, cómo construir un servidor en Python, cómo conectar un cliente de forma local y remota, y cómo usar el token de acceso con mínimo privilegio."
    ]
   },
   {
@@ -690,6 +698,11 @@
      ],
      "note": "Mensajes JSON-RPC por stdio (proceso local) o por HTTP (remoto)."
     }
+   ],
+   "text": [
+    "Model Context Protocol es una especificación abierta, publicada en modelcontextprotocol.io. Define cómo un asistente descubre qué herramientas y datos ofrece otro sistema, y cómo los usa. Funciona como un enchufe estándar: cualquier aparato que lo respete funciona en cualquier toma. Sin un estándar, 3 asistentes y 3 sistemas son 9 integraciones distintas, y cada sistema nuevo multiplica el trabajo. Con MCP, cada asistente implementa el protocolo una vez y cada sistema también: 3 + 3 en lugar de 3 × 3.",
+    "Hay dos roles. El servidor MCP expone capacidades con un contrato común. El cliente MCP es el asistente, de escritorio o de código, que se conecta y las usa. Si la persona pregunta cuántos días de vacaciones tiene, el cliente ya le preguntó al servidor qué herramientas ofrece y el modelo eligió una; el cliente la llama con el método «tools/call», el servidor consulta sus datos y devuelve el resultado, que vuelve al modelo para redactar la respuesta.",
+    "Un servidor puede ofrecer tres tipos de cosas: herramientas, que son acciones que el modelo decide llamar, como buscar una política; recursos, que son datos que el cliente puede leer, como un documento; y prompts, plantillas que la persona elige. Por debajo, los mensajes viajan en JSON-RPC, por la entrada y salida estándar de un proceso local o por HTTP."
    ]
   },
   {
@@ -752,6 +765,11 @@
      ],
      "caption": "El modelo nunca habla con el servidor: lo hace el cliente."
     }
+   ],
+   "text": [
+    "El servidor del ejemplo se construye con el SDK oficial de Python, que se instala con pip como el paquete «mcp», y expone una sola herramienta: buscar una política interna de Nortera. «FastMCP» crea el servidor con un nombre y el decorador «tool» convierte una función normal en herramienta. En las líneas 7 y 8 se ve el detalle clave: el tipo del parámetro se vuelve el esquema de entrada y el docstring se vuelve la descripción que el modelo lee. Al final, «run» lo arranca por entrada y salida estándar.",
+    "Antes de conectar un asistente, pruébalo. El proyecto MCP publica un inspector que se lanza con npx y abre una página en el navegador donde ves las herramientas del servidor y puedes llamarlas a mano. Si ahí no funciona, en el asistente tampoco. Es la forma más rápida de comprobar que el nombre, la descripción y el esquema de cada herramienta son los que esperas.",
+    "Por debajo, cuando se llama la herramienta viaja un mensaje JSON-RPC con el método «tools/call», el nombre de la herramienta y sus argumentos. No necesitas escribirlo a mano, porque el SDK lo hace por ti, pero verlo ayuda mucho a depurar. Esa llamada es solo el final de una conversación corta: primero el cliente y el servidor se saludan con «initialize» y acuerdan la versión del protocolo y las capacidades de cada uno; luego el cliente pide «tools/list» y recibe cada herramienta con su nombre, descripción y esquema; solo entonces el modelo puede elegir una y el cliente la llama con «tools/call»."
    ]
   },
   {
@@ -787,6 +805,12 @@
      ],
      "caption": "Datos ficticios de Nortera."
     }
+   ],
+   "text": [
+    "Hay dos formas de conectar un cliente. En la local, el cliente arranca el servidor como un proceso en tu máquina. En la remota, el servidor corre en otro lugar y el cliente se conecta por HTTP, normalmente con un token.",
+    "Para la conexión local, muchos clientes de escritorio y de código usan un archivo de configuración JSON con una sección llamada «mcpServers»: le das un nombre al servidor, el comando que lo arranca y sus argumentos. El nombre y la ubicación del archivo cambian según el cliente, así que revisa su documentación.",
+    "Para un servidor remoto, le das al cliente la dirección y una cabecera de autorización con el token; en Claude Code, por ejemplo, se agrega con un comando. El token sale de una variable de entorno: nunca lo escribas en un archivo que vaya a un repositorio.",
+    "El resultado es que la persona pregunta en su asistente de siempre, el asistente llama a buscar política y responde con el dato y su fuente: 15 días hábiles por año, según la política POL-RH-07, artículo 3. Sin copiar y pegar, y siempre con la versión vigente."
    ]
   },
   {
@@ -839,6 +863,11 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "Este es el paso más importante para la seguridad. Un servidor remoto expone datos de la empresa a programas que no controlas del todo, y el token define qué puede hacer cada cliente. Aquí aplica un principio clásico, el mínimo privilegio: si el cliente solo consulta, el token solo lee.",
+    "Importa tanto porque el modelo que usa el token lee texto de muchas fuentes, y un documento malicioso puede intentar darle órdenes. Con un token de administrador, un error así puede borrar o publicar datos; con un token de solo lectura, lo peor que puede pasar es una mala respuesta.",
+    "De ahí salen cuatro reglas para tus tokens. Solo lectura, salvo que la tarea de verdad necesite escribir. Alcance acotado: un token para una base o un sistema, no para todo. Revocable: si se pierde una laptop, lo anulas en un clic. Y registrado: cada llamada debe quedar en un registro para saber quién consultó qué."
    ]
   },
   {
@@ -855,6 +884,9 @@
       "Token de solo lectura, acotado, revocable y registrado"
      ]
     }
+   ],
+   "text": [
+    "MCP es un estándar abierto que convierte muchas integraciones en una sola por lado. El servidor expone herramientas, recursos y prompts; el cliente es el asistente que los usa, conectado de forma local o remota. Y el token define el poder del cliente: solo lectura, acotado, revocable y registrado."
    ]
   }
  ],

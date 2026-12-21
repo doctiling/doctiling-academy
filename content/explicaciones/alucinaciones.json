@@ -1,0 +1,37 @@
+{
+ "id": "alucinaciones",
+ "intro": [
+  "En 2023, en Nueva York, dos abogados presentaron ante un juez federal un escrito con seis sentencias que no existían. Las había generado un chat de inteligencia artificial, con nombres, fechas y citas que sonaban perfectas, y el juez los multó. Es el caso Mata contra Avianca.",
+  "En esta lección aprendes qué es exactamente una alucinación, por qué no es un fallo raro sino algo esperable, y cómo se construye un sistema que las reduce y las deja al descubierto."
+ ],
+ "sections": {
+  "El problema": [
+   "El caso Mata contra Avianca muestra el riesgo con claridad: seis sentencias inventadas, con nombres, fechas y citas que sonaban perfectas, presentadas ante un juez federal como si fueran reales. El resultado fue una multa para los abogados.",
+   "Para evitar algo así en tu propio sistema necesitas entender tres cosas: qué es una alucinación y qué formas toma, por qué ocurre, y cómo se combate con anclaje, citas y un «no sé» honesto. Al final, un ejemplo en Python muestra cómo verificar citas de forma automática."
+  ],
+  "Qué es": [
+   "La palabra alucinación suena a algo extraño o excepcional. En realidad describe algo muy concreto, y muy común: contenido inventado, presentado con la misma seguridad que un dato real. Lo peligroso no es que sea falso, sino que no se nota. Tiene el formato correcto, el tono correcto y las palabras correctas.",
+   "En una empresa como Nortera Logística toma tres formas típicas. Una cifra: un plazo, un monto o un porcentaje que no está en ningún documento. Una cita: una cláusula o una sección que no existe. Y una norma: un artículo de ley o una política interna inventados."
+  ],
+  "Por qué ocurre": [
+   "Si se sabe que el modelo inventa, cabe preguntarse por qué no se corrige sin más. La razón es que la alucinación sale del mismo mecanismo que hace útil al modelo.",
+   "La primera causa es que un modelo genera la continuación más probable. Si le preguntas por el plazo de pago de un contrato que nunca vio, lo más probable después de «el plazo es de» es un número con días. Y eso escribe, porque completar es lo único que sabe hacer.",
+   "La segunda causa es la frecuencia en el entrenamiento. Lo que vio muchas veces, como la capital de un país, lo reproduce bien. Lo que vio pocas veces, como el nombre de un proveedor pequeño o una resolución local, lo recuerda mal y lo mezcla con datos parecidos.",
+   "La tercera está en cómo se evalúa a los modelos: en muchas evaluaciones, un «no sé» vale lo mismo que una respuesta equivocada, cero puntos. Un modelo que adivina saca mejor nota que uno que se abstiene, y por eso, por defecto, tiende a contestar algo."
+  ],
+  "Anclaje y citas": [
+   "La idea central para combatir las alucinaciones se llama anclaje, o grounding en inglés. En vez de pedirle al modelo que recuerde, le das el texto y le exiges que responda desde ahí.",
+   "El flujo funciona así. Llega la pregunta por el plazo de pago con Transportes Andinos. Primero se buscan los pasajes que hablan de eso, por ejemplo la cláusula sexta, con una etiqueta como P1. Luego el modelo responde solo desde ese pasaje y marca de dónde sale cada dato.",
+   "Después viene el paso que casi todos olvidan: verificar. Cada cita de la respuesta se compara con los pasajes que de verdad se entregaron. Si cita algo que existe, la respuesta queda con un enlace a la fuente. Si cita algo que nunca leyó, esa cita se descarta.",
+   "La última pieza es el «no sé». Si los pasajes no responden la pregunta, un buen sistema lo dice: «no lo encuentro en los documentos». Para quien usa la respuesta, un «no sé» honesto vale mucho más que un dato probable que alguien va a copiar en un correo."
+  ],
+  "Demo": [
+   "El ejemplo empieza por las instrucciones al modelo, con tres reglas: responder solo con los pasajes, citar cada dato con su etiqueta entre corchetes y usar una frase exacta para cuando el dato no está.",
+   "La verificación está escrita en Python puro, sin librerías externas. Recibe los pasajes que se leyeron, P1 y P2, y una respuesta del modelo. El código parte la respuesta en frases, extrae las citas de cada una y marca como fuera toda frase sin cita o con una cita que no se leyó.",
+   "El resultado real es elocuente. Las dos primeras frases pasan, porque citan pasajes que existen. La frase sobre una multa del 5 % cita P7, que nadie leyó, así que queda fuera. Y la frase sobre la renovación automática no cita nada, así que también queda fuera. Lo inventado queda al descubierto sin que nadie tenga que revisarlo a mano."
+  ],
+  "En resumen": [
+   "Una alucinación es una respuesta plausible pero falsa, dicha con seguridad. Ocurre porque el modelo completa sin fuente. Se combate con anclaje: pasajes, una cita por dato y la verificación de cada cita. Y un buen sistema prefiere decir «no lo encuentro» antes que inventar."
+  ]
+ }
+}

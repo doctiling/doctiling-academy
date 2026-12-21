@@ -87,6 +87,7 @@ for (const l of academy.lessons) {
   const g = read(path.join(src, "guiones", `${l.id}.json`));
   const starts = read(path.join(src, "salidas", `${l.id}.tiempos.json`)).starts;
   const sections = [];
+  const lastRecap = g.beats.findLastIndex((b) => b.view?.type === "recap");
   let sec = null;
   g.beats.forEach((b, i) => {
     const v = b.view ?? {};
@@ -97,7 +98,8 @@ for (const l of academy.lessons) {
     }
     if (!sec) { sec = { title: "El problema", t: Math.floor(starts[i] ?? 0), intro: "", blocks: [] }; sections.push(sec); }
     if (v.type === "step") { sec.intro = v.text; return; }
-    if (v.type === "recap") { sections.push(sec = { title: "En resumen", t: Math.floor(starts[i] ?? 0), intro: "", blocks: [] }); }
+    // Only the closing recap is its own section; a recap mid-video stays in the section it sums up.
+    if (v.type === "recap" && i === lastRecap) { sections.push(sec = { title: "En resumen", t: Math.floor(starts[i] ?? 0), intro: "", blocks: [] }); }
     const bl = block(v, g.diagrams);
     if (!bl) return;
     const last = sec.blocks.at(-1);
@@ -115,7 +117,11 @@ for (const l of academy.lessons) {
   const demo = { chapters: steps.map(({ t, title }) => ({ t, title })), transcript: sentences(acues) };
   const demoSteps = steps.filter((s) => s.title !== "Introducción");
 
-  const data = { id: l.id, tutorial: tut, demo, article: sections.filter((s) => s.blocks.length || s.intro), demoSteps };
+  // Prose written for reading (content/explicaciones/<id>.json, edited by hand from the same narration).
+  const ex = path.join(root, "content/explicaciones", `${l.id}.json`);
+  const prose = fs.existsSync(ex) ? read(ex) : { intro: [], sections: {} };
+  const article = sections.filter((s) => s.blocks.length || s.intro).map((s) => ({ ...s, text: prose.sections?.[s.title] ?? [] }));
+  const data = { id: l.id, tutorial: tut, demo, intro: prose.intro ?? [], article, demoSteps };
   fs.writeFileSync(path.join(out, `${l.id}.json`), JSON.stringify(data, null, 1) + "\n");
   n++;
 }

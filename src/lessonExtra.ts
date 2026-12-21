@@ -15,11 +15,13 @@ export type Block =
   | { type: "terminal"; title: string; lines: string[]; caption: string }
   | { type: "diagram"; title: string; caption: string; nodes: { label: string; sub: string }[]; links: { from: string; to: string; label: string }[] }
   | { type: "recap"; items: string[] };
-export interface Section { title: string; t: number; intro: string; blocks: Block[] }
+export interface Section { title: string; t: number; intro: string; text: string[]; blocks: Block[] }
 export interface LessonExtra {
   id: string;
   tutorial: Track;
   demo: Track;
+  /** Opening paragraphs of the written lesson. */
+  intro: string[];
   article: Section[];
   demoSteps: { t: number; title: string; text: string }[];
 }

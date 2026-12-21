@@ -9,7 +9,8 @@ export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (
   return (
     <section className="mt-12" aria-labelledby="leccion-escrita">
       <h2 id="leccion-escrita" className="font-display text-2xl font-semibold">La lección, por escrito</h2>
-      <p className="mt-2 text-muted-ink">Todo lo que muestra el tutorial, para leerlo a tu ritmo, copiar el código y volver al momento exacto del video.</p>
+      <p className="mt-2 text-sm text-muted-ink">Todo lo que explica el tutorial, para leerlo a tu ritmo, copiar el código y volver al momento exacto del video.</p>
+      {extra.intro.map((p, i) => <p key={i} className="mt-4 text-lg leading-relaxed">{p}</p>)}
       <nav aria-label="En esta lección" className="mt-5 rounded-xl border border-line p-4">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-ink">En esta lección</p>
         <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
@@ -19,12 +20,13 @@ export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (
         </ol>
       </nav>
       {extra.article.map((s) => (
-        <div key={s.title} className="mt-10 scroll-mt-20" id={slug(s.title)}>
+        <div key={s.title} className="mt-10 scroll-mt-36" id={slug(s.title)}>
           <div className="flex items-baseline justify-between gap-4">
             <h3 className="font-display text-xl font-semibold">{s.title}</h3>
             <SeekLink t={s.t} onSeek={onSeek} />
           </div>
           {s.intro && <p className="mt-2 text-lg leading-relaxed text-muted-ink">{s.intro}</p>}
+          {s.text.map((p, i) => <p key={i} className="mt-4 leading-relaxed">{p}</p>)}
           <div className="mt-4 grid gap-4">
             {s.blocks.map((b, i) => <BlockView key={i} b={b} />)}
           </div>

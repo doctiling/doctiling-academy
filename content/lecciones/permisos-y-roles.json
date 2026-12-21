@@ -504,6 +504,10 @@
    }
   ]
  },
+ "intro": [
+  "Un asistente con acceso a todo responde a cualquiera con todo, y además con una cita impecable. En un asistente con inteligencia artificial, lograr que cada persona vea solo lo que le toca exige decidir con cuidado dónde y cómo se aplica el permiso.",
+  "En esta lección ves en qué punto de un RAG se aplica el permiso, cómo se escribe en SQL y cómo organizar roles y espacios."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -517,6 +521,10 @@
      "text": "Si la búsqueda ve todos los documentos, el asistente le cuenta a cualquiera lo que esté en cualquiera de ellos.",
      "example": "Nómina, contratos de un cliente, evaluaciones de desempeño, el expediente de un caso legal."
     }
+   ],
+   "text": [
+    "En Nortera Logística alguien cargó la nómina en el mismo índice que los manuales de bodega. Ana, operaria de bodega, le pregunta al asistente cuál es el salario del gerente de operaciones. Un asistente con acceso a todo le responde, y con una cita impecable.",
+    "Para evitarlo verás dónde se aplica el permiso, que es al recuperar; cómo se escribe en una consulta real; los roles; y los espacios, que separan por cliente, equipo o caso."
    ]
   },
   {
@@ -595,6 +603,11 @@
       }
      ]
     }
+   ],
+   "text": [
+    "Esta es la idea central de la lección. En un RAG hay dos momentos donde podrías aplicar el permiso: al buscar los pasajes o al mostrar la respuesta, y solo uno de los dos funciona.",
+    "Si filtras al final, el pasaje de la nómina ya llegó al modelo y el modelo ya lo usó para escribir; aunque borres la cita, el número puede quedar en el texto, resumido o parafraseado. Si filtras al recuperar, el pasaje prohibido nunca entra al contexto, y el modelo no puede filtrar lo que nunca vio.",
+    "En el recorrido correcto, Ana pregunta y la recuperación solo busca en las bases donde Ana tiene acceso. El modelo recibe solo esos pasajes y responde con su cita. La base de recursos humanos ni siquiera se consulta, así que la respuesta honesta es: no tengo esa información."
    ]
   },
   {
@@ -649,6 +662,12 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "El error más común con la búsqueda vectorial es traer los diez pasajes más parecidos y luego descartar los que el usuario no puede ver. Así a veces te quedas con cero resultados, y el filtro queda en un paso que alguien puede olvidar. El permiso va dentro de la misma consulta.",
+    "El ejemplo usa SQLite y búsqueda por palabras. Hay una tabla de pasajes con la base a la que pertenece cada uno y una tabla de acceso que dice qué usuario puede ver qué base y con qué rol: Ana tiene acceso de lectura a operaciones y Marta, de recursos humanos, administra la base de recursos humanos. El truco está en el JOIN con la tabla de acceso y en la condición del usuario, dentro de la misma consulta que busca y ordena con BM25. Así el permiso no es un paso aparte, sino parte de lo que significa buscar.",
+    "El resultado es que la misma pregunta, «salario», da respuestas distintas según quién pregunta: Ana solo encuentra los turnos de bodega y las horas extra, y Marta encuentra el pasaje de la nómina. El usuario debe salir de la sesión autenticada, nunca de un valor que escriba el modelo.",
+    "Lo mismo vale para la búsqueda por significado. Si usas un índice vectorial, pásale el filtro de bases permitidas dentro de la búsqueda, para que los vecinos más cercanos salgan solo de ahí. Y en una búsqueda híbrida, el filtro se aplica en las dos ramas, la léxica y la vectorial, antes de fusionar: una sola rama sin filtro basta para que el pasaje prohibido vuelva a colarse."
    ]
   },
   {
@@ -712,6 +731,11 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "No basta con ver o no ver. Leer, editar y administrar son permisos distintos, y mezclarlos es como darle a todo el equipo la llave maestra. La regla práctica es dar a cada persona el rol más bajo que le permita hacer su trabajo y subirlo solo cuando haga falta, no por si acaso.",
+    "Un esquema típico tiene cuatro niveles. El lector consulta y pregunta. El colaborador además edita el contenido. El administrador gestiona quién entra y con qué rol. Y el propietario responde por la base. Por encima de todo conviene que haya una persona responsable de la gobernanza, que define las reglas de seguridad y revisa los accesos cada cierto tiempo.",
+    "Para los agentes hay una regla clave: el agente trabaja con los permisos de quien le pregunta, nunca con una cuenta de servicio que lo ve todo. Si Ana es lectora, el agente que le responde tampoco puede editar. De lo contrario, cualquiera usaría al agente como atajo para hacer lo que su rol no le permite."
    ]
   },
   {
@@ -765,6 +789,11 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "La forma más simple y más segura de separar información es no mezclarla: bases distintas por cliente, por equipo o por caso. Un espacio separado es más fácil de entender, de auditar y de cerrar que un filtro fino dentro de un índice gigante.",
+    "En Nortera queda así: una base de operaciones para todo el equipo de bodega, una de recursos humanos solo para su equipo y una por cada cliente grande, como Andina Retail, solo para quienes llevan esa cuenta. Cada base tiene sus miembros y sus roles, de modo que un error de etiquetado en un documento no expone a toda la empresa, solo a su espacio.",
+    "Los permisos no se configuran una vez y se olvidan. Cuando alguien cambia de área, su acceso cambia con él. Cuando alguien sale de la empresa, sus accesos se cierran ese mismo día, incluidos los tokens de las integraciones que creó. Y cada cierto tiempo, el responsable de la gobernanza revisa quién tiene acceso a qué y quita lo que ya no hace falta."
    ]
   },
   {
@@ -781,6 +810,9 @@
       "Espacios por cliente, equipo o caso"
      ]
     }
+   ],
+   "text": [
+    "El permiso se aplica al recuperar, dentro de la misma consulta y con el usuario de la sesión. Los roles separan leer, editar y administrar, con alguien responsable de la gobernanza. El agente nunca tiene más permisos que la persona, y los espacios separan por cliente, equipo o caso."
    ]
   }
  ],

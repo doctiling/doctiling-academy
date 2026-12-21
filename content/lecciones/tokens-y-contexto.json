@@ -504,6 +504,10 @@
    }
   ]
  },
+ "intro": [
+  "Un modelo de lenguaje no lee palabras, sino tokens, y todo lo que puede considerar en una llamada cabe en una ventana de contexto limitada. Esas dos ideas definen el costo y la velocidad de cada pregunta, y explican por qué meter más documento no siempre da mejores respuestas.",
+  "En esta lección verás qué es un token y cómo se parte el texto, qué llena la ventana de contexto, qué es el efecto «perdido en el medio» y cómo contar tokens de verdad con Python."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -517,6 +521,10 @@
      "text": "Que algo quepa en el modelo no significa que convenga mandarlo.",
      "example": "Contrato con Transportes Andinos + anexos: unas 200 páginas para responder una sola cláusula."
     }
+   ],
+   "text": [
+    "En Nortera Logística, alguien quiere saber el plazo de pago del contrato con Transportes Andinos. Su idea es sencilla: pegar el contrato completo, con todos sus anexos, unas 200 páginas, y preguntar. Cabe en el modelo, pero sale caro, es lento y la respuesta puede salir peor.",
+    "Para entender por qué, hay que ver qué es un token, qué es la ventana de contexto y qué la llena, y cómo atiende el modelo a las distintas partes de un contexto largo."
    ]
   },
   {
@@ -550,6 +558,10 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "Un modelo de lenguaje no lee letras ni palabras: lee tokens. Y casi todo lo que vas a medir, el costo, la velocidad y el límite de lo que cabe, se cuenta en tokens. Un token es un fragmento de texto: a veces una palabra entera, a veces un pedazo de palabra, a veces un signo o un espacio. Cada modelo trae su tokenizador, que es la regla fija para partir el texto. Las piezas frecuentes quedan enteras y las raras se arman con piezas más pequeñas.",
+    "Esto tiene una consecuencia directa para quien trabaja en español. La mayoría de tokenizadores se construyó con más texto en inglés que en español, por eso una misma idea suele costar más tokens en español: las palabras con tildes o poco frecuentes se parten en más piezas. Los códigos también se trocean: FE-20931 ocupa cuatro tokens."
    ]
   },
   {
@@ -637,6 +649,11 @@
      "win": "right",
      "verdict": "El costo crece con lo que mandas, no con lo que preguntas."
     }
+   ],
+   "text": [
+    "Si el token es la unidad, la ventana de contexto es el tamaño del escritorio: el máximo de tokens que el modelo puede considerar en una sola llamada. Lo que no entra en la ventana, para el modelo, no existe.",
+    "Lo importante es qué la llena, y no es solo tu pregunta. Primero van las instrucciones del sistema, que dicen cómo debe comportarse el asistente. Luego el historial de la conversación, porque el modelo no recuerda nada entre llamadas y hay que reenviarlo cada vez. Después, los pasajes de documentos que le das como fuente y, por último, la pregunta. La respuesta también ocupa ventana: si la llenas toda con documentos, no le queda espacio al modelo para contestar y la respuesta se corta a la mitad.",
+    "Como se cobra por token, esa misma suma es tu factura. Se cobra lo que entra y lo que sale, normalmente a tarifas distintas. Mandar 200 páginas en cada pregunta significa pagar esas 200 páginas en cada pregunta, aunque la respuesta esté en un solo párrafo. Además, más tokens de entrada hacen la respuesta más lenta."
    ]
   },
   {
@@ -662,14 +679,7 @@
       }
      ],
      "note": "Fuente: arxiv.org/abs/2307.03172"
-    }
-   ]
-  },
-  {
-   "title": "En resumen",
-   "t": 217,
-   "intro": "",
-   "blocks": [
+    },
     {
      "type": "recap",
      "items": [
@@ -678,6 +688,10 @@
       "Deja espacio en la ventana para la respuesta"
      ]
     }
+   ],
+   "text": [
+    "Aunque el costo no importara, mandarlo todo seguiría sin ser buena idea, porque los modelos no atienden igual todas las partes de un contexto largo. En 2023, investigadores de Stanford y otras instituciones publicaron el estudio «Lost in the Middle». Le daban al modelo 20 documentos, uno solo con la respuesta, y movían ese documento de posición. Cuando estaba al principio o al final, el modelo acertaba más; cuando estaba en el medio, el acierto caía con claridad.",
+    "El hallazgo más llamativo fue que, en uno de los modelos probados, con la respuesta en el medio, el acierto fue menor que cuando no se le daba ningún documento. Es decir, el documento correcto, enterrado entre otros 19, estorbaba más de lo que ayudaba."
    ]
   },
   {
@@ -759,6 +773,11 @@
      ],
      "caption": "Estimación con la proporción medida: ~1,5 tokens por palabra en español."
     }
+   ],
+   "text": [
+    "La demo cuenta tokens con tiktoken, una librería abierta de Python que trae tokenizadores reales, usando la codificación o200k_base. Cada modelo tiene la suya, pero la forma de contar es la misma. El resultado real muestra las diferencias: «invoice» es un solo token, «facturación» son dos y «Nortera Logística» son cinco, porque Nortera es un nombre que el tokenizador nunca vio entero. La frase de la factura ocupa 13 tokens, con el código partido en cuatro.",
+    "Después se mide un documento real: tres cláusulas del contrato con Transportes Andinos guardadas en un archivo de texto. Sus 130 palabras dan 194 tokens, casi 1,5 tokens por palabra; el mismo texto traducido al inglés dio 1,28. Con esa proporción ya puedes estimar: 200 páginas de unas 500 palabras son 100.000 palabras, cerca de 150.000 tokens.",
+    "Con eso se arma un presupuesto de ventana: a la ventana del modelo le restas las instrucciones, el historial, la pregunta y lo que reservas para la respuesta, y lo que queda es el espacio para documentos. Los valores del ejemplo son ilustrativos; usa los de tu modelo. La conclusión es clara: en una ventana así cabría el contrato entero, y aun así, por costo y por el efecto perdido en el medio, la mejor respuesta sale de mandar las pocas cláusulas que importan, que caben en menos de 1.000 tokens."
    ]
   },
   {
@@ -775,6 +794,9 @@
       "Perdido en el medio: menos y mejor elegido rinde más"
      ]
     }
+   ],
+   "text": [
+    "Los modelos leen tokens, no palabras, y en español una idea suele costar más tokens que en inglés. La ventana de contexto incluye instrucciones, historial, documentos, pregunta y respuesta, y se paga por token, de entrada y de salida. Aunque quepa todo, el modelo atiende peor lo del medio: en lugar de mandar el contrato entero, busca las tres o cuatro cláusulas que responden y manda solo esas. Pagas menos, respondes más rápido y el dato importante no queda enterrado."
    ]
   }
  ],

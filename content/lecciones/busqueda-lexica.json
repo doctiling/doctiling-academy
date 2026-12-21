@@ -504,6 +504,10 @@
    }
   ]
  },
+ "intro": [
+  "La búsqueda léxica encuentra documentos contando palabras. Parece una técnica sencilla, pero el algoritmo BM25 sigue siendo el estándar después de 30 años porque resuelve muy bien lo que la búsqueda por significado resuelve mal: lo exacto.",
+  "En esta lección ves cómo se construye un índice invertido, cómo puntúa BM25, por qué normalizar el texto importa tanto en español y cómo montar una búsqueda léxica completa en pocas líneas con SQLite."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -517,6 +521,10 @@
      "text": "Los embeddings entienden ideas y sinónimos, pero un código no tiene significado: o coincide, o no coincide.",
      "example": "Resoluciones, números de contrato, nombres propios, siglas, referencias de producto."
     }
+   ],
+   "text": [
+    "Una analista de compras busca la factura FE-20931. Un buscador por significado le devuelve facturas parecidas, de montos parecidos y de proveedores parecidos. Pero ella no quiere algo parecido: quiere exactamente esa factura.",
+    "Ese es el terreno de la búsqueda léxica. Para dominarla necesitas tres piezas: el índice invertido, el ranking de BM25 y la normalización del texto."
    ]
   },
   {
@@ -613,6 +621,11 @@
       }
      ]
     }
+   ],
+   "text": [
+    "Si para cada búsqueda tuvieras que leer todos los documentos de la empresa, cada consulta tardaría minutos. La idea clave de la búsqueda léxica es hacer el trabajo pesado una sola vez, cuando el documento entra al sistema.",
+    "Toma tres documentos de ejemplo: una resolución de vacaciones, la política de vacaciones y una factura. Cada uno entra por el mismo camino. Primero pasa por una etapa de normalización: todo a minúsculas, sin tildes y partido en palabras, que en este contexto se llaman términos. Luego se construye el índice invertido.",
+    "Se llama invertido porque no guarda documento hacia palabras, sino al revés: para cada palabra, la lista de documentos donde aparece. «Vacaciones» aparece en el 1 y en el 2; el código de la resolución 2024-117 solo en el 1; y la factura, solo en el 3. Así, buscar ya no es leer documentos, sino abrir dos o tres listas y cruzarlas. Por eso un índice invertido responde en milisegundos aunque tengas millones de páginas."
    ]
   },
   {
@@ -670,6 +683,12 @@
      ],
      "caption": "Valores ilustrativos: lo que importa es la forma, no el número."
     }
+   ],
+   "text": [
+    "Encontrar los documentos que contienen las palabras es fácil; lo difícil es decidir cuál va primero. Ahí entra BM25, que significa Best Matching 25, un modelo de relevancia que se usa en casi todos los buscadores de texto. Combina tres ideas sencillas.",
+    "La primera: un término raro vale más que uno común. Si una palabra aparece en todos los documentos, no sirve para distinguir uno de otro; a esto se le llama frecuencia inversa de documento, o IDF. La segunda: si el término se repite en el documento, ese documento probablemente trata del tema, pero con un techo. La décima repetición suma mucho menos que la primera, así que no puedes ganar el ranking repitiendo una palabra cien veces.",
+    "La tercera: un manual de 200 páginas menciona casi todo alguna vez. BM25 compensa la longitud del documento frente al promedio de la colección, para que lo largo no gane solo por ser largo.",
+    "Con la búsqueda «factura FE-20931» se ve claro. La palabra «factura» aparece en muchos documentos, así que aporta poco. El código aparece en uno solo, así que aporta casi todo el puntaje. Por eso el documento 3 queda primero, aunque otros mencionen la palabra factura muchas veces."
    ]
   },
   {
@@ -699,6 +718,10 @@
      "win": "right",
      "verdict": "Regla de oro: el mismo tokenizador al indexar y al buscar."
     }
+   ],
+   "text": [
+    "La trampa más común en español es la normalización. Si un documento dice «Resolución», con tilde, y el usuario escribe «resolucion», sin tilde, para la computadora son dos palabras distintas. El documento no aparece y nadie entiende por qué.",
+    "Por eso el texto se normaliza dos veces, y siempre igual: al indexar y al consultar. Minúsculas, sin tildes y separando bien los términos. Con los códigos ocurre algo parecido: FE-20931 puede quedar partido en dos términos, y eso está bien, siempre que la consulta se parta de la misma forma."
    ]
   },
   {
@@ -780,6 +803,12 @@
      "win": "",
      "verdict": "En producción no se elige una: se combinan."
     }
+   ],
+   "text": [
+    "SQLite, la base de datos más usada del mundo, trae un motor de texto completo llamado FTS5 que implementa BM25. El ejemplo crea una tabla virtual con el tokenizador «unicode61» y la opción «remove_diacritics», que quita las tildes. Al insertar los tres documentos, SQLite normaliza y actualiza el índice invertido de forma automática; no tienes que construirlo a mano.",
+    "La búsqueda usa MATCH, que aprovecha el índice, y la función «bm25», que devuelve el puntaje. En FTS5 ese puntaje es negativo, así que ordenar de menor a mayor deja primero lo más relevante. En el resultado, al escribir «resolucion» sin tilde aparece primero la Resolución 2024-117, porque tiene las dos palabras; la política de vacaciones aparece segunda, porque solo tiene una; y la factura no aparece.",
+    "Hay dos trucos que se usan todo el tiempo en producción. Si escribes la frase entre comillas dobles, FTS5 exige que las palabras aparezcan juntas y en ese orden. Y el asterisco al final de una palabra busca por prefijo: «vacac*» encuentra vacaciones y vacacional, algo muy útil para un buscador que responde mientras el usuario escribe.",
+    "Un ajuste que mejora mucho los resultados es dar más peso al título que al cuerpo. La función «bm25» acepta un peso por columna; en el ejemplo, el título vale 10 veces más que el cuerpo, porque si una palabra aparece en el título el documento casi siempre trata de eso. Estos pesos no se adivinan: se prueban con un conjunto de preguntas reales y se mide si los resultados mejoran. Y la búsqueda léxica tiene un límite claro: ante «cómo pido mis días libres» no sabe que días libres y vacaciones significan lo mismo. Para eso existe la búsqueda vectorial, y la combinación de ambas."
    ]
   },
   {
@@ -796,6 +825,9 @@
       "Léxica para lo exacto; vectorial para el significado"
      ]
     }
+   ],
+   "text": [
+    "El índice invertido guarda, para cada palabra, dónde aparece. BM25 premia los términos raros, satura las repeticiones y compensa la longitud. Normalizar igual al indexar y al buscar evita los resultados perdidos. Y la búsqueda léxica brilla con lo exacto, pero necesita a la vectorial para entender sinónimos."
    ]
   }
  ],

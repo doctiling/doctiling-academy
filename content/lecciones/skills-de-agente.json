@@ -528,6 +528,10 @@
    }
   ]
  },
+ "intro": [
+  "Cuando un agente debe hacer muchos tipos de tarea, meter todos los procedimientos en un único prompt lo vuelve lento, caro y confuso. Las skills resuelven ese problema: son paquetes de instrucciones que le enseñan al agente cómo hacer un tipo de tarea concreto.",
+  "En esta lección verás qué contiene una skill, cómo el agente la carga solo cuando la necesita, en qué se diferencia de una herramienta y cómo escribir una completa, paso a paso, para revisar contratos de transporte."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -541,6 +545,10 @@
      "text": "Todos los procedimientos en un solo prompt: cada pregunta paga por instrucciones que no usa, y las reglas se mezclan entre sí.",
      "example": "Contratos, actas e informes de Nortera en un único prompt de cuarenta páginas."
     }
+   ],
+   "text": [
+    "El equipo legal de Nortera Logística quiere que su agente revise contratos de transporte, redacte actas y prepare informes mensuales. La primera idea es meter todos esos procedimientos en un solo prompt. Pronto son 40 páginas de instrucciones: el agente se vuelve lento, caro y mezcla los pasos del acta con los del contrato.",
+    "Para resolverlo hay que entender qué es una skill y cómo se ve por dentro, la carga bajo demanda que la hace funcionar y la diferencia entre una skill y una herramienta. Con eso se puede construir un ejemplo completo para revisar contratos."
    ]
   },
   {
@@ -569,6 +577,11 @@
      "code": "---\nname: revisar-contrato-transporte\ndescription: Revisa un contrato de transporte de Nortera y lista\n  plazos, penalidades y renovación. Úsala cuando pidan revisar\n  un contrato con un transportista.\n---",
      "caption": ""
     }
+   ],
+   "text": [
+    "Una skill es una carpeta. Dentro hay un archivo principal, SKILL.md, con un nombre, una descripción y las instrucciones para una tarea concreta. Opcionalmente, la carpeta incluye otros archivos que la tarea necesita: plantillas, ejemplos o scripts.",
+    "La skill del ejemplo se ve así en disco: una carpeta llamada «revisar-contrato-transporte» que contiene el SKILL.md, una plantilla del memo que entrega el agente y un pequeño script en Python que calcula fechas de preaviso. En un asistente de código, por ejemplo, estas carpetas viven dentro de una carpeta «skills» del proyecto.",
+    "El corazón de la skill es el encabezado del SKILL.md. Entre dos líneas de guiones va un bloque YAML con dos campos obligatorios: el nombre, en minúsculas y con guiones, y la descripción, que dice qué hace la skill y, muy importante, cuándo usarla. Esa frase de la descripción, en las líneas cuatro y cinco del ejemplo, es la que el agente lee para decidir si la usa."
    ]
   },
   {
@@ -647,6 +660,12 @@
      "win": "right",
      "verdict": "El agente elige la skill leyendo solo su descripción."
     }
+   ],
+   "text": [
+    "Si el agente cargara todas las skills completas al empezar, se volvería al prompt gigante. En cambio, la información se revela por niveles, lo que se conoce como divulgación progresiva: el agente sabe que la skill existe, pero solo la lee cuando la tarea lo pide.",
+    "En el nivel uno, al iniciar, el agente recibe solo el nombre y la descripción de cada skill disponible. Son unas pocas líneas por skill, así que puedes tener decenas instaladas sin llenar el contexto. Para el agente es como el índice de un manual: sabe qué capítulos existen aunque todavía no haya leído ninguno.",
+    "En el nivel dos llega la tarea, por ejemplo «revisa el contrato con Transportes Andes». La descripción de la skill coincide, así que el agente lee el cuerpo completo del SKILL.md y obtiene los pasos detallados. En el nivel tres, si las instrucciones dicen «usa la plantilla del memo», el agente abre ese archivo, y si dicen «calcula el preaviso con el script», lo ejecuta. El código del script no necesita entrar al contexto: solo entra su resultado.",
+    "Por eso la descripción es lo más importante de una skill. Si es vaga, como «ayuda con documentos», el agente no sabe cuándo usarla o la usa para todo. Una buena descripción dice qué hace, sobre qué tipo de documento y con qué palabras suele pedirlo la gente."
    ]
   },
   {
@@ -705,6 +724,10 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "Skills y herramientas ayudan al agente, pero hacen cosas muy distintas, y diseñar bien un agente consiste en saber qué va en cada lado. Una herramienta ejecuta una acción: buscar documentos, leer un archivo, escribir una fila. Tiene un esquema de entrada y devuelve un resultado. Una skill no ejecuta nada por sí misma: es el procedimiento, es decir, qué herramientas usar, en qué orden, qué revisar y cómo entregar. Si las herramientas son las manos del agente, la skill es la receta que siguen.",
+    "Una regla práctica ayuda a decidir. Si algo debe pasar siempre igual y con datos exactos, como calcular una fecha, conviértelo en herramienta o en script. Si es criterio, orden de pasos o formato de entrega, escríbelo en una skill. Y si una instrucción aplica a todas las conversaciones, va en el prompt del sistema, no en una skill."
    ]
   },
   {
@@ -796,6 +819,12 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "Debajo del encabezado, el cuerpo del SKILL.md son instrucciones en lenguaje natural, numeradas. Nombran herramientas concretas, como «buscar documentos», y la regla de la línea siete evita lo más peligroso: suponer una cláusula que no está en el contrato.",
+    "En el paso tres, la skill usa un script que recibe la fecha de fin del contrato y los días de preaviso, y devuelve el último día para avisar. Es un cálculo exacto, por eso no se deja en manos del modelo: un script nunca se equivoca restando 60 días. En la prueba, el contrato con Transportes Andes termina el 31 de marzo de 2027 y exige 60 días de preaviso; el script responde 30 de enero de 2027. Ese dato exacto es el que el agente pone en el memo, junto con la cita de la cláusula.",
+    "El otro archivo de la carpeta es la plantilla del memo, en markdown simple: un título, una tabla con tres columnas y una sección para lo que no se encontró. Con un formato fijo, cada revisión sale igual y el equipo legal sabe exactamente dónde mirar, sin importar quién la pidió. En el resultado que entrega el agente, cada fila es un hallazgo con su cláusula. La renovación automática no aparece en el contrato, y el agente lo dice en vez de inventarla. Ese es el valor de una skill: el mismo procedimiento, igual de riguroso, cada vez.",
+    "Tres consejos para escribir buenas skills. Una skill, una tarea: si empieza a cubrir contratos y actas, pártela en dos. Mantén el SKILL.md corto y manda el detalle a archivos aparte. Y pruébala con casos reales, comprobando que el agente la activa cuando debe, y solo cuando debe."
    ]
   },
   {
@@ -812,6 +841,9 @@
       "Lo exacto va en scripts; el criterio, en la skill"
      ]
     }
+   ],
+   "text": [
+    "Una skill es una carpeta con un SKILL.md que contiene nombre, descripción e instrucciones. El agente ve solo el nombre y la descripción, y carga el resto cuando la tarea lo pide. La herramienta hace; la skill dice cómo. Y los cálculos exactos van en scripts, no en la cabeza del modelo."
    ]
   }
  ],

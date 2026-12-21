@@ -1,0 +1,40 @@
+{
+ "id": "ingenieria-de-loops",
+ "intro": [
+  "Un agente es, en esencia, un ciclo: pensar, usar una herramienta, mirar el resultado y repetir. Construirlo es sencillo; volverlo confiable exige tomar decisiones de ingeniería deliberadas.",
+  "En esta lección armas ese bucle paso a paso y te concentras en las tres decisiones que marcan la diferencia: cuándo se detiene el agente, qué hace cuando algo falla y qué recuerda de la conversación."
+ ],
+ "sections": {
+  "El problema": [
+   "Piensa en un caso real de Nortera Logística. Alguien de tesorería le pide al agente las facturas de Transportes Andes que vencen esta semana. El agente busca, lee, vuelve a buscar y vuelve a buscar. A los dos minutos se corta en medio de una llamada a herramienta. La persona se queda sin respuesta y nadie sabe qué hizo el agente.",
+   "Para evitarlo recorrerás cuatro piezas: el bucle básico, con código en Python que puedes ejecutar; el presupuesto de pasos y el motivo por el que se cierran las herramientas al final; la forma de corregir al agente y de reintentar cuando falla un servicio; y la memoria de la conversación."
+  ],
+  "El bucle": [
+   "Un agente no es más que un bucle alrededor de un modelo de lenguaje. En cada vuelta, el modelo decide si necesita una herramienta o si ya puede responder. Este patrón se popularizó con el artículo ReAct, de 2022, que combina razonar y actuar en la misma secuencia.",
+   "En el caso de tesorería, entra la pregunta y el modelo decide que no tiene el dato, así que necesita actuar: pide la herramienta de buscar facturas con el proveedor como argumento. Tu código, no el modelo, ejecuta la herramienta, y el resultado vuelve al historial de mensajes como una observación. Con ella, el modelo vuelve a pensar: puede pedir otra herramienta y repetir el ciclo, o decidir que ya tiene lo necesario y responder con texto.",
+   "Esa es la única salida natural del bucle: que el modelo deje de pedir herramientas. Por eso hacen falta más salidas, y las irás construyendo a lo largo de la lección.",
+   "En el código se usa el SDK de Anthropic para Python y una herramienta de ejemplo, buscar facturas, con datos ficticios de Nortera. En la lista «tools», cada herramienta tiene un nombre, una descripción que el modelo lee para decidir cuándo usarla y un esquema de entrada en JSON Schema. El puente entre el modelo y tu código es la función «ejecutar»: recibe el bloque que pidió el modelo, llama a la función real con sus argumentos y devuelve un «tool_result» con el mismo identificador. Ese identificador le permite al modelo saber qué resultado corresponde a cada llamada."
+  ],
+  "Presupuesto de pasos": [
+   "La primera decisión es cuándo parar. Un agente sin tope puede entrar en bucle, buscando lo mismo con otras palabras una y otra vez, y cada vuelta cuesta tiempo y dinero. La primera regla de ingeniería es un presupuesto de pasos: un número máximo de vueltas por turno.",
+   "El bucle completo cabe en 13 líneas: un «for» con un máximo de 6 pasos. En cada paso se llama al modelo y se guarda su respuesta; si no pidió herramientas, se devuelve el texto; si las pidió, se ejecutan y los resultados se agregan como un nuevo mensaje. El truco está en las líneas 5 y 8: en el último paso, «tool_choice» pasa a «none». El modelo sigue viendo las herramientas, pero ya no puede llamarlas, y está obligado a responder con lo que encontró. Sin ese cierre, el turno puede terminar justo en una llamada a herramienta y la persona se queda mirando una pantalla vacía.",
+   "Para probarlo, al final del archivo se arma la conversación con un solo mensaje, la pregunta de tesorería, y se llama a «turno». La lista de mensajes se modifica en el lugar: al terminar contiene toda la traza del turno, cada llamada y cada resultado, justo lo que querrás guardar para depurar y auditar. En la ejecución del ejemplo, en el paso 1 el modelo pide buscar las facturas de Transportes Andes y en el paso 2 responde con la factura FE-20931 y su fecha de vencimiento. La traza tiene 4 mensajes y usó 2 de los 6 pasos: el tope casi nunca se toca, pero cuando se toca protege a la persona.",
+   "No hay un número mágico de pasos. Mide cuántos usan tus tareas reales y deja margen: un tope muy bajo corta tareas legítimas y uno muy alto deja que el agente dé vueltas. Registra además cada turno que llega al tope, porque es la mejor señal de que una herramienta o una instrucción está mal diseñada."
+  ],
+  "Recordatorios y reintentos": [
+   "La segunda decisión es qué hace el agente cuando algo sale mal. Hay dos fallas distintas, cada una con su remedio: la del modelo, que dice que hizo algo que no hizo o responde sin citar, y la del mundo, cuando un servicio externo no responde.",
+   "Un error clásico del modelo es responder «listo, actualicé la fecha de pago» sin haber llamado nunca a la herramienta de escritura: una promesa vacía. Como tu código ve todas las llamadas, puede detectarla, porque el texto dice que hubo un cambio y el registro dice que no. El fragmento correspondiente va dentro del bucle, en lugar del «return»: si el texto suena a cambio hecho, no hubo escritura y aún quedan recordatorios, se agrega un mensaje que explica el problema y se da otra vuelta. El límite es de 2 recordatorios por turno, porque sin él el corrector también podría entrar en bucle.",
+   "La misma idea sirve para las citas: si el agente leyó documentos o la web y responde sin citar ninguna fuente, el sistema le pide que cite o que diga que no encontró soporte. El recordatorio no es un castigo, sino una segunda oportunidad con límite.",
+   "La falla del mundo aparece sobre todo en tareas en segundo plano, como un reporte que corre cada mañana, cuando un servicio deja de responder por un momento. Reintentar de inmediato suele empeorarlo. La práctica estándar es la espera exponencial, con un poco de azar para no reintentar todos al mismo tiempo: el primer reintento espera unos 2 segundos, el segundo 4 y el tercero 8. Si el cuarto intento también falla, el sistema se rinde y deja el error registrado. Hay además un tope de tiempo total: si la siguiente espera superaría el minuto, también se rinde.",
+   "Un detalle crítico: si la tarea escribe, reintentar puede duplicar. Si el agente registra un pago, el servicio responde tarde y tú reintentas, ahora hay dos pagos. Por eso las tareas en segundo plano llevan, además, un tope de escrituras por ejecución, y las escrituras deben poder repetirse sin efecto doble."
+  ],
+  "Memoria": [
+   "La tercera decisión es qué recuerda el agente. El modelo no tiene memoria propia: lo único que sabe de la conversación es lo que le envías en cada llamada. Enviar todo el historial funciona al principio, pero cada turno cuesta más, se vuelve lento y al final no cabe.",
+   "La técnica más usada combina dos cosas. En una conversación de 20 turnos con tesorería de Nortera, los turnos más viejos, del 1 al 16, se resumen una sola vez: qué proveedor, qué se decidió y qué quedó pendiente. Los últimos, del 17 al 20, van completos, palabra por palabra, porque ahí está el detalle de lo que se habla ahora. El contexto final es el resumen más esos turnos recientes, y así el agente recuerda lo importante sin pagar por todo el historial.",
+   "Hay dos cuidados. Corta siempre por turnos completos, nunca a la mitad: si separas una llamada a herramienta de su resultado, la conversación queda inválida. Y el resumen debe guardar hechos verificables, como números de factura y fechas, no impresiones, porque un resumen vago produce un agente que inventa."
+  ],
+  "En resumen": [
+   "Un agente es un bucle de pensar, actuar y observar. El presupuesto de pasos lo detiene y cerrar las herramientas al final garantiza una respuesta. Los recordatorios corrigen promesas vacías y respuestas sin fuentes, siempre con límite; los reintentos esperan cada vez más y respetan topes; y la memoria combina un resumen con los últimos turnos completos."
+  ]
+ }
+}

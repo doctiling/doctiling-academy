@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { clock, type LessonExtra, type Track } from "../lessonExtra";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { Link } from "react-router";
+import { clock, type LessonExtra } from "../lessonExtra";
+import { lessonsOf, type Lesson, type Pathway } from "../content";
 
 export type Which = "tutorial" | "demo";
 /** What the page asks the player to do; `seq` makes repeated requests (same time) count. */
@@ -7,33 +9,33 @@ export interface PlayRequest { which: Which; t: number; play: boolean; seq: numb
 
 const NEXT_SECONDS = 8;
 
-/** Lesson player: the tutorial, then its live demo («anexo») offered when the tutorial ends; beside it, the
- *  chapters and the transcript of whatever is playing — both clickable. YouTube stays behind a facade: nothing
- *  loads from youtube-nocookie.com until the first click; the iframe is driven with postMessage (no API script). */
-export function LessonPlayer({
-  title, videoId, demoVideoId, minutes, extra, req, onRequest,
-}: {
-  title: string;
-  videoId: string | null;
-  demoVideoId?: string | null;
-  minutes: number;
-  extra?: LessonExtra;
-  req: PlayRequest;
-  onRequest: (which: Which, t: number, play?: boolean) => void;
-}) {
+export interface Player {
+  which: Which;
+  vid: string | null | undefined;
+  ids: Record<Which, string | null | undefined>;
+  frame: RefObject<HTMLIFrameElement | null>;
+  src: { vid: string; start: number; seq: number } | null;
+  playing: boolean;
+  time: number;
+  ended: boolean;
+  listen: () => void;
+  dismissEnded: () => void;
+}
+
+/** The YouTube player behind a facade: nothing loads from youtube-nocookie.com until the first request to play;
+ *  the iframe is driven with postMessage (no API script) to seek and to know the time and the end. */
+export function usePlayer(videoId: string | null, demoVideoId: string | null | undefined, req: PlayRequest): Player {
   const ids: Record<Which, string | null | undefined> = { tutorial: videoId, demo: demoVideoId };
   const which: Which = req.which === "demo" && demoVideoId ? "demo" : "tutorial";
   const vid = ids[which];
   const frame = useRef<HTMLIFrameElement>(null);
-  const [src, setSrc] = useState<{ vid: string; start: number; seq: number } | null>(null);
+  const [src, setSrc] = useState<Player["src"]>(null);
   const [ready, setReady] = useState(false);
   const [time, setTime] = useState(0);
   const [ended, setEnded] = useState(false);
-  const [tab, setTab] = useState<"capitulos" | "transcripcion">("capitulos");
   const post = (func: string, args: unknown[] = []) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" }), "*");
 
-  // Requests from the page (chapter, transcript line, «▶ 2:15» in the written lesson, next video).
   useEffect(() => {
     if (!req.play || !vid) return;
     setEnded(false);
@@ -42,7 +44,6 @@ export function LessonPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [req.seq]);
 
-  // Player → page: current time and end of video.
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow || typeof e.data !== "string") return;
@@ -69,102 +70,148 @@ export function LessonPlayer({
     tick();
   };
 
-  const track: Track | undefined = extra?.[which];
-  const playing = !!src && src.vid === vid;
-  const showNext = ended && which === "tutorial" && !!demoVideoId;
+  return { which, vid, ids, frame, src, playing: !!src && src.vid === vid, time, ended, listen, dismissEnded: () => setEnded(false) };
+}
 
+/** The stage: the video as large as the window allows, on a dark band; the live demo is offered when the tutorial ends. */
+export function PlayerStage({ player, title, req, onRequest }: { player: Player; title: string; req: PlayRequest; onRequest: (w: Which, t: number) => void }) {
+  const { which, vid, src, playing, frame, listen } = player;
+  const label = which === "demo" ? `${title} · demo en vivo` : title;
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div>
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-line bg-black">
-          {!vid ? (
-            <div className="glow-bg flex h-full flex-col items-center justify-center text-center" data-testid="video-pending">
-              <span className="rounded-full bg-pill px-3 py-1 text-xs font-medium uppercase tracking-wider text-primary">Video en producción</span>
-              <p className="mt-3 max-w-sm px-6 text-sm text-muted-ink">Mientras tanto, la lección completa está aquí abajo.</p>
-            </div>
-          ) : playing ? (
-            <iframe
-              key={`${src.vid}-${src.seq}`}
-              ref={frame}
-              onLoad={listen}
-              className="h-full w-full"
-              src={`https://www.youtube-nocookie.com/embed/${src.vid}?autoplay=1&rel=0&enablejsapi=1&start=${src.start}`}
-              title={which === "demo" ? `${title} · demo en vivo` : title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => onRequest(which, req.which === which ? req.t : 0, true)}
-              className="group relative block h-full w-full"
-              aria-label={`Reproducir video: ${which === "demo" ? `${title} · demo en vivo` : title}`}
-            >
-              <img src={`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`} alt="" className="h-full w-full object-cover opacity-80 transition group-hover:opacity-100" loading="lazy" />
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-ink shadow-lg transition group-hover:scale-110">
-                  <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-                </span>
+    <div className="bg-black">
+      <div className="relative mx-auto aspect-video" style={{ width: "min(100%, calc((100vh - 9rem) * 16 / 9))" }}>
+        {!vid ? (
+          <div className="glow-bg flex h-full flex-col items-center justify-center text-center" data-testid="video-pending">
+            <span className="rounded-full bg-pill px-3 py-1 text-xs font-medium uppercase tracking-wider text-primary">Video en producción</span>
+            <p className="mt-3 max-w-sm px-6 text-sm text-muted-ink">Mientras tanto, la lección completa está aquí abajo.</p>
+          </div>
+        ) : playing && src ? (
+          <iframe
+            key={`${src.vid}-${src.seq}`}
+            ref={frame}
+            onLoad={listen}
+            className="h-full w-full"
+            src={`https://www.youtube-nocookie.com/embed/${src.vid}?autoplay=1&rel=0&enablejsapi=1&start=${src.start}`}
+            title={label}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <button type="button" onClick={() => onRequest(which, req.which === which ? req.t : 0)} className="group relative block h-full w-full" aria-label={`Reproducir video: ${label}`}>
+            <img src={`https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`} onError={(e) => { e.currentTarget.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`; }} alt="" className="h-full w-full object-cover opacity-85 transition group-hover:opacity-100" />
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-ink shadow-lg transition group-hover:scale-110">
+                <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
               </span>
-            </button>
-          )}
-          {showNext && <UpNext onGo={() => onRequest("demo", 0, true)} onCancel={() => setEnded(false)} thumb={demoVideoId!} />}
-        </div>
-        {vid && (
-          <p className="mt-3 text-sm text-muted-ink">
-            {which === "tutorial"
-              ? <>Tutorial · {minutes} min{demoVideoId && <> · al terminar sigue la <button type="button" className="underline hover:text-ink" onClick={() => onRequest("demo", 0, true)}>demo en vivo en Doctiling</button></>}</>
-              : <>Anexo: demo en vivo en Doctiling, sobre una base con datos ficticios · <button type="button" className="underline hover:text-ink" onClick={() => onRequest("tutorial", 0, true)}>volver al tutorial</button></>}
-          </p>
+            </span>
+          </button>
+        )}
+        {player.ended && which === "tutorial" && player.ids.demo && (
+          <UpNext onGo={() => onRequest("demo", 0)} onCancel={player.dismissEnded} thumb={player.ids.demo} />
         )}
       </div>
+    </div>
+  );
+}
 
-      <aside className="relative min-h-80 lg:min-h-0" aria-label="Contenido del video">
-        <div className="flex h-full max-h-[28rem] flex-col overflow-hidden rounded-2xl border border-line bg-card lg:absolute lg:inset-0 lg:max-h-none">
-          <ol className="border-b border-line p-2" aria-label="Videos de la lección">
-            {(["tutorial", "demo"] as const).filter((w) => ids[w]).map((w, i) => (
-              <li key={w}>
-                <button
-                  type="button"
-                  onClick={() => onRequest(w, 0, true)}
-                  aria-current={which === w ? "true" : undefined}
-                  className={`flex w-full items-center gap-3 rounded-lg p-2 text-left text-sm transition ${which === w ? "bg-pill" : "hover:bg-muted"}`}
-                >
-                  <span className="w-4 text-center text-xs text-muted-ink">{which === w && playing ? "▶" : i + 1}</span>
-                  <img src={`https://i.ytimg.com/vi/${ids[w]}/mqdefault.jpg`} alt="" className="h-9 w-16 rounded object-cover" loading="lazy" />
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{w === "tutorial" ? "Tutorial" : "Demo en vivo en Doctiling"}</span>
-                    <span className="block text-xs text-muted-ink">{w === "tutorial" ? `${minutes} min · conceptos y código` : `${demoMinutes(extra)} · el anexo, en el producto`}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div role="tablist" aria-label="Ver" className="flex gap-1 border-b border-line px-2 pt-2">
-            {([["capitulos", "Capítulos"], ["transcripcion", "Transcripción"]] as const).map(([k, label]) => (
-              <button
-                key={k}
-                role="tab"
-                type="button"
-                aria-selected={tab === k}
-                onClick={() => setTab(k)}
-                className={`rounded-t-lg px-3 py-2 text-sm ${tab === k ? "border-b-2 border-primary font-medium text-ink" : "text-muted-ink hover:text-ink"}`}
-              >
-                {label}
-              </button>
+type SideTab = "contenido" | "capitulos" | "transcripcion";
+
+/** The side panel: the pathway's lessons (with the current one's two videos), and the chapters and transcript of
+ *  whatever is playing — clickable, the current line highlighted. */
+export function LessonSidebar({
+  pathway, lesson, extra, player, isDone, onRequest,
+}: {
+  pathway: Pathway;
+  lesson: Lesson;
+  extra?: LessonExtra;
+  player: Player;
+  isDone: (id: string) => boolean;
+  onRequest: (w: Which, t: number) => void;
+}) {
+  const [tab, setTab] = useState<SideTab>("contenido");
+  const track = extra?.[player.which];
+  const now = player.playing ? player.time : -1;
+  const all = lessonsOf(pathway);
+  const doneCount = all.filter((x) => isDone(x.id)).length;
+  return (
+    <div className="flex h-full flex-col bg-card">
+      <div role="tablist" aria-label="Panel" className="flex gap-1 border-b border-line px-3 pt-2">
+        {([["contenido", "Contenido"], ["capitulos", "Capítulos"], ["transcripcion", "Transcripción"]] as const).map(([k, label]) => (
+          <button
+            key={k}
+            role="tab"
+            type="button"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`px-3 py-3 text-sm ${tab === k ? "border-b-2 border-primary font-medium text-ink" : "text-muted-ink hover:text-ink"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="min-h-0 flex-1">
+        {tab === "contenido" ? (
+          <div className="h-full overflow-y-auto">
+            <p className="border-b border-line px-4 py-3 text-xs text-muted-ink">
+              <Link to={`/rutas/${pathway.id}`} className="font-medium text-ink hover:underline">{pathway.title}</Link>
+              <span className="block mt-0.5">{doneCount} / {all.length} lecciones completadas</span>
+            </p>
+            {pathway.modules.map((m, mi) => (
+              <section key={m.id} aria-label={m.title}>
+                <p className="bg-secondary px-4 py-2 text-sm font-semibold">Módulo {mi + 1}: {m.title}</p>
+                <ol>
+                  {m.lessons.map((lid) => {
+                    const x = all.find((y) => y.id === lid);
+                    if (!x) return null;
+                    const current = x.id === lesson.id;
+                    return (
+                      <li key={x.id} className={`border-b border-line/60 ${current ? "bg-pill" : ""}`}>
+                        <Link to={`/lecciones/${x.id}`} aria-current={current ? "page" : undefined} className="flex gap-3 px-4 py-3 text-sm hover:bg-muted">
+                          <span aria-label={isDone(x.id) ? "Completada" : "Pendiente"} className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${isDone(x.id) ? "border-primary bg-primary text-primary-ink" : "border-line"}`}>
+                            {isDone(x.id) ? "✓" : ""}
+                          </span>
+                          <span className="min-w-0">
+                            <span className={`block ${current ? "font-medium text-ink" : "text-muted-ink"}`}>{x.title}</span>
+                            <span className="text-xs text-muted-ink">▶ {x.minutes} min{x.demoVideoId ? " · + demo en vivo" : ""}</span>
+                          </span>
+                        </Link>
+                        {current && (
+                          <ol aria-label="Videos de la lección" className="pb-2 pl-11 pr-3">
+                            {(["tutorial", "demo"] as const).filter((w) => player.ids[w]).map((w, i) => (
+                              <li key={w}>
+                                <button
+                                  type="button"
+                                  onClick={() => onRequest(w, 0)}
+                                  aria-current={player.which === w ? "true" : undefined}
+                                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${player.which === w ? "text-primary" : "text-muted-ink hover:text-ink"}`}
+                                >
+                                  <span className="w-4 text-xs">{player.which === w && player.playing ? "▶" : `${i + 1}.`}</span>
+                                  {w === "tutorial" ? `Tutorial · ${x.minutes} min` : `Demo en vivo en Doctiling · ${demoMinutes(extra)}`}
+                                </button>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
             ))}
           </div>
-          <div className="min-h-0 flex-1">
-            {!track ? (
-              <p className="p-4 text-sm text-muted-ink">Cargando…</p>
-            ) : tab === "capitulos" ? (
-              <Lines items={track.chapters.map((c) => ({ t: c.t, text: c.title }))} now={playing ? time : -1} onPick={(t) => onRequest(which, t, true)} label="Capítulos" />
+        ) : !track ? (
+          <p className="p-4 text-sm text-muted-ink">Cargando…</p>
+        ) : (
+          <>
+            <p className="border-b border-line px-4 py-2 text-xs text-muted-ink">{player.which === "demo" ? "Demo en vivo en Doctiling" : "Tutorial"}</p>
+            {tab === "capitulos" ? (
+              <Lines items={track.chapters.map((c) => ({ t: c.t, text: c.title }))} now={now} onPick={(t) => onRequest(player.which, t)} label="Capítulos" />
             ) : (
-              <Lines items={track.transcript} now={playing ? time : -1} onPick={(t) => onRequest(which, t, true)} label="Transcripción" dense />
+              <Lines items={track.transcript} now={now} onPick={(t) => onRequest(player.which, t)} label="Transcripción" dense />
             )}
-          </div>
-        </div>
-      </aside>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -183,14 +230,14 @@ function Lines({ items, now, onPick, label, dense }: { items: { t: number; text:
     if (el && box.current) box.current.scrollTop = el.offsetTop - box.current.clientHeight / 3;
   }, [active]);
   return (
-    <ol ref={box} aria-label={label} className="relative h-full overflow-y-auto p-2">
+    <ol ref={box} aria-label={label} className="relative h-[calc(100%-2rem)] overflow-y-auto p-2">
       {items.map((c, i) => (
         <li key={`${c.t}-${i}`}>
           <button
             type="button"
             onClick={() => onPick(c.t)}
             aria-current={i === active ? "true" : undefined}
-            className={`flex w-full gap-3 rounded-lg px-2 text-left transition ${dense ? "py-1.5 text-sm" : "py-2"} ${i === active ? "bg-pill text-ink" : "text-muted-ink hover:bg-muted hover:text-ink"}`}
+            className={`flex w-full gap-3 rounded-lg px-2 text-left transition ${dense ? "py-1.5 text-sm" : "py-2.5"} ${i === active ? "bg-pill text-ink" : "text-muted-ink hover:bg-muted hover:text-ink"}`}
           >
             <span className="w-10 shrink-0 pt-px text-xs tabular-nums text-primary">{clock(c.t)}</span>
             <span>{c.text}</span>
@@ -207,13 +254,14 @@ function UpNext({ onGo, onCancel, thumb }: { onGo: () => void; onCancel: () => v
     if (left <= 0) { onGo(); return; }
     const id = setTimeout(() => setLeft((s) => s - 1), 1000);
     return () => clearTimeout(id);
-  }, [left, onGo]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left]);
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-bg/90 p-6" role="dialog" aria-label="A continuación">
       <div className="flex max-w-md flex-col items-center text-center">
         <span className="text-xs font-medium uppercase tracking-wider text-primary">A continuación · en {left} s</span>
-        <img src={`https://i.ytimg.com/vi/${thumb}/mqdefault.jpg`} alt="" className="mt-3 w-56 rounded-lg border border-line" />
-        <p className="mt-3 font-display text-xl font-semibold">Demo en vivo en Doctiling</p>
+        <img src={`https://i.ytimg.com/vi/${thumb}/mqdefault.jpg`} alt="" className="mt-3 w-64 rounded-lg border border-line" />
+        <p className="mt-3 font-display text-2xl font-semibold">Demo en vivo en Doctiling</p>
         <p className="mt-1 text-sm text-muted-ink">Lo que acabas de aprender, hecho en el producto.</p>
         <div className="mt-4 flex gap-3">
           <button type="button" onClick={onGo} className="rounded-full bg-primary px-5 py-2 font-medium text-primary-ink">Ver la demo</button>

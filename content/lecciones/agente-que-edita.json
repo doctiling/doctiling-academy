@@ -524,6 +524,10 @@
    }
   ]
  },
+ "intro": [
+  "Cuando un agente cambia datos, el diseño importa más que el modelo. Un error de redacción en una respuesta se corrige leyendo; un error en una escritura queda guardado en la base y puede pasar inadvertido.",
+  "En esta lección aprendes a diseñar un agente que modifica datos de forma segura: cómo mostrar el cambio, cómo permitir que la persona lo mantenga o lo deshaga, y cómo comprobar que lo que el agente escribió quedó exactamente como dijo. Al final verás el flujo completo implementado con SQLite."
+ ],
  "article": [
   {
    "title": "El problema",
@@ -537,6 +541,10 @@
      "text": "Un dato mal digitado en la tabla de facturas. El agente puede corregirlo, pero ¿cómo lo hace seguro?",
      "example": "4.120.000 → 4.210.000: dos dígitos invertidos. Datos ficticios de Nortera Logística."
     }
+   ],
+   "text": [
+    "Parte de un caso concreto. En Nortera Logística, alguien de contabilidad nota que el total de la factura FE-20931 quedó mal digitado: dice 4.120.000 y debería decir 4.210.000. Le pide al agente que lo corrija.",
+    "La tarea parece trivial, pero plantea la pregunta de fondo de esta lección: qué tiene que pasar para que esa corrección sea segura. La respuesta tiene tres partes, que recorrerás en orden: que el cambio sea visible, que la persona pueda mantenerlo o deshacerlo, y que cada escritura se verifique después de hacerla."
    ]
   },
   {
@@ -584,6 +592,11 @@
      "win": "",
      "verdict": "Lo irreversible se confirma; lo reversible se puede deshacer."
     }
+   ],
+   "text": [
+    "La persona tiene que ver exactamente qué cambia, sin leer un párrafo. No basta con que el agente diga «listo, corregí la factura». Tiene que mostrar el antes y el después en el lugar donde vive el dato: a la izquierda el valor actual, a la derecha el nuevo, y una sola celda marcada como modificada.",
+    "Esa presentación tiene una ventaja práctica. Si el agente se hubiera equivocado de fila, la persona lo notaría en un segundo. Un mensaje que solo dice «corregido», en cambio, esconde ese error.",
+    "Hay dos formas de aplicar el cambio, y no son excluyentes. La primera es confirmar antes: el agente propone y espera un sí. Es lo correcto para lo que no se puede deshacer, como enviar un correo, pagar o borrar. La segunda es aplicar con deshacer: el agente hace el cambio y deja a la vista las opciones de mantener o deshacer. Es más fluida para correcciones reversibles como la de la factura, porque no interrumpe a la persona por cada cambio."
    ]
   },
   {
@@ -678,6 +691,11 @@
      ],
      "note": ""
     }
+   ],
+   "text": [
+    "Todo cambio del agente tiene que ser reversible desde la misma pantalla donde se ve: sin buscar en un historial, sin pedir ayuda a soporte y sin volver a escribirle al agente. El flujo completo es este: la persona pide la corrección; el agente busca la celda en la tabla, sin adivinarla; antes de escribir guarda el valor anterior; aplica el cambio y lo muestra; y la persona decide si lo mantiene, con lo que queda el valor nuevo, o lo deshace, con lo que vuelve exactamente el anterior.",
+    "Guardar el valor anterior es el secreto del deshacer, y para que deshacer sea real necesitas tres cosas. Guardar ese valor en el mismo momento de escribir, dentro de la misma transacción. Llevar un registro de cada cambio, con quién lo pidió y cuándo. Y una regla para un caso delicado: si alguien cambió el dato después, deshacer no debe pisarlo a ciegas, sino avisar.",
+    "Un detalle de pantalla marca toda la diferencia. Los botones de mantener y deshacer aparecen junto al cambio, no en otro menú, y siguen ahí hasta que decides. Si el agente hizo tres cambios, cada uno tiene su propio deshacer, para que puedas quedarte con dos y revertir uno. Un deshacer de todo o nada te obliga a empezar de nuevo."
    ]
   },
   {
@@ -692,6 +710,10 @@
      "text": "El agente afirma un cambio que no hizo, o que hizo en otra fila.",
      "example": "La herramienta falló, el modelo no lo notó y respondió como si hubiera funcionado."
     }
+   ],
+   "text": [
+    "Después de escribir, el agente vuelve a leer el dato y comprueba que quedó como dijo. Parece obvio, pero es lo que más se olvida, porque cuando la herramienta no lanza un error todos asumen que funcionó. Y no siempre es así: una condición mal escrita puede no tocar ninguna fila sin fallar.",
+    "Este error es más común de lo que parece. El modelo responde «corregido», pero la llamada a la herramienta falló o nunca se hizo. Para la persona, el mensaje dice una cosa y la tabla dice otra. La solución no es confiar más en el modelo, sino que el código lea de nuevo el dato y lo compare con lo pedido."
    ]
   },
   {
@@ -744,6 +766,12 @@
      ],
      "caption": "Datos ficticios de Nortera Logística."
     }
+   ],
+   "text": [
+    "El ejemplo usa SQLite y empieza por una tabla de cambios: un registro por cada escritura del agente, con la factura, el valor de antes, el de después y una marca de deshecho. Esta tabla es la memoria que hace posible el deshacer.",
+    "La función que corrige el total lee primero el valor actual. Luego, dentro de una sola transacción, actualiza la factura e inserta en la tabla de cambios el antes y el después. Si algo falla en medio, no queda nada a medias: o se hacen las dos cosas o ninguna. A continuación viene la verificación: el código vuelve a leer el total y, si no es el valor pedido, lanza un error que el agente ve y tiene que reportar. Si todo está bien, devuelve el antes, el después y el número del cambio, justo lo que la pantalla necesita para mostrar mantener o deshacer.",
+    "Deshacer usa ese registro. Busca el cambio por su número y comprueba que el valor actual siga siendo el que dejó el agente. Si alguien lo cambió después, se detiene y avisa en lugar de pisar el trabajo de otra persona. Si no, restaura el valor anterior y marca el cambio como deshecho, sin borrar el registro.",
+    "Al ejecutarlo, la corrección de la factura devuelve antes 4.120.000, después 4.210.000 y el cambio número 1. Cuando la persona elige deshacer, el total vuelve a su valor original, y el registro conserva las dos cosas: la corrección y su reversión."
    ]
   },
   {
@@ -760,6 +788,9 @@
       "Escritura verificada: leer otra vez y comparar"
      ]
     }
+   ],
+   "text": [
+    "Muestra el cambio con el antes y el después, donde vive el dato. Pide confirmación antes de lo irreversible y deja mantener o deshacer lo reversible. Guarda el valor anterior en la misma transacción. Y después de escribir, lee otra vez y comprueba."
    ]
   }
  ],
