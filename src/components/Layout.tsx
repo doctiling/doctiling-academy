@@ -15,7 +15,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line/60 bg-bg/85 backdrop-blur">
         <div className={`flex h-16 items-center gap-6 px-5 ${wide ? "" : "mx-auto max-w-6xl"}`}>
           <Link to="/" className="flex items-center gap-2.5" aria-label={`${site.name}, inicio`}>
-            <Logo />
+            <Logo size={32} />
             <span className="font-display text-lg font-semibold tracking-tight">
               Doctiling <span className="text-primary">Academy</span>
             </span>
