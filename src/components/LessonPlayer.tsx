@@ -36,6 +36,17 @@ export function usePlayer(videoId: string | null, demoVideoId: string | null | u
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [ended, setEnded] = useState(false);
+  // Another lesson: start from its cover. Nothing of the previous video (ended, time, loaded iframe) carries over —
+  // otherwise «A continuación» showed at once and played the new lesson's demo.
+  const [lessonVideo, setLessonVideo] = useState(videoId);
+  if (lessonVideo !== videoId) {
+    setLessonVideo(videoId);
+    setSrc(null);
+    setReady(false);
+    setTime(0);
+    setDuration(0);
+    setEnded(false);
+  }
   const post = (func: string, args: unknown[] = []) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" }), "*");
 

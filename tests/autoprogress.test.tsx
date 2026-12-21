@@ -78,3 +78,19 @@ describe("progress follows what the person does", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("moving to another lesson", () => {
+  it("starts the next lesson on its cover: no «A continuación», no demo, not marked", async () => {
+    const { lessonsOf, pathways } = await import("../src/content");
+    const [a, b] = lessonsOf(pathways[0]);
+    renderAt(`/lecciones/${a.id}`);
+    await watchTutorial();
+    expect(screen.getByRole("dialog", { name: "A continuación" })).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("list", { name: "Videos de la lección" }).closest("aside")!).getAllByRole("link", { name: new RegExp(b.title.slice(0, 20)) })[0]);
+    expect(await screen.findByRole("heading", { level: 1, name: b.title })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "A continuación" })).toBeNull();
+    expect(document.querySelector("iframe")).toBeNull();
+    expect(screen.getByRole("button", { name: /Reproducir video/ })).toBeInTheDocument();
+    expect(readDone().has(b.id)).toBe(false);
+  });
+});

@@ -45,6 +45,7 @@ export function LessonPage() {
     markDone(l.id);
     setJustDone(true);
   }, [watched, l, isDone, markDone]);
+  useEffect(() => { setJustDone(false); }, [id]);
   useEffect(() => {
     if (!justDone) return;
     const t = setTimeout(() => setJustDone(false), 5000);
