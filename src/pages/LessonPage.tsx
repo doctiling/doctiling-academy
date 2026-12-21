@@ -18,7 +18,7 @@ const START: PlayRequest = { which: "tutorial", t: 0, play: false, seq: 0 };
 export function LessonPage() {
   const { id = "" } = useParams();
   const l = getLesson(id);
-  const { isDone, isLocked, toggle } = useProgress();
+  const { isDone, isLocked, toggle, markDone } = useProgress();
   const extra = useLessonExtra(id);
   const [req, setReq] = useState<PlayRequest>(START);
   const [tab, setTab] = useState<Tab>("general");
@@ -28,6 +28,24 @@ export function LessonPage() {
   const top = useRef<HTMLDivElement>(null);
   const tabsAt = useRef<HTMLDivElement>(null);
   const { hash } = useLocation();
+  const [justDone, setJustDone] = useState(false);
+  const autoFor = useRef<string | null>(null);
+
+  // The lesson counts as done when its tutorial ends (or 90 % of it has played) — no button needed.
+  const watched = player.which === "tutorial" && player.playing &&
+    (player.ended || (player.duration > 0 && player.time / player.duration >= 0.9));
+  useEffect(() => {
+    if (!watched || !l || autoFor.current === l.id) return;
+    autoFor.current = l.id;
+    if (isDone(l.id)) return;
+    markDone(l.id);
+    setJustDone(true);
+  }, [watched, l, isDone, markDone]);
+  useEffect(() => {
+    if (!justDone) return;
+    const t = setTimeout(() => setJustDone(false), 5000);
+    return () => clearTimeout(t);
+  }, [justDone]);
 
   // A link to a section of the written lesson (#medir-la-cercania) opens that tab and lands there.
   useEffect(() => {
@@ -48,6 +66,7 @@ export function LessonPage() {
   const requires = l.requires.map(getLesson).filter((x) => x !== undefined);
   const all = lessonsOf(p);
   const order = all.findIndex((x) => x.id === l.id) + 1;
+  const doneInPath = all.filter((x) => isDone(x.id)).length;
   const shareUrl = `${site.url.replace(/\/$/, "")}/lecciones/${l.id}`;
   const request = (which: Which, t: number) => setReq((r) => ({ which, t, play: true, seq: r.seq + 1 }));
   const seek = (which: Which) => (t: number) => {
@@ -76,7 +95,20 @@ export function LessonPage() {
             </nav>
             <h1 className="mt-1 truncate font-display text-xl font-semibold leading-tight md:text-2xl">{l.title}</h1>
           </div>
-          <span className="hidden shrink-0 text-xs text-muted-ink sm:block">Lección {order} de {all.length}</span>
+          <div className="hidden shrink-0 text-right text-xs text-muted-ink md:block" aria-label="Tu progreso en la ruta">
+            <span>Lección {order} de {all.length} · {doneInPath} completadas</span>
+            <span className="mt-1 block h-1.5 w-40 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${Math.round((doneInPath / all.length) * 100)}%` }} />
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => toggle(l.id)}
+            aria-pressed={done}
+            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${done ? "border border-primary text-primary" : "bg-primary text-primary-ink hover:brightness-110"}`}
+          >
+            {done ? "✓ Completada" : "Marcar como completada"}
+          </button>
           <ShareMenu url={shareUrl} title={l.title} text={l.summary} compact />
         </div>
 
@@ -84,7 +116,7 @@ export function LessonPage() {
 
         <aside className="h-[28rem] border-b border-line lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-auto lg:border-b-0 lg:border-l" aria-label="Contenido de la ruta">
           <div className="h-full lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]">
-            <LessonSidebar pathway={p} lesson={l} extra={extra} player={player} isDone={isDone} onRequest={request} />
+            <LessonSidebar pathway={p} lesson={l} extra={extra} player={player} isDone={isDone} onToggle={toggle} onRequest={request} />
           </div>
         </aside>
 
@@ -208,6 +240,11 @@ export function LessonPage() {
           </div>
         </div>
         </div>
+      {justDone && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-primary bg-card px-5 py-3 text-sm shadow-xl">
+          ✓ Lección completada: terminaste el tutorial.
+        </div>
+      )}
     </article>
   );
 }

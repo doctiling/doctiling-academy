@@ -150,9 +150,9 @@ describe("lesson page (US3)", () => {
 
   it("marks and unmarks the lesson as completed", async () => {
     renderAt(`/lecciones/${first.id}`);
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como completada" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Marcar como completada" })[0]);
     expect(readDone().has(first.id)).toBe(true);
-    await userEvent.click(screen.getByRole("button", { name: /Completada/ }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Completada/ })[0]);
     expect(readDone().has(first.id)).toBe(false);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).done).toEqual([]);
   });

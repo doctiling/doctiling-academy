@@ -7,7 +7,7 @@ import { FREE_LESSONS_PER_PATHWAY, STORAGE_KEY, readDone, writeDone } from "../s
 
 const [a, b, c] = lessonsOf(pathways[0]);
 const otherFirst = lessonsOf(pathways[1])[0];
-const mark = () => userEvent.click(screen.getByRole("button", { name: "Marcar como completada" }));
+const mark = () => userEvent.click(screen.getAllByRole("button", { name: "Marcar como completada" })[0]);
 
 /** A tiny fake of /api/* (the real one is covered by tests/api.test.ts). */
 function fakeApi(opts: { signedIn?: boolean; devLogin?: boolean } = {}) {
@@ -51,7 +51,7 @@ describe("the wall (spec 002 US1)", () => {
   it("unmarking a done lesson past the wall does not open the dialog", async () => {
     writeDone(new Set([a.id, b.id]));
     renderAt(`/lecciones/${b.id}`);
-    await userEvent.click(await screen.findByRole("button", { name: /Completada/ }));
+    await userEvent.click((await screen.findAllByRole("button", { name: /Completada/ }))[0]);
     expect(readDone().has(b.id)).toBe(false);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -79,7 +79,7 @@ describe("signed in (spec 002 US2)", () => {
     await waitFor(() => expect(done).toEqual(new Set([a.id, b.id, c.id])));
     expect(calls.find((x) => x.method === "POST" && x.path === "/api/progress")).toBeTruthy();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-    expect(await screen.findByRole("button", { name: /Completada/ })).toBeInTheDocument();
+    expect((await screen.findAllByRole("button", { name: /Completada/ }))[0]).toBeInTheDocument();
   });
 
   it("with a session there is no limit and marks go to the account", async () => {

@@ -17,6 +17,8 @@ export interface Player {
   src: { vid: string; start: number; seq: number } | null;
   playing: boolean;
   time: number;
+  /** Length of what is playing, once the player reports it (0 before). */
+  duration: number;
   ended: boolean;
   listen: () => void;
   dismissEnded: () => void;
@@ -32,6 +34,7 @@ export function usePlayer(videoId: string | null, demoVideoId: string | null | u
   const [src, setSrc] = useState<Player["src"]>(null);
   const [ready, setReady] = useState(false);
   const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [ended, setEnded] = useState(false);
   const post = (func: string, args: unknown[] = []) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" }), "*");
@@ -40,19 +43,20 @@ export function usePlayer(videoId: string | null, demoVideoId: string | null | u
     if (!req.play || !vid) return;
     setEnded(false);
     if (src?.vid === vid && ready) { post("seekTo", [req.t, true]); post("playVideo"); }
-    else { setReady(false); setTime(req.t); setSrc({ vid, start: Math.floor(req.t), seq: req.seq }); }
+    else { setReady(false); setTime(req.t); setDuration(0); setSrc({ vid, start: Math.floor(req.t), seq: req.seq }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [req.seq]);
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow || typeof e.data !== "string") return;
-      let m: { event?: string; info?: { currentTime?: number; playerState?: number } | number };
+      let m: { event?: string; info?: { currentTime?: number; duration?: number; playerState?: number } | number };
       try { m = JSON.parse(e.data); } catch { return; }
       setReady(true);
       const info = m.info;
       if (typeof info === "object" && info) {
         if (typeof info.currentTime === "number") setTime(info.currentTime);
+        if (typeof info.duration === "number" && info.duration > 0) setDuration(info.duration);
         if (info.playerState === 0) setEnded(true);
         else if (info.playerState === 1) setEnded(false);
       } else if (m.event === "onStateChange" && info === 0) setEnded(true);
@@ -70,7 +74,7 @@ export function usePlayer(videoId: string | null, demoVideoId: string | null | u
     tick();
   };
 
-  return { which, vid, ids, frame, src, playing: !!src && src.vid === vid, time, ended, listen, dismissEnded: () => setEnded(false) };
+  return { which, vid, ids, frame, src, playing: !!src && src.vid === vid, time, duration, ended, listen, dismissEnded: () => setEnded(false) };
 }
 
 /** The stage: the video as large as the window allows, on a dark band; the live demo is offered when the tutorial ends. */
@@ -119,13 +123,14 @@ type SideTab = "contenido" | "capitulos" | "transcripcion";
 /** The side panel: the pathway's lessons (with the current one's two videos), and the chapters and transcript of
  *  whatever is playing — clickable, the current line highlighted. */
 export function LessonSidebar({
-  pathway, lesson, extra, player, isDone, onRequest,
+  pathway, lesson, extra, player, isDone, onToggle, onRequest,
 }: {
   pathway: Pathway;
   lesson: Lesson;
   extra?: LessonExtra;
   player: Player;
   isDone: (id: string) => boolean;
+  onToggle: (id: string) => void;
   onRequest: (w: Which, t: number) => void;
 }) {
   const [tab, setTab] = useState<SideTab>("contenido");
@@ -154,7 +159,10 @@ export function LessonSidebar({
           <div className="h-full overflow-y-auto">
             <p className="border-b border-line px-4 py-3 text-xs text-muted-ink">
               <Link to={`/rutas/${pathway.id}`} className="font-medium text-ink hover:underline">{pathway.title}</Link>
-              <span className="block mt-0.5">{doneCount} / {all.length} lecciones completadas</span>
+              <span className="mt-0.5 block">{doneCount} / {all.length} lecciones completadas</span>
+              <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${Math.round((doneCount / all.length) * 100)}%` }} />
+              </span>
             </p>
             {pathway.modules.map((m, mi) => (
               <section key={m.id} aria-label={m.title}>
@@ -166,15 +174,22 @@ export function LessonSidebar({
                     const current = x.id === lesson.id;
                     return (
                       <li key={x.id} className={`border-b border-line/60 ${current ? "bg-pill" : ""}`}>
-                        <Link to={`/lecciones/${x.id}`} aria-current={current ? "page" : undefined} className="flex gap-3 px-4 py-3 text-sm hover:bg-muted">
-                          <span aria-label={isDone(x.id) ? "Completada" : "Pendiente"} className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${isDone(x.id) ? "border-primary bg-primary text-primary-ink" : "border-line"}`}>
+                        <div className="flex gap-3 px-4 py-3 text-sm hover:bg-muted">
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={isDone(x.id)}
+                            aria-label={`${isDone(x.id) ? "Desmarcar" : "Marcar"} «${x.title}» como completada`}
+                            onClick={() => onToggle(x.id)}
+                            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] transition hover:border-primary ${isDone(x.id) ? "border-primary bg-primary text-primary-ink" : "border-line"}`}
+                          >
                             {isDone(x.id) ? "✓" : ""}
-                          </span>
-                          <span className="min-w-0">
+                          </button>
+                          <Link to={`/lecciones/${x.id}`} aria-current={current ? "page" : undefined} className="min-w-0 flex-1">
                             <span className={`block ${current ? "font-medium text-ink" : "text-muted-ink"}`}>{x.title}</span>
                             <span className="text-xs text-muted-ink">▶ {x.minutes} min{x.demoVideoId ? " · + demo en vivo" : ""}</span>
-                          </span>
-                        </Link>
+                          </Link>
+                        </div>
                         {current && (
                           <ol aria-label="Videos de la lección" className="pb-2 pl-11 pr-3">
                             {(["tutorial", "demo"] as const).filter((w) => player.ids[w]).map((w, i) => (

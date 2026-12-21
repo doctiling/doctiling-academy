@@ -7,6 +7,7 @@ import { NotFound } from "./pages/NotFound";
 import { PathwayPage } from "./pages/PathwayPage";
 import { AuthProvider } from "./auth";
 import { SignInDialog } from "./components/SignInDialog";
+import { SaveErrorToast } from "./components/SaveErrorToast";
 import { ProgressProvider } from "./progress";
 import { metaFor } from "./seo";
 
@@ -33,6 +34,7 @@ export function App() {
           </Routes>
         </Layout>
         <SignInDialog />
+        <SaveErrorToast />
       </ProgressProvider>
     </AuthProvider>
   );
