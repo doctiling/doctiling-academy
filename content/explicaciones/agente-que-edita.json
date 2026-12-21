@@ -1,0 +1,115 @@
+{
+ "id": "agente-que-edita",
+ "intro": [
+  "Cuando un agente cambia datos, el diseño importa más que el modelo. Un error de redacción en una respuesta se corrige leyendo; un error en una escritura queda guardado en la base y puede pasar inadvertido.",
+  "En esta lección aprendes a diseñar un agente que modifica datos de forma segura: cómo mostrar el cambio, cómo permitir que la persona lo mantenga o lo deshaga, y cómo comprobar que lo que el agente escribió quedó exactamente como dijo. Al final verás el flujo completo implementado con SQLite."
+ ],
+ "sections": {
+  "El problema": [
+   "Parte de un caso concreto. En Nortera Logística, alguien de contabilidad nota que el total de la factura FE-20931 quedó mal digitado: dice 4.120.000 y debería decir 4.210.000. Le pide al agente que lo corrija.",
+   "La tarea parece trivial, pero plantea la pregunta de fondo de esta lección: qué tiene que pasar para que esa corrección sea segura. La respuesta tiene tres partes, que recorrerás en orden: que el cambio sea visible, que la persona pueda mantenerlo o deshacerlo, y que cada escritura se verifique después de hacerla."
+  ],
+  "Cambio visible": [
+   "La persona tiene que ver exactamente qué cambia, sin leer un párrafo. No basta con que el agente diga «listo, corregí la factura». Tiene que mostrar el antes y el después en el lugar donde vive el dato: a la izquierda el valor actual, a la derecha el nuevo, y una sola celda marcada como modificada.",
+   "Esa presentación tiene una ventaja práctica. Si el agente se hubiera equivocado de fila, la persona lo notaría en un segundo. Un mensaje que solo dice «corregido», en cambio, esconde ese error.",
+   "Hay dos formas de aplicar el cambio, y no son excluyentes. La primera es confirmar antes: el agente propone y espera un sí. Es lo correcto para lo que no se puede deshacer, como enviar un correo, pagar o borrar. La segunda es aplicar con deshacer: el agente hace el cambio y deja a la vista las opciones de mantener o deshacer. Es más fluida para correcciones reversibles como la de la factura, porque no interrumpe a la persona por cada cambio."
+  ],
+  "Mantener o deshacer": [
+   "Todo cambio del agente tiene que ser reversible desde la misma pantalla donde se ve: sin buscar en un historial, sin pedir ayuda a soporte y sin volver a escribirle al agente. El flujo completo es este: la persona pide la corrección; el agente busca la celda en la tabla, sin adivinarla; antes de escribir guarda el valor anterior; aplica el cambio y lo muestra; y la persona decide si lo mantiene, con lo que queda el valor nuevo, o lo deshace, con lo que vuelve exactamente el anterior.",
+   "Guardar el valor anterior es el secreto del deshacer, y para que deshacer sea real necesitas tres cosas. Guardar ese valor en el mismo momento de escribir, dentro de la misma transacción. Llevar un registro de cada cambio, con quién lo pidió y cuándo. Y una regla para un caso delicado: si alguien cambió el dato después, deshacer no debe pisarlo a ciegas, sino avisar.",
+   "Un detalle de pantalla marca toda la diferencia. Los botones de mantener y deshacer aparecen junto al cambio, no en otro menú, y siguen ahí hasta que decides. Si el agente hizo tres cambios, cada uno tiene su propio deshacer, para que puedas quedarte con dos y revertir uno. Un deshacer de todo o nada te obliga a empezar de nuevo."
+  ],
+  "Escrituras verificadas": [
+   "Después de escribir, el agente vuelve a leer el dato y comprueba que quedó como dijo. Parece obvio, pero es lo que más se olvida, porque cuando la herramienta no lanza un error todos asumen que funcionó. Y no siempre es así: una condición mal escrita puede no tocar ninguna fila sin fallar.",
+   "Este error es más común de lo que parece. El modelo responde «corregido», pero la llamada a la herramienta falló o nunca se hizo. Para la persona, el mensaje dice una cosa y la tabla dice otra. La solución no es confiar más en el modelo, sino que el código lea de nuevo el dato y lo compare con lo pedido."
+  ],
+  "Demo": [
+   "El ejemplo usa SQLite y empieza por una tabla de cambios: un registro por cada escritura del agente, con la factura, el valor de antes, el de después y una marca de deshecho. Esta tabla es la memoria que hace posible el deshacer.",
+   "La función que corrige el total lee primero el valor actual. Luego, dentro de una sola transacción, actualiza la factura e inserta en la tabla de cambios el antes y el después. Si algo falla en medio, no queda nada a medias: o se hacen las dos cosas o ninguna. A continuación viene la verificación: el código vuelve a leer el total y, si no es el valor pedido, lanza un error que el agente ve y tiene que reportar. Si todo está bien, devuelve el antes, el después y el número del cambio, justo lo que la pantalla necesita para mostrar mantener o deshacer.",
+   "Deshacer usa ese registro. Busca el cambio por su número y comprueba que el valor actual siga siendo el que dejó el agente. Si alguien lo cambió después, se detiene y avisa en lugar de pisar el trabajo de otra persona. Si no, restaura el valor anterior y marca el cambio como deshecho, sin borrar el registro.",
+   "Al ejecutarlo, la corrección de la factura devuelve antes 4.120.000, después 4.210.000 y el cambio número 1. Cuando la persona elige deshacer, el total vuelve a su valor original, y el registro conserva las dos cosas: la corrección y su reversión."
+  ],
+  "En resumen": [
+   "Muestra el cambio con el antes y el después, donde vive el dato. Pide confirmación antes de lo irreversible y deja mantener o deshacer lo reversible. Guarda el valor anterior en la misma transacción. Y después de escribir, lee otra vez y comprueba."
+  ]
+ },
+ "deepen": {
+  "Cambio visible": [
+   "Cómo decidir entre los dos patrones con una sola pregunta: si el cambio sale mal, ¿lo puedes revertir tú mismo, sin consecuencias fuera del sistema? Corregir el total de la FE-20931 cumple: el valor anterior está guardado y nadie fuera de Nortera se enteró. Enviar la factura corregida al proveedor no cumple: una vez enviado el correo, deshacer en la base no lo recupera. En un mismo flujo pueden convivir los dos: aplicar con deshacer la corrección del total y pedir confirmación antes de notificar a Empaques del Valle.",
+   "La forma del cambio visible depende del dato. En una tabla basta la celda marcada con el antes y el después. En un texto largo conviene un resaltado de lo que se quitó y lo que se agregó, frase por frase. En un cambio que afecta muchas filas, como subir un precio en todo un catálogo, no muestres cada fila: muestra cuántas filas cambian y unas pocas de ejemplo, y pide confirmación aunque cada cambio individual sea reversible, porque revisar 100 deshaceres uno por uno no es realista."
+  ],
+  "Mantener o deshacer": [
+   "Detente en la regla del caso delicado. Supón que el agente corrigió el total a 4.210.000 y, una hora después, alguien de tesorería ajustó a mano ese mismo total a 4.215.000 por un cargo de transporte. Si ahora la persona pulsa deshacer sobre el cambio del agente, un deshacer ingenuo volvería a 4.120.000 y borraría el ajuste de tesorería sin que nadie lo note. La comprobación de que el valor actual sigue siendo el que dejó el agente es lo que convierte ese desastre silencioso en un aviso que alguien puede resolver."
+  ],
+  "Escrituras verificadas": [
+   "Mira el caso de la condición que no toca ninguna fila. Si el agente escribe la factura como «FE 20931», con un espacio en lugar del guion, la instrucción de actualizar se ejecuta sin error pero no encuentra ninguna fila con ese número. La base no se queja, la herramienta no lanza nada y el modelo, sin señal de fallo, responde «corregido». La lectura posterior es la que delata el problema: el total sigue en 4.120.000, distinto del pedido, y el código lanza un error que el agente tiene que reportar.",
+   "Verificar no es solo releer el valor. También puedes comprobar cuántas filas afectó la escritura: si esperabas exactamente 1 y fueron 0 o 10, algo está mal aunque el valor parezca correcto. En operaciones más complejas, como mover un documento o cambiar varias celdas, la verificación compara el estado final completo con el esperado. La regla de fondo es la misma: el sistema afirma que algo cambió solo después de haberlo observado, nunca a partir de que la instrucción no dio error."
+  ],
+  "Demo": [
+   "Fíjate en el orden exacto dentro de «corregir_total». La lectura del valor anterior ocurre antes de la transacción, pero el cambio y el registro ocurren dentro de ella. Eso garantiza que nunca existe una factura modificada sin su registro de cambio, ni un registro sin su modificación. La verificación ocurre fuera, después de confirmar la transacción, porque lo que importa comprobar es lo que quedó guardado de verdad. Si la verificación falla, el registro del cambio ya existe y sirve para investigar qué pasó y, si hace falta, deshacerlo."
+  ]
+ },
+ "diagrams": {
+  "Mantener o deshacer": [
+   {
+    "title": "Secuencia de una corrección con deshacer",
+    "caption": "Observa que el valor anterior se guarda antes de mostrar el cambio: sin ese registro, el botón de deshacer no tendría a qué volver.",
+    "mermaid": "sequenceDiagram\n  participant P as Persona\n  participant A as Agente\n  participant H as Herramienta\n  participant B as Base\n  P->>A: Corrige el total de la FE-20931 a 4.210.000\n  A->>H: corregir_total con FE-20931 y 4.210.000\n  H->>B: Lee el total actual 4.120.000\n  H->>B: Actualiza y registra el cambio en una transacción\n  H->>B: Vuelve a leer el total\n  H-->>A: Cambio 1, antes 4.120.000, después 4.210.000\n  A-->>P: Muestra antes y después con Mantener y Deshacer\n  P->>H: Deshacer cambio 1\n  H->>B: Comprueba el valor y restaura 4.120.000"
+   }
+  ],
+  "Cambio visible": [
+   {
+    "title": "¿Confirmar antes o aplicar con deshacer?",
+    "caption": "La pregunta que decide es si el efecto sale del sistema o puede revertirse dentro de él.",
+    "mermaid": "flowchart TD\n  A[\"El agente va a cambiar algo\"] --> B{\"¿Tiene efecto fuera del sistema?<br/>correo, pago, aviso\"}\n  B -->|\"sí\"| C[\"Confirmar antes<br/>propone y espera un sí\"]\n  B -->|\"no\"| D{\"¿Afecta muchas filas<br/>o es un borrado?\"}\n  D -->|\"sí\"| C\n  D -->|\"no\"| E[\"Aplicar con deshacer<br/>Mantener y Deshacer junto al cambio\"]\n  C --> F[\"Registrar y verificar\"]\n  E --> F"
+   }
+  ],
+  "Escrituras verificadas": [
+   {
+    "title": "Escritura que dice éxito frente a escritura verificada",
+    "caption": "Compara las dos ramas: solo la verificada detecta la actualización que no tocó ninguna fila.",
+    "mermaid": "flowchart LR\n  A[\"UPDATE con número mal escrito<br/>«FE 20931»\"] --> B[\"La base no da error<br/>0 filas afectadas\"]\n  B --> C{\"¿Se vuelve a leer el dato?\"}\n  C -->|\"no\"| D[\"El agente dice «corregido»<br/>la tabla dice otra cosa\"]\n  C -->|\"sí\"| E[\"Lee 4.120.000<br/>distinto de lo pedido\"]\n  E --> F[\"Error visible<br/>el agente lo reporta\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Confiar en que no hubo error",
+   "text": "Que la instrucción de actualizar no falle no significa que cambió algo. Una condición con el número mal escrito afecta cero filas en silencio; vuelve a leer el dato antes de decir que quedó."
+  },
+  {
+   "title": "Guardar el valor anterior fuera de la transacción",
+   "text": "Si el cambio se guarda pero el registro falla, o al revés, el deshacer apunta a un estado que no existe. El cambio y su registro van juntos, todo o nada."
+  },
+  {
+   "title": "Deshacer que pisa trabajo ajeno",
+   "text": "Restaurar el valor anterior sin comprobar que nadie lo tocó después borra correcciones de otras personas. Compara el valor actual con el que dejó el agente y avisa si no coincide."
+  },
+  {
+   "title": "Deshacer de todo o nada",
+   "text": "Si el agente hizo tres cambios y solo puedes revertirlos juntos, perder uno bueno es el precio de quitar uno malo. Cada cambio necesita su propio deshacer."
+  },
+  {
+   "title": "Aplicar con deshacer lo irreversible",
+   "text": "Un correo enviado o un pago registrado en un banco no vuelven con un botón. Para efectos fuera del sistema, pide confirmación antes de actuar."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Provoca una escritura fallida",
+   "text": "En la demo, cambia temporalmente la consulta de actualización para que use un número de factura que no existe. Ejecuta «corregir_total» y comprueba que la verificación lanza el error con lo esperado y lo que quedó, en lugar de devolver éxito."
+  },
+  {
+   "title": "Simula a otra persona",
+   "text": "Corrige el total con «corregir_total», luego cambia el total a mano con un UPDATE directo y después llama a «deshacer» con el número del cambio. Deberías ver el aviso de que el dato cambió después, y el total de la persona debería quedar intacto."
+  },
+  {
+   "title": "Diseña la pantalla de tres cambios",
+   "text": "Imagina que el agente corrigió el total, la fecha y el proveedor de la FE-20931. Dibuja en papel cómo verías cada cambio con su antes y su después y su propio botón de deshacer. Comprueba que puedes revertir solo la fecha sin tocar los otros dos."
+  }
+ ],
+ "image": {
+  "prompt": "A single cell in a clean ledger grid gently lifted out of the page, split diagonally into an old faded value side and a fresh new side, with two small round tokens hovering beside it, one a check mark shape and one a curved return arrow. A thin trail beneath the grid shows a quiet history of earlier states stacked like translucent cards, suggesting safe, reversible editing. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Una celda de un libro contable levantada de la página, dividida entre el valor anterior y el nuevo, con dos fichas para mantener o deshacer y un historial debajo."
+ }
+}

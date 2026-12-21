@@ -15,9 +15,13 @@ export function academyApi(env: Record<string, string | undefined>): Plugin {
     sessionSecret: env.SESSION_SECRET ?? randomBytes(32).toString("hex"),
     googleClientId: env.GOOGLE_CLIENT_ID,
     devLogin: true,
+    sampleBank: true,
     secureCookie: false,
   };
   const middleware: Connect.NextHandleFunction = (req, res, next) => {
+    // The public certificate page is a function in Vercel too (vercel.json rewrite).
+    const cert = /^\/certificados\/([A-Za-z0-9]+)\/?$/.exec(req.url?.split("?")[0] ?? "");
+    if (cert) req.url = `/api/certificate-page?code=${cert[1]}`;
     if (!req.url?.startsWith("/api/")) return next();
     void serve(req, res, config).catch(next);
   };

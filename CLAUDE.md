@@ -19,6 +19,13 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
   one handler in `server/handlers.ts`). One cookie only: `academy_session` (HttpOnly, signed). Secrets
   (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SESSION_SECRET`, `GOOGLE_CLIENT_ID`) live only in Vercel. The test
   sign-in exists only in the Vite middleware (`server/vite-plugin.ts`), never in `api/`. Subscription needs its own spec.
+- **Final exam + certificate** (spec 003): one exam per pathway (≤ 25 questions, 30 min, 80 %, retry after 24 h),
+  only with a session and every lesson done (checked on the server). **The real question bank never lives here**
+  (public repo): it lives in doctiling-marketing `academia/examenes/<ruta>.json` and goes to Turso with
+  `node scripts/cargar-examenes.mjs <carpeta> --load`; locally the test sign-in uses the fictitious
+  `content/examenes-ejemplo.json`. The browser never receives answers. Certificates are public at
+  `/certificados/<código>` (a function: `vercel.json` rewrite → `api/certificate-page.ts`, `noindex`), printable to PDF,
+  with «Agregar a LinkedIn». Lessons are marked only after watching the tutorial (≥ 90 %).
 - **Deploy**: Vercel, only when the owner says so (skill `desplegar`). Local check first: `npm run build && npm run preview`.
 - **Gate (BLOCKING)**: `npm run gate` — content · typecheck · build + prerender · tests (+ the harness signals).
 - **Agent harness**: [raalzate/agent-harness](https://github.com/raalzate/agent-harness) — this repo's harness in
@@ -36,8 +43,11 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
 | `src/content.ts` | typed access: lookups, order, neighbours, UTM links, every route |
 | `src/progress.tsx` · `src/auth.tsx` | progress (local or account) + the wall; Google session |
 | `server/` · `api/` | the `/api/*` handler (session, progress, account) on libSQL/Turso; Vercel entry points |
+| `server/exams.ts` · `server/certificate-page.ts` | exam draw/grade/time/retry + certificates (spec 003); the public certificate page |
+| `src/pages/ExamPage.tsx` · `src/pages/MyCertificates.tsx` · `src/components/ExamBlock.tsx` | exam, result, issuing; my certificates; the block on each pathway page |
 | `src/seo.ts` | title, description, canonical, OG, JSON-LD per route |
-| `src/pages/` · `src/components/` | Home, PathwayPage (map + badge), LessonPage (video, concepts, quiz), NotFound |
+| `src/pages/` · `src/components/` | Home, PathwayPage (map + badge), LessonPage (player + chapters/transcript, written lesson, live demo steps, quiz), NotFound |
+| `content/lecciones/<id>.json` · `src/lessonExtra.ts` | per-lesson written version, chapters and transcripts, built from the published videos by `node scripts/import-lecciones.mjs` (reads `../marketing/piezas/videos/academia`); loaded per lesson, embedded in its pre-rendered page |
 | `src/entry-client.tsx` · `src/entry-server.tsx` · `scripts/prerender.mjs` | hydrate / render to string / write `dist/**.html`, sitemap, robots, 404 |
 | `scripts/validate-content.mjs` | content rules (also imported by `tests/content.test.ts`) |
 | `.claude/skills/` | the back office: `nueva-leccion`, `pathway`, `enlazar-video`, `desplegar` |

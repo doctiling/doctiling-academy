@@ -12,6 +12,8 @@ export interface Lesson {
   summary: string;
   minutes: number;
   videoId: string | null;
+  /** Anexo: demo en vivo en Doctiling. */
+  demoVideoId?: string | null;
   concepts: Concept[];
   doctiling: { text: string; path: string };
   resources: Resource[];
@@ -94,6 +96,11 @@ export function productLink(campaign: string, medium: string, path = ""): string
   url.searchParams.set("utm_medium", medium);
   url.searchParams.set("utm_campaign", campaign);
   return url.toString();
+}
+
+/** Personal pages: pre-rendered so they load, kept out of the sitemap (spec 003). */
+export function appRoutes(): string[] {
+  return [...pathways.map((p) => `/rutas/${p.id}/examen`), "/mis-certificados"];
 }
 
 /** Every route of the site, in sitemap order (prerender + tests). */

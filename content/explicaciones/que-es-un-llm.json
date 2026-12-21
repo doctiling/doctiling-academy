@@ -1,0 +1,116 @@
+{
+ "id": "que-es-un-llm",
+ "intro": [
+  "Un modelo de lenguaje, o LLM, puede responder con un texto impecable y, aun así, estar equivocado. Para usarlo bien en una empresa conviene entender qué hace exactamente cuando te responde y de dónde sale lo que parece saber.",
+  "En esta lección verás cómo genera texto un modelo token a token, por qué su conocimiento está congelado en el momento del entrenamiento, por qué la fluidez no equivale a verdad y cómo se corrige ese problema entregándole fuentes."
+ ],
+ "sections": {
+  "El problema": [
+   "Una prueba real lo muestra mejor que cualquier definición. A un modelo pequeño y abierto se le dio este comienzo: «según el contrato de Nortera Logística con Transportes Andinos, la tarifa por kilómetro es de». Ese contrato no existe. Aun así, el modelo completó la frase sin dudar: 1.500 pesos.",
+   "Para entender por qué ocurre, hay que recorrer tres ideas: cómo genera texto un modelo, de dónde sale lo que sabe y por qué ese conocimiento está congelado, y por qué un texto fluido no es necesariamente verdadero. Con eso claro, la solución, darle fuentes, resulta casi obvia."
+  ],
+  "El siguiente token": [
+   "En esencia, un LLM hace una sola cosa: dado un texto, calcula qué fragmento es más probable que venga después. A esos fragmentos se les llama tokens, y pueden ser una palabra completa o un pedazo de palabra.",
+   "El proceso funciona como un ciclo. Entra el texto escrito hasta el momento, por ejemplo «el plazo para pagar la factura es de 30». El modelo lo lee completo y produce una probabilidad para cada token posible de su vocabulario. Se elige uno, en este caso «días», se añade al texto y el ciclo vuelve a empezar con un texto un poco más largo. Así, pieza a pieza, se construye cada respuesta de un chat de inteligencia artificial.",
+   "Para elegir el token hay dos estrategias. Puedes tomar siempre el más probable, lo que da un resultado estable pero repetitivo, o puedes sortear según las probabilidades, controlado por un parámetro llamado temperatura. Con temperatura baja casi siempre sale lo más probable; con temperatura alta, el texto varía más.",
+   "La pieza que hace posible todo esto es el Transformer, la arquitectura presentada en 2017 en el artículo «Attention Is All You Need». Su mecanismo de atención permite que, para predecir cada token, el modelo pese todas las palabras anteriores y no solo la última."
+  ],
+  "Conocimiento congelado": [
+   "Si el modelo solo predice, cabe preguntarse de dónde sale lo que parece saber. La respuesta está en el entrenamiento, que explica tanto lo que sabe como lo que nunca va a saber. Durante el entrenamiento, el modelo lee enormes cantidades de texto, como libros, páginas web y código, y practica una y otra vez la tarea de predecir el siguiente token. Cada error ajusta sus parámetros. Al terminar, lo aprendido queda fijo en ellos, y a partir de ese momento el modelo no aprende nada nuevo por el hecho de usarlo.",
+   "Eso deja dos huecos. El primero es la fecha de corte: lo que pasó después del entrenamiento, el modelo no lo conoce. El segundo es más importante para una empresa: el modelo nunca vio tus documentos internos. El contrato que Nortera firmó ayer no estaba en ningún texto de entrenamiento."
+  ],
+  "Fluidez no es verdad": [
+   "Al juntar las dos ideas anteriores aparece el problema. El modelo escribe lo más probable y no conoce tus documentos, de modo que, cuando le preguntas por ellos, responde con lo que suena plausible. Es lo que ocurrió al inicio. Ante la tarifa de un contrato inexistente, lo más probable después de «es de» es una cifra con su moneda, y eso fue lo que escribió. Ante la pregunta por la política de vacaciones de Nortera, contestó que cada empleado tiene derecho a 15 días. Suena razonable, pero no lo leyó en ninguna parte.",
+   "La solución no es pedirle que recuerde mejor, sino cambiarle la tarea. Primero buscas en tus documentos los pasajes que responden la pregunta, por ejemplo la cláusula séptima del contrato. Luego se los entregas junto con la pregunta y le pides que responda solo a partir de ellos."
+  ],
+  "Demo": [
+   "La demostración usa un modelo abierto pequeño, Qwen2.5 de 500 millones de parámetros, con la librería transformers de Hugging Face. El primer fragmento de código le pasa un texto al modelo y muestra los cinco tokens más probables para continuarlo.",
+   "El resultado real es revelador. «Días» se lleva el 95 % de la probabilidad; la misma palabra sin tilde, el 2 %; y «años» o «minutos» quedan casi en cero. El modelo no sabe cuál es el plazo de tu factura: sabe que después de «es de 30» casi siempre viene «días».",
+   "Después se le deja generar solo, con «do_sample» en False para que tome siempre el token más probable. Se le da el comienzo sobre la tarifa del contrato con Transportes Andinos y se le piden 20 tokens. La salida es «1.500 pesos», y el texto sigue hablando de una ruta. Ninguna de esas cifras existe. No es un error del código: el modelo hizo lo que sabe hacer, continuar de la forma más probable.",
+   "La versión correcta cambia el texto que entra. Le pasas el pasaje del contrato, le pides responder solo con él y le das una salida honesta para cuando no encuentre el dato. Ese patrón es la base de toda esta ruta de aprendizaje."
+  ],
+  "En resumen": [
+   "Un LLM genera texto token a token, eligiendo la continuación más probable. Lo que sabe viene de su entrenamiento, tiene fecha de corte y no incluye tus documentos. Por eso una respuesta fluida puede ser falsa, y para trabajo serio hay que darle fuentes."
+  ]
+ },
+ "deepen": {
+  "El siguiente token": [
+   "Recorre el ejemplo del video como lo haría el modelo. Entra «el plazo para pagar la factura es de 30». El modelo devuelve una probabilidad para cada token de su vocabulario: «días» recibe 0,95, «dias» sin tilde 0,02 y «años» casi 0. Si eliges siempre el más probable, sale «días»; si sorteas, de vez en cuando podría salir «dias» y casi nunca «años». Después, «días» se pega al texto y la siguiente vuelta empieza con una frase un poco más larga, que se vuelve a leer completa. En ningún punto del ciclo se comprueba si 30 días es el plazo real de esa factura.",
+   "En un sistema que responde sobre documentos, la temperatura es una decisión de diseño. Para redactar ideas o variantes de un correo, algo de variación ayuda. Para extraer un plazo o una cifra de un contrato conviene una temperatura baja, porque quieres que la misma pregunta con los mismos pasajes dé la misma respuesta. Pero bajar la temperatura no vuelve verdadero al modelo: solo lo vuelve consistente. Un modelo consistente y sin fuentes puede repetir el mismo dato inventado una y otra vez, como hizo con los 1.500 pesos."
+  ],
+  "Conocimiento congelado": [
+   "Conviene distinguir dos cosas que a menudo se confunden: lo que el modelo sabe y lo que lee en el momento de responder. Lo primero está en sus parámetros y no cambia al usarlo. Lo segundo es el texto que le entregas en cada llamada: la pregunta, las instrucciones y los pasajes. Si un chat parece recordar lo que dijiste antes, no aprendió nada: la aplicación le vuelve a entregar el historial como texto. Por eso, para que trabaje con el contrato de Nortera, el camino no es esperar que lo aprenda, sino ponerlo delante en cada pregunta.",
+   "Hay un caso límite que engaña: los documentos públicos que sí pudieron estar en el entrenamiento, como una norma antigua. El modelo puede citarla con soltura, pero no sabes qué versión vio ni si cambió después de la fecha de corte. Una norma reformada seguirá apareciendo en su forma vieja, con el mismo tono seguro. Para trabajo serio, incluso con información pública, la regla es la misma: dale el texto vigente y pídele que responda desde él."
+  ],
+  "Fluidez no es verdad": [
+   "La cifra inventada suena convincente porque el modelo aprendió, de enormes cantidades de texto, cómo se ve una tarifa, una cláusula o una política, y reproduce ese formato a la perfección. El formato es lo que hace creíble un dato para quien lee rápido: una cifra con su moneda, un número de días, una referencia a una cláusula. Todo tiene la forma correcta; lo que no tiene es un origen. Por eso, al revisar una respuesta, la pregunta útil no es si suena bien, sino de qué pasaje sale.",
+   "Cambiar la tarea también cambia qué significa una buena respuesta. Con fuentes, el modelo puede hacer tres cosas correctas: responder con el dato del pasaje, combinar dos pasajes o decir que el dato no está. La tercera es la que más se olvida. En la demo, la cláusula séptima explica que la tarifa se ajusta cada enero según el IPC, pero no da la cifra. Una respuesta correcta lo dice así, en vez de rellenar el hueco con un número plausible."
+  ],
+  "Demo": [
+   "Si repites la demo, fíjate en dos detalles del código. El primero es «logits[0, -1]»: el modelo produce puntajes para cada posición del texto, pero solo interesa la última, porque es la que predice lo que viene. El segundo es «softmax», que convierte esos puntajes en probabilidades que suman 1; con «topk» te quedas con las 5 más altas. Si cambias la frase de entrada, por ejemplo quitando el 30, verás que la probabilidad se reparte entre más opciones. El modelo está menos seguro, pero igual elige una y sigue escribiendo."
+  ]
+ },
+ "diagrams": {
+  "El siguiente token": [
+   {
+    "title": "Cómo se elige el siguiente token",
+    "caption": "Mira que todas las ramas terminan en el mismo lugar: ninguna consulta un documento.",
+    "mermaid": "flowchart TD\nA[\"Probabilidades del siguiente token<br/>días 0,95 · dias 0,02 · años 0,00\"] --> B{\"¿Cómo se elige?\"}\nB -->|\"do_sample en False\"| C[\"Siempre el más probable<br/>«días»\"]\nB -->|\"sorteo\"| D{\"Temperatura\"}\nD -->|\"baja\"| E[\"Casi siempre «días»\"]\nD -->|\"alta\"| F[\"A veces «dias» u otra opción\"]\nC --> G[\"Ninguna opción consulta el contrato\"]\nE --> G\nF --> G"
+   }
+  ],
+  "Conocimiento congelado": [
+   {
+    "title": "Qué aporta cada parte",
+    "caption": "Fíjate en que los hechos de Nortera solo pueden llegar por el texto de cada llamada.",
+    "mermaid": "flowchart LR\nA[\"Parámetros del modelo<br/>fijos desde el entrenamiento\"] -->|\"aporta\"| C[\"Redacción y lenguaje\"]\nB[\"Texto de cada llamada<br/>pregunta + pasajes\"] -->|\"aporta\"| D[\"Hechos de Nortera\"]\nC --> E[\"Respuesta\"]\nD --> E"
+   }
+  ],
+  "Fluidez no es verdad": [
+   {
+    "title": "La misma pregunta, con fuente",
+    "caption": "Observa que el sistema busca antes de que el modelo escriba, y que la respuesta honesta admite que falta la cifra.",
+    "mermaid": "sequenceDiagram\nparticipant U as Usuario\nparticipant S as Sistema\nparticipant D as Documentos\nparticipant M as Modelo\nU->>S: ¿Cuál es la tarifa por kilómetro con Transportes Andinos?\nS->>D: Buscar pasajes sobre la tarifa\nD-->>S: Cláusula séptima del contrato\nS->>M: Pasaje, pregunta y la regla de responder solo desde ahí\nM-->>S: El pasaje no da la cifra, solo el ajuste anual por IPC\nS-->>U: Respuesta honesta con su fuente"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Usarlo como base de datos",
+   "text": "Preguntarle una tarifa o un plazo interno y copiar la respuesta. El modelo no consulta nada: completa lo más probable, exista o no el dato."
+  },
+  {
+   "title": "Creer que sin sorteo es exacto",
+   "text": "Con «do_sample» en False la salida es estable, no verdadera. El mismo dato inventado sale igual cada vez, lo que lo hace aún más creíble."
+  },
+  {
+   "title": "Pensar que aprende al usarlo",
+   "text": "Corregirle un dato en una conversación no cambia sus parámetros. En la siguiente, sin ese texto delante, vuelve a equivocarse."
+  },
+  {
+   "title": "Pedir fuentes sin darlas",
+   "text": "Escribir «cita tu fuente» sin entregarle pasajes invita a que invente también la referencia, con el mismo formato convincente."
+  },
+  {
+   "title": "No dejar una salida honesta",
+   "text": "Si las instrucciones no dicen qué responder cuando el dato falta, el modelo tiende a rellenar el hueco con algo plausible."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Quita pistas al contexto",
+   "text": "En siguiente.py prueba «El plazo para pagar la factura es de» sin el 30, y luego «La factura vence el». Observa cómo la probabilidad se reparte entre más tokens cuando el texto da menos pistas, y que aun así el modelo siempre tiene un favorito."
+  },
+  {
+   "title": "Activa el sorteo",
+   "text": "En la generación cambia «do_sample» a True y prueba una temperatura baja y otra alta, varias veces cada una. Verás que con la alta el texto cambia más entre ejecuciones, pero en ninguna aparece la tarifa real, porque no existe en lo que el modelo leyó."
+  },
+  {
+   "title": "Prueba la instrucción con fuente",
+   "text": "Copia instrucciones.txt en cualquier modelo abierto que tengas a mano. Primero pregunta tal cual: la respuesta correcta es que el pasaje no da la cifra. Después agrega al pasaje una tarifa ficticia y repite: el modelo debería responderla y señalar la cláusula."
+  }
+ ],
+ "image": {
+  "prompt": "A small precise machine assembling a sentence from floating square tiles, choosing the next tile from a fan of options of different sizes; behind it a sealed glass archive of old books, and on a separate desk a fresh stack of documents it has never touched. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Una máquina arma una frase con fichas mientras un archivo sellado de libros queda detrás y una pila de documentos nuevos permanece sin tocar."
+ }
+}

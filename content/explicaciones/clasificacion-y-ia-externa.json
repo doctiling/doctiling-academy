@@ -1,0 +1,114 @@
+{
+ "id": "clasificacion-y-ia-externa",
+ "intro": [
+  "Cada vez que un documento llega a una inteligencia artificial externa, su contenido sale de tu organización. Si nadie decidió antes qué puede salir y qué no, la decisión la toma, sin saberlo, la persona que pega el texto en un chat.",
+  "En esta lección aprendes a clasificar documentos por nivel de reserva, a encender o apagar capacidades por espacio de trabajo y a usar esa clasificación para filtrar, en el servidor y antes de llamar al modelo, qué fragmentos pueden llegar a una IA externa. Lo verás con un caso de Nortera Logística y código en Python."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística, alguien de finanzas copia el contrato con un proveedor, Transportes Andes, con sus tarifas y penalizaciones, y lo pega en un chat de IA público para pedir un resumen. El resumen sale bien, pero el contrato ya viajó a los servidores de un tercero, y nadie decidió que eso estaba permitido.",
+   "No hubo mala intención: simplemente no existía una regla. Para crearla hacen falta cuatro piezas: niveles de reserva, capacidades definidas por espacio, la regla de que lo confidencial no sale y un filtro que se aplique antes de llamar al modelo."
+  ],
+  "Niveles de reserva": [
+   "El primer paso es ponerle a cada documento una etiqueta que diga cuánto daño haría si se filtrara. No es burocracia: es lo mínimo que necesita un sistema para aplicar una regla de forma automática.",
+   "La mayoría de las organizaciones arranca con tres niveles. Público es lo que ya está publicado o se puede publicar, como el catálogo de servicios. Interno es lo que cualquier empleado puede ver pero no debe salir, como la política de vacaciones. Confidencial es lo que solo ven algunas personas y cuya filtración tendría consecuencias legales o económicas, como el contrato con Transportes Andes. Cada nivel define qué se puede hacer con el documento.",
+   "Tres consejos ayudan a clasificar sin complicarse. Usa pocos niveles: con tres o cuatro la gente acierta; con siete, todo termina en el del medio. Define un nivel por defecto: lo que nadie clasificó se trata como interno, nunca como público. Y deja que clasifique quien crea el documento, porque es quien sabe qué contiene; alguien de seguridad revisa solo los casos dudosos. Así la etiqueta existe desde el primer minuto, sin cuellos de botella."
+  ],
+  "Capacidades por espacio": [
+   "La etiqueta sola no protege nada: hace falta que algo la lea y actúe. Además, no todos los equipos necesitan lo mismo. Marketing quiere buscar en la web; finanzas, probablemente no. Por eso las capacidades se encienden o se apagan por espacio de trabajo.",
+   "La matriz de Nortera tiene tres capacidades. La búsqueda en la web, que envía tu pregunta a internet. Los conectores, como MCP, que dejan a otras herramientas consultar la base. Y la exportación, que saca copias del documento. Marketing, que trabaja con material público, lo tiene todo encendido. Finanzas, que maneja contratos y nómina, lo tiene todo apagado.",
+   "La regla para decidir es el mínimo necesario: empieza con todo apagado y enciende cada capacidad cuando haya un caso concreto que la justifique. Ten en cuenta que la pregunta también es información: buscar en la web un proveedor junto con un monto ya cuenta algo hacia afuera. Revisa la matriz cada vez que cambie el equipo o el caso."
+  ],
+  "Lo confidencial no sale": [
+   "Cuando un asistente de IA responde, busca fragmentos en tus documentos y los manda al modelo junto con la pregunta. Si el modelo es externo, esos fragmentos salen. Por eso la decisión se toma en cada consulta.",
+   "Una analista pregunta cuánto le pagaron a Transportes Andes el último trimestre. La búsqueda trae cinco fragmentos relevantes: dos del contrato, que es confidencial, y tres de la política de compras, que es interna. Antes de llamar a ningún modelo, cada fragmento pasa por un filtro que lee su etiqueta. Lo público y lo interno pueden ir a la IA externa, si tu política lo permite. Lo confidencial tiene dos caminos: un modelo propio, que corre dentro de tu infraestructura, o ninguna IA. En ese caso, el asistente avisa que hay información que no consultó.",
+   "Lo decisivo es dónde vive el filtro. Si depende de que la persona recuerde no pegar el contrato, fallará el día que tenga prisa. Si lo aplica el servidor, nadie puede saltárselo. Una regla que depende de la memoria de la gente es una recomendación; una regla que aplica el sistema es un control."
+  ],
+  "Ejemplo práctico": [
+   "La regla se escribe en Python como datos, no como texto en un PDF. Un diccionario dice qué niveles puede recibir cada destino: la IA externa, público e interno; el modelo propio, también lo confidencial. La función «permitido» responde una sola pregunta, y en su línea nueve, si llega un nivel o un destino que la política no conoce, la respuesta es no. Ante la duda, se cierra la puerta.",
+   "El filtro es otra función. Recibe los fragmentos que trajo la búsqueda, cada uno con su documento y su nivel, y el destino al que se van a mandar. Los que pasan van al contexto del modelo; los que no se apartan, y se guarda de qué documento eran para avisarle a la persona. Se llama siempre justo antes de armar el prompt.",
+   "La prueba usa el caso de Nortera: dos fragmentos del contrato, confidencial, y uno de la política de compras, interna, y se pide el contexto para los dos destinos. Hacia la IA externa sale un solo fragmento, el de la política; el contrato queda retenido, y con esa lista el asistente puede ser honesto: encontró información en un documento confidencial que no puede usar con este modelo. Hacia el modelo propio pasan los tres. La diferencia la decide la política, no la persona."
+  ],
+  "En resumen": [
+   "Cada documento lleva un nivel de reserva: público, interno o confidencial. Cada espacio enciende solo las capacidades que su caso necesita. El servidor filtra por nivel en cada consulta, y lo confidencial va a un modelo propio o no llega a ninguna IA externa."
+  ]
+ },
+ "deepen": {
+  "Niveles de reserva": [
+   "Clasificar con un ejemplo concreto ayuda. Una tabla de tarifas de Transportes Andes: ¿qué pasaría si la viera un competidor? Podría ofrecer un precio apenas menor y quitarle el proveedor a Nortera, y eso es daño económico, así que es confidencial. Un manual de uso de montacargas: su filtración no perjudica a nadie, pero tampoco hay por qué publicarlo, así que es interno. La pregunta útil no es si el documento parece importante, sino qué consecuencia concreta tendría que saliera de la empresa."
+  ],
+  "Capacidades por espacio": [
+   "La frase de que la pregunta también sale merece un ejemplo. Si en el espacio de finanzas alguien pregunta «¿es razonable pagarle a Transportes Andes este monto por caja?» y la web está encendida, el agente podría buscar en internet una consulta que combina el nombre del proveedor y la cifra. Esa búsqueda ya revela a un tercero la relación comercial y el precio, aunque ningún documento haya salido. Por eso finanzas tiene la web apagada: no por desconfiar del buscador, sino porque la pregunta misma contiene información confidencial."
+  ],
+  "Lo confidencial no sale": [
+   "Fíjate en el aviso que da el asistente cuando retiene fragmentos. Sin él, la analista recibiría una respuesta basada solo en la política de compras y podría pensar que el contrato no dice nada sobre el monto. Con el aviso sabe que hay información relevante en un documento confidencial que este modelo no consultó, y puede pedirla por el camino correcto o usar un modelo propio. Ser honesto sobre lo que no se usó es parte del control, porque evita decisiones tomadas sobre respuestas incompletas."
+  ],
+  "Ejemplo práctico": [
+   "El principio de fallar cerrado se ve con un error típico. Alguien crea un documento y lo etiqueta como «reservado», un nivel que la política no conoce. Con una regla que solo bloquea lo confidencial, ese documento pasaría a la IA externa porque no coincide con nada prohibido. Con «permitido», el nivel desconocido no está en ningún conjunto y la respuesta es no. Lo mismo ocurre si alguien escribe mal el destino. El error se nota como un fragmento retenido de más, que es molesto, en lugar de un contrato enviado afuera, que es grave.",
+   "Tener la política como datos también facilita cambiarla. Si mañana Nortera decide que lo interno no debe ir a ninguna IA externa, basta con quitar «interno» del conjunto de «ia_externa». No hay que buscar condiciones repartidas por el código ni actualizar un PDF que nadie relee: el filtro aplica la regla nueva en la siguiente consulta. Y como la política es un archivo, cada cambio queda en el historial con quién lo hizo y cuándo."
+  ]
+ },
+ "diagrams": {
+  "Lo confidencial no sale": [
+   {
+    "title": "La consulta de la analista, paso a paso",
+    "caption": "El contrato nunca llega a la IA externa y la analista sabe que quedó fuera.",
+    "mermaid": "sequenceDiagram\nparticipant U as Analista\nparticipant S as Servidor\nparticipant B as Búsqueda\nparticipant X as IA externa\nU->>S: cuánto pagamos a Transportes Andes\nS->>B: busca fragmentos relevantes\nB-->>S: 2 del contrato y 3 de la política\nS->>S: filtro por nivel retiene lo confidencial\nS->>X: pregunta más 3 fragmentos internos\nX-->>S: respuesta con citas de la política\nS-->>U: respuesta y aviso de documento no consultado"
+   }
+  ],
+  "Niveles de reserva": [
+   {
+    "title": "¿Qué nivel le pongo a este documento?",
+    "caption": "Si nadie lo clasifica, cae en interno, nunca en público.",
+    "mermaid": "flowchart TD\nA[\"Documento nuevo\"] --> B{\"¿Ya está publicado o se puede publicar?\"}\nB -->|\"sí\"| P[\"Público\"]\nB -->|\"no\"| C{\"¿Su filtración tendría consecuencias legales o económicas?\"}\nC -->|\"sí\"| F[\"Confidencial\"]\nC -->|\"no\"| I[\"Interno\"]\nB -->|\"nadie lo clasificó\"| I"
+   }
+  ],
+  "Capacidades por espacio": [
+   {
+    "title": "¿Enciendo esta capacidad en el espacio?",
+    "caption": "Todo empieza apagado y se enciende solo con un caso concreto.",
+    "mermaid": "flowchart TD\nA[\"Capacidad apagada<br/>web, MCP o exportar\"] --> B{\"¿Hay un caso concreto que la necesite?\"}\nB -->|\"no\"| Z[\"Sigue apagada\"]\nB -->|\"sí\"| C{\"¿El espacio guarda confidencial?\"}\nC -->|\"sí\"| D{\"¿Las preguntas o datos revelarían algo al salir?\"}\nD -->|\"sí\"| Z\nD -->|\"no\"| E[\"Encender y revisar al cambiar el equipo\"]\nC -->|\"no\"| E"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Política solo en un PDF",
+   "text": "Escribir la regla en un documento y esperar que la gente la recuerde. Una regla que no aplica el servidor es una recomendación."
+  },
+  {
+   "title": "Fallar abierto",
+   "text": "Bloquear solo lo confidencial y dejar pasar todo lo demás. Un nivel mal escrito o desconocido terminaría en la IA externa; lo correcto es permitir solo lo que la política nombra."
+  },
+  {
+   "title": "Demasiados niveles",
+   "text": "Con siete categorías la gente duda y todo cae en el nivel del medio. Tres o cuatro bien definidos funcionan mejor."
+  },
+  {
+   "title": "Olvidar que la pregunta sale",
+   "text": "Apagar la exportación pero dejar la web encendida en finanzas. Una búsqueda con proveedor y monto ya cuenta algo hacia afuera."
+  },
+  {
+   "title": "Retener sin avisar",
+   "text": "Quitar fragmentos confidenciales en silencio produce respuestas incompletas que parecen completas. Di qué documentos no se consultaron."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Ejecuta la demo y cambia la política",
+   "text": "Corre «demo.py» y luego quita «interno» del conjunto de «ia_externa» en «politica.py». Al repetir, hacia la IA externa deberían salir cero fragmentos y la lista de retenidos debería incluir la política de compras."
+  },
+  {
+   "title": "Prueba un nivel desconocido",
+   "text": "Agrega a la lista de fragmentos uno con nivel «reservado» y otro con destino mal escrito, por ejemplo «ia_extrena». Comprueba que en ambos casos el fragmento queda retenido: así se ve el principio de fallar cerrado."
+  },
+  {
+   "title": "Clasifica tus documentos",
+   "text": "Toma diez documentos reales de tu trabajo y clasifícalos con el árbol de decisión en público, interno o confidencial. Para cada confidencial, escribe en una frase qué consecuencia tendría su filtración; si no puedes escribirla, probablemente es interno."
+  }
+ ],
+ "image": {
+  "prompt": "Documents travel on a gentle conveyor toward an open window; a calm mechanical gate reads a colored tab on each sheet, letting sage and sand pages out the window while brick red pages are diverted into a sturdy inner vault. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Documentos en una cinta pasan por una compuerta que deja salir por la ventana los de pestaña clara y desvía a una bóveda interna los de pestaña roja."
+ }
+}

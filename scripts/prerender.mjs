@@ -11,7 +11,7 @@ if (!template.includes("<!--app-->") || !template.includes("<!--head-->")) {
   console.error("dist/index.html sin los marcadores <!--app--> / <!--head-->: ¿ya se pre-renderizó?");
   process.exit(1);
 }
-const { render, allRoutes, site } = await import(pathToFileURL(path.join(root, "dist-ssr/entry-server.js")).href);
+const { render, allRoutes, appRoutes, site } = await import(pathToFileURL(path.join(root, "dist-ssr/entry-server.js")).href);
 
 const page = (url) => {
   const { html, head } = render(url);
@@ -19,7 +19,7 @@ const page = (url) => {
 };
 
 const routes = allRoutes();
-for (const url of routes) {
+for (const url of [...routes, ...appRoutes()]) {
   // `rutas/x.html`: Vercel (cleanUrls) and `vite preview` both serve it at /rutas/x.
   const file = url === "/" ? path.join(dist, "index.html") : path.join(dist, `${url.slice(1)}.html`);
   fs.mkdirSync(path.dirname(file), { recursive: true });

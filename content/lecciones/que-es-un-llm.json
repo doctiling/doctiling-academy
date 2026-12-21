@@ -1,0 +1,849 @@
+{
+ "id": "que-es-un-llm",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 47,
+    "title": "El siguiente token"
+   },
+   {
+    "t": 121,
+    "title": "Conocimiento congelado"
+   },
+   {
+    "t": 169,
+    "title": "Fluidez no es verdad"
+   },
+   {
+    "t": 213,
+    "title": "Demo"
+   },
+   {
+    "t": 284,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 301,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.2,
+    "text": "En este tutorial vamos a ver qué es un modelo de lenguaje, un LLM, por dentro: qué hace exactamente cuando te responde, de dónde sale lo que sabe, y por qué una respuesta muy bien escrita puede estar equivocada."
+   },
+   {
+    "t": 13.4,
+    "text": "Empecemos con una prueba real."
+   },
+   {
+    "t": 15.2,
+    "text": "Le dimos a un modelo pequeño y abierto este comienzo: según el contrato de Nortera Logística con Transportes Andinos, la tarifa por kilómetro es de."
+   },
+   {
+    "t": 24.2,
+    "text": "Ese contrato no existe."
+   },
+   {
+    "t": 25.6,
+    "text": "Y aun así, el modelo completó sin dudar: mil quinientos pesos."
+   },
+   {
+    "t": 29.5,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 30.5,
+    "text": "Primero, cómo genera texto un modelo, token a token."
+   },
+   {
+    "t": 34,
+    "text": "Segundo, de dónde sale lo que sabe y por qué está congelado."
+   },
+   {
+    "t": 38,
+    "text": "Tercero, por qué fluidez no es verdad, y cómo se corrige dándole fuentes."
+   },
+   {
+    "t": 42.9,
+    "text": "Luego una demo en Python, y al final cómo lo hace Doctiling."
+   },
+   {
+    "t": 47.2,
+    "text": "Vamos con el primer paso."
+   },
+   {
+    "t": 48.6,
+    "text": "Un LLM hace, en esencia, una sola cosa: dado un texto, calcula qué fragmento es más probable que venga después."
+   },
+   {
+    "t": 55.1,
+    "text": "A esos fragmentos se les llama tokens, y pueden ser una palabra o un pedazo de palabra."
+   },
+   {
+    "t": 60.9,
+    "text": "Míralo como un ciclo."
+   },
+   {
+    "t": 62.2,
+    "text": "Entra el texto hasta ahora: el plazo para pagar la factura es de treinta."
+   },
+   {
+    "t": 66.6,
+    "text": "El modelo lo lee completo y produce una probabilidad para cada token posible de su vocabulario."
+   },
+   {
+    "t": 73,
+    "text": "Se elige uno, en este caso días, se añade al texto, y el ciclo vuelve a empezar con el texto un poco más largo."
+   },
+   {
+    "t": 80,
+    "text": "Así, pieza a pieza, sale cada respuesta de un chat de inteligencia artificial."
+   },
+   {
+    "t": 86.5,
+    "text": "Para elegir el token, puedes tomar siempre el más probable: estable, pero repetitivo."
+   },
+   {
+    "t": 91.8,
+    "text": "O puedes sortear según las probabilidades, controlado por un parámetro llamado temperatura."
+   },
+   {
+    "t": 97.4,
+    "text": "Con temperatura baja, casi siempre sale lo más probable; con temperatura alta, el texto varía más."
+   },
+   {
+    "t": 104.4,
+    "text": "La pieza que hace posible todo esto es el Transformer, la arquitectura presentada en dos mil diecisiete en el artículo Attention Is All You Need."
+   },
+   {
+    "t": 112.7,
+    "text": "Su mecanismo de atención permite que, para predecir cada token, el modelo pese todas las palabras anteriores, no solo la última."
+   },
+   {
+    "t": 121.7,
+    "text": "Segundo paso."
+   },
+   {
+    "t": 122.4,
+    "text": "Si el modelo solo predice, ¿de dónde sale lo que parece saber?"
+   },
+   {
+    "t": 126.2,
+    "text": "Del entrenamiento, que explica tanto lo que sabe como lo que nunca va a saber."
+   },
+   {
+    "t": 132,
+    "text": "Durante el entrenamiento, el modelo lee enormes cantidades de texto, libros, páginas web y código, y practica una y otra vez predecir el siguiente token."
+   },
+   {
+    "t": 142.2,
+    "text": "Cada error ajusta sus parámetros."
+   },
+   {
+    "t": 144.4,
+    "text": "Al terminar, lo aprendido queda fijo en ellos."
+   },
+   {
+    "t": 147.5,
+    "text": "A partir de ahí, el modelo no aprende nada nuevo por usarlo."
+   },
+   {
+    "t": 152.2,
+    "text": "Eso deja dos huecos."
+   },
+   {
+    "t": 153.5,
+    "text": "Uno, la fecha de corte: lo que pasó después del entrenamiento no lo conoce."
+   },
+   {
+    "t": 158.4,
+    "text": "Y dos, más importante para una empresa: nunca vio tus documentos internos."
+   },
+   {
+    "t": 163.1,
+    "text": "El contrato que Nortera firmó ayer no estaba en ningún texto de entrenamiento."
+   },
+   {
+    "t": 169.1,
+    "text": "Tercer paso."
+   },
+   {
+    "t": 169.9,
+    "text": "Juntemos las dos ideas: el modelo escribe lo más probable y no conoce tus documentos."
+   },
+   {
+    "t": 175.2,
+    "text": "¿Qué pasa cuando le preguntas por ellos?"
+   },
+   {
+    "t": 178.6,
+    "text": "Pasa lo que vimos al inicio."
+   },
+   {
+    "t": 180.4,
+    "text": "Ante la tarifa de un contrato que no existe, lo más probable después de es de es una cifra con su moneda, y eso escribe."
+   },
+   {
+    "t": 187.9,
+    "text": "Ante la política de vacaciones de Nortera, contestó que cada empleado tiene derecho a quince días."
+   },
+   {
+    "t": 194,
+    "text": "Suena razonable."
+   },
+   {
+    "t": 195,
+    "text": "Pero no lo leyó en ninguna parte."
+   },
+   {
+    "t": 197.6,
+    "text": "La solución no es pedirle que recuerde mejor."
+   },
+   {
+    "t": 200.2,
+    "text": "Es cambiarle la tarea."
+   },
+   {
+    "t": 201.5,
+    "text": "Primero buscas en tus documentos los pasajes que responden la pregunta, por ejemplo la cláusula séptima del contrato."
+   },
+   {
+    "t": 208.1,
+    "text": "Luego se los entregas junto con la pregunta, y le pides que responda solo desde ahí."
+   },
+   {
+    "t": 213.8,
+    "text": "Pasemos a la práctica con un modelo abierto pequeño, Qwen dos punto cinco, de quinientos millones de parámetros, y la librería transformers de Hugging Face."
+   },
+   {
+    "t": 222.5,
+    "text": "Este código le pasa un texto y muestra los cinco tokens más probables para continuar."
+   },
+   {
+    "t": 228,
+    "text": "Este es el resultado real."
+   },
+   {
+    "t": 229.7,
+    "text": "Días se lleva el noventa y cinco por ciento."
+   },
+   {
+    "t": 232.5,
+    "text": "La misma palabra sin tilde, el dos por ciento."
+   },
+   {
+    "t": 235.5,
+    "text": "Y años o minutos quedan casi en cero."
+   },
+   {
+    "t": 237.9,
+    "text": "El modelo no sabe cuál es el plazo de tu factura: sabe que después de es de treinta casi siempre viene días."
+   },
+   {
+    "t": 245.8,
+    "text": "Ahora dejamos que genere solo."
+   },
+   {
+    "t": 247.6,
+    "text": "Con do sample en falso, toma siempre el token más probable."
+   },
+   {
+    "t": 251.3,
+    "text": "Le damos el comienzo sobre la tarifa del contrato con Transportes Andinos y le pedimos veinte tokens."
+   },
+   {
+    "t": 258.4,
+    "text": "Y aquí está: mil quinientos pesos, y sigue hablando de una ruta."
+   },
+   {
+    "t": 262.4,
+    "text": "Ninguna de esas cifras existe."
+   },
+   {
+    "t": 264.4,
+    "text": "No es un error del código: el modelo hizo lo que sabe hacer, continuar de la forma más probable."
+   },
+   {
+    "t": 271.4,
+    "text": "La versión correcta cambia el texto que entra."
+   },
+   {
+    "t": 274.2,
+    "text": "Le pasas el pasaje del contrato, le pides responder solo con él, y le das una salida honesta si no encuentra el dato."
+   },
+   {
+    "t": 281.3,
+    "text": "Ese patrón es la base de toda esta ruta."
+   },
+   {
+    "t": 284.7,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 286.3,
+    "text": "Doctiling no le pide al modelo que recuerde: le entrega los pasajes de tus documentos y le pide responder desde ellos."
+   },
+   {
+    "t": 293.4,
+    "text": "El modelo pone la redacción; tus documentos ponen los hechos."
+   },
+   {
+    "t": 297,
+    "text": "Y si la respuesta no está en tus fuentes, lo dice."
+   },
+   {
+    "t": 301.3,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 303.3,
+    "text": "¿Por qué un LLM no sabe lo que dice el contrato que firmaste ayer?"
+   },
+   {
+    "t": 307.4,
+    "text": "¿Porque el contrato es confidencial, porque su conocimiento viene del entrenamiento y no incluye tus documentos, o porque los modelos no leen español?"
+   },
+   {
+    "t": 316.7,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 318.4,
+    "text": "El modelo solo conoce lo que vio al entrenarse."
+   },
+   {
+    "t": 320.9,
+    "text": "Para tus documentos, hay que dárselos como contexto."
+   },
+   {
+    "t": 324.4,
+    "text": "En resumen."
+   },
+   {
+    "t": 325.1,
+    "text": "Un LLM genera texto token a token, eligiendo la continuación más probable."
+   },
+   {
+    "t": 330.3,
+    "text": "Lo que sabe viene de su entrenamiento, con fecha de corte, y no incluye tus documentos."
+   },
+   {
+    "t": 335.7,
+    "text": "Por eso una respuesta fluida puede ser falsa, y para trabajo serio se le dan fuentes."
+   },
+   {
+    "t": 341.9,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 343.1,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: tokens y ventana de contexto."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 8,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 20,
+    "title": "Una pregunta sobre tus datos"
+   },
+   {
+    "t": 29,
+    "title": "No responde de memoria"
+   },
+   {
+    "t": 38,
+    "title": "Los pasos que dio"
+   },
+   {
+    "t": 46,
+    "title": "Los hechos salen del acta"
+   },
+   {
+    "t": 60,
+    "title": "Más de una fuente"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección qué es un LLM, y qué no es."
+   },
+   {
+    "t": 4.7,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 8.8,
+    "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+   },
+   {
+    "t": 20.9,
+    "text": "Le preguntamos al agente algo que ningún modelo sabe de memoria: ¿qué decidió el comité ejecutivo sobre Transportes Andinos?"
+   },
+   {
+    "t": 29.4,
+    "text": "Un modelo de lenguaje, por sí solo, no conoce las actas de tu empresa."
+   },
+   {
+    "t": 33.8,
+    "text": "Por eso Doctiling no le pide que recuerde: primero busca en tus documentos."
+   },
+   {
+    "t": 38.8,
+    "text": "Arriba de la respuesta ves los pasos: buscó en la base de conocimiento y luego leyó el acta del comité ejecutivo de noviembre."
+   },
+   {
+    "t": 46.6,
+    "text": "Según el acta, el comité anotó siete entregas tarde en la ruta Funza Cali, y decidió pedir a compras revisar la cláusula nueve del contrato, y preparar el aviso de terminación si en diciembre hay más de dos retrasos."
+   },
+   {
+    "t": 60.3,
+    "text": "Al pasar sobre la cita, aparece una lista con dos fuentes: dos pasajes de la sección Desempeño de transportadores."
+   },
+   {
+    "t": 67.9,
+    "text": "La cita puede tener más de una fuente; eliges cuál abrir."
+   },
+   {
+    "t": 72.1,
+    "text": "Así trabaja un modelo de lenguaje dentro de Doctiling: el modelo pone la redacción, y tus documentos ponen los hechos."
+   },
+   {
+    "t": 80.1,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "Un modelo de lenguaje, o LLM, puede responder con un texto impecable y, aun así, estar equivocado. Para usarlo bien en una empresa conviene entender qué hace exactamente cuando te responde y de dónde sale lo que parece saber.",
+  "En esta lección verás cómo genera texto un modelo token a token, por qué su conocimiento está congelado en el momento del entrenamiento, por qué la fluidez no equivale a verdad y cómo se corrige ese problema entregándole fuentes."
+ ],
+ "image": {
+  "src": "/img/lecciones/que-es-un-llm.webp",
+  "alt": "Una máquina arma una frase con fichas mientras un archivo sellado de libros queda detrás y una pila de documentos nuevos permanece sin tocar."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 13,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«…la tarifa por kilómetro es de 1.500 pesos»",
+     "text": "El contrato no existe. El modelo no lo sabe, y completa igual, con total fluidez.",
+     "example": "Salida real de un modelo abierto pequeño; la verás en la demo."
+    }
+   ],
+   "text": [
+    "Una prueba real lo muestra mejor que cualquier definición. A un modelo pequeño y abierto se le dio este comienzo: «según el contrato de Nortera Logística con Transportes Andinos, la tarifa por kilómetro es de». Ese contrato no existe. Aun así, el modelo completó la frase sin dudar: 1.500 pesos.",
+    "Para entender por qué ocurre, hay que recorrer tres ideas: cómo genera texto un modelo, de dónde sale lo que sabe y por qué ese conocimiento está congelado, y por qué un texto fluido no es necesariamente verdadero. Con eso claro, la solución, darle fuentes, resulta casi obvia."
+   ]
+  },
+  {
+   "title": "El siguiente token",
+   "t": 47,
+   "intro": "Dado un texto, calcular qué fragmento es más probable que venga después.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "El ciclo de generación",
+     "caption": "Una respuesta de 200 palabras son cientos de vueltas de este ciclo.",
+     "mermaid": "flowchart LR\n  n0([\"Texto hasta ahora<br/>«El plazo para pagar la factura es de 30»\"])\n  n1(\"Modelo<br/>lee todo el texto\")\n  n2[\"Probabilidades<br/>días 0,95 · dias 0,02 · años 0,00\"]\n  n3[\"Elegir un token<br/>«días»\"]\n  n4[\"Se añade al texto<br/>y se repite el ciclo\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3\n  n3 --> n4\n  n4 --> n0",
+     "nodes": [
+      {
+       "label": "Texto hasta ahora",
+       "sub": "«El plazo para pagar la factura es de 30»"
+      },
+      {
+       "label": "Modelo",
+       "sub": "lee todo el texto"
+      },
+      {
+       "label": "Probabilidades",
+       "sub": "días 0,95 · dias 0,02 · años 0,00"
+      },
+      {
+       "label": "Elegir un token",
+       "sub": "«días»"
+      },
+      {
+       "label": "Se añade al texto",
+       "sub": "y se repite el ciclo"
+      }
+     ],
+     "links": [
+      {
+       "from": "Texto hasta ahora",
+       "to": "Modelo",
+       "label": ""
+      },
+      {
+       "from": "Modelo",
+       "to": "Probabilidades",
+       "label": ""
+      },
+      {
+       "from": "Probabilidades",
+       "to": "Elegir un token",
+       "label": ""
+      },
+      {
+       "from": "Elegir un token",
+       "to": "Se añade al texto",
+       "label": ""
+      },
+      {
+       "from": "Se añade al texto",
+       "to": "Texto hasta ahora",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Cómo se elige el token",
+     "items": [
+      {
+       "k": "El más probable",
+       "v": "misma entrada, misma salida. Estable, pero repetitivo."
+      },
+      {
+       "k": "Sorteo con temperatura",
+       "v": "baja, casi siempre lo más probable; alta, más variación."
+      },
+      {
+       "k": "Ninguna opción consulta hechos",
+       "v": "solo eligen entre continuaciones probables."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "definition",
+     "kicker": "La arquitectura",
+     "term": "Transformer",
+     "text": "La atención deja que cada predicción tenga en cuenta todo el texto anterior, no solo la última palabra.",
+     "example": "Vaswani y otros, «Attention Is All You Need», 2017 · arxiv.org/abs/1706.03762"
+    },
+    {
+     "type": "mermaid",
+     "title": "Cómo se elige el siguiente token",
+     "caption": "Mira que todas las ramas terminan en el mismo lugar: ninguna consulta un documento.",
+     "code": "flowchart TD\nA[\"Probabilidades del siguiente token<br/>días 0,95 · dias 0,02 · años 0,00\"] --> B{\"¿Cómo se elige?\"}\nB -->|\"do_sample en False\"| C[\"Siempre el más probable<br/>«días»\"]\nB -->|\"sorteo\"| D{\"Temperatura\"}\nD -->|\"baja\"| E[\"Casi siempre «días»\"]\nD -->|\"alta\"| F[\"A veces «dias» u otra opción\"]\nC --> G[\"Ninguna opción consulta el contrato\"]\nE --> G\nF --> G"
+    }
+   ],
+   "text": [
+    "En esencia, un LLM hace una sola cosa: dado un texto, calcula qué fragmento es más probable que venga después. A esos fragmentos se les llama tokens, y pueden ser una palabra completa o un pedazo de palabra.",
+    "El proceso funciona como un ciclo. Entra el texto escrito hasta el momento, por ejemplo «el plazo para pagar la factura es de 30». El modelo lo lee completo y produce una probabilidad para cada token posible de su vocabulario. Se elige uno, en este caso «días», se añade al texto y el ciclo vuelve a empezar con un texto un poco más largo. Así, pieza a pieza, se construye cada respuesta de un chat de inteligencia artificial.",
+    "Para elegir el token hay dos estrategias. Puedes tomar siempre el más probable, lo que da un resultado estable pero repetitivo, o puedes sortear según las probabilidades, controlado por un parámetro llamado temperatura. Con temperatura baja casi siempre sale lo más probable; con temperatura alta, el texto varía más.",
+    "La pieza que hace posible todo esto es el Transformer, la arquitectura presentada en 2017 en el artículo «Attention Is All You Need». Su mecanismo de atención permite que, para predecir cada token, el modelo pese todas las palabras anteriores y no solo la última.",
+    "Recorre el ejemplo del video como lo haría el modelo. Entra «el plazo para pagar la factura es de 30». El modelo devuelve una probabilidad para cada token de su vocabulario: «días» recibe 0,95, «dias» sin tilde 0,02 y «años» casi 0. Si eliges siempre el más probable, sale «días»; si sorteas, de vez en cuando podría salir «dias» y casi nunca «años». Después, «días» se pega al texto y la siguiente vuelta empieza con una frase un poco más larga, que se vuelve a leer completa. En ningún punto del ciclo se comprueba si 30 días es el plazo real de esa factura.",
+    "En un sistema que responde sobre documentos, la temperatura es una decisión de diseño. Para redactar ideas o variantes de un correo, algo de variación ayuda. Para extraer un plazo o una cifra de un contrato conviene una temperatura baja, porque quieres que la misma pregunta con los mismos pasajes dé la misma respuesta. Pero bajar la temperatura no vuelve verdadero al modelo: solo lo vuelve consistente. Un modelo consistente y sin fuentes puede repetir el mismo dato inventado una y otra vez, como hizo con los 1.500 pesos."
+   ]
+  },
+  {
+   "title": "Conocimiento congelado",
+   "t": 121,
+   "intro": "Lo que sabe viene de su entrenamiento, con una fecha de corte.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Lo que nunca vio",
+     "caption": "No es un problema de inteligencia: esos datos nunca estuvieron ahí.",
+     "mermaid": "flowchart LR\n  n0[\"Texto de entrenamiento<br/>libros, web, código… hasta una fecha\"]\n  n1[\"Entrenamiento<br/>predecir el siguiente token, miles de millones de veces\"]\n  n2(\"Modelo congelado<br/>lo aprendido queda fijo en sus parámetros\")\n  n3[\"Tus documentos<br/>el contrato que firmaste ayer: nunca lo vio\"]\n  n0 --> n1\n  n1 --> n2",
+     "nodes": [
+      {
+       "label": "Texto de entrenamiento",
+       "sub": "libros, web, código… hasta una fecha"
+      },
+      {
+       "label": "Entrenamiento",
+       "sub": "predecir el siguiente token, miles de millones de veces"
+      },
+      {
+       "label": "Modelo congelado",
+       "sub": "lo aprendido queda fijo en sus parámetros"
+      },
+      {
+       "label": "Tus documentos",
+       "sub": "el contrato que firmaste ayer: nunca lo vio"
+      }
+     ],
+     "links": [
+      {
+       "from": "Texto de entrenamiento",
+       "to": "Entrenamiento",
+       "label": ""
+      },
+      {
+       "from": "Entrenamiento",
+       "to": "Modelo congelado",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "mermaid",
+     "title": "Qué aporta cada parte",
+     "caption": "Fíjate en que los hechos de Nortera solo pueden llegar por el texto de cada llamada.",
+     "code": "flowchart LR\nA[\"Parámetros del modelo<br/>fijos desde el entrenamiento\"] -->|\"aporta\"| C[\"Redacción y lenguaje\"]\nB[\"Texto de cada llamada<br/>pregunta + pasajes\"] -->|\"aporta\"| D[\"Hechos de Nortera\"]\nC --> E[\"Respuesta\"]\nD --> E"
+    }
+   ],
+   "text": [
+    "Si el modelo solo predice, cabe preguntarse de dónde sale lo que parece saber. La respuesta está en el entrenamiento, que explica tanto lo que sabe como lo que nunca va a saber. Durante el entrenamiento, el modelo lee enormes cantidades de texto, como libros, páginas web y código, y practica una y otra vez la tarea de predecir el siguiente token. Cada error ajusta sus parámetros. Al terminar, lo aprendido queda fijo en ellos, y a partir de ese momento el modelo no aprende nada nuevo por el hecho de usarlo.",
+    "Eso deja dos huecos. El primero es la fecha de corte: lo que pasó después del entrenamiento, el modelo no lo conoce. El segundo es más importante para una empresa: el modelo nunca vio tus documentos internos. El contrato que Nortera firmó ayer no estaba en ningún texto de entrenamiento.",
+    "Conviene distinguir dos cosas que a menudo se confunden: lo que el modelo sabe y lo que lee en el momento de responder. Lo primero está en sus parámetros y no cambia al usarlo. Lo segundo es el texto que le entregas en cada llamada: la pregunta, las instrucciones y los pasajes. Si un chat parece recordar lo que dijiste antes, no aprendió nada: la aplicación le vuelve a entregar el historial como texto. Por eso, para que trabaje con el contrato de Nortera, el camino no es esperar que lo aprenda, sino ponerlo delante en cada pregunta.",
+    "Hay un caso límite que engaña: los documentos públicos que sí pudieron estar en el entrenamiento, como una norma antigua. El modelo puede citarla con soltura, pero no sabes qué versión vio ni si cambió después de la fecha de corte. Una norma reformada seguirá apareciendo en su forma vieja, con el mismo tono seguro. Para trabajo serio, incluso con información pública, la regla es la misma: dale el texto vigente y pídele que responda desde él."
+   ]
+  },
+  {
+   "title": "Fluidez no es verdad",
+   "t": 169,
+   "intro": "Una respuesta bien escrita puede estar equivocada.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "Fluido no significa verdadero",
+     "left": {
+      "title": "Lo que escribe",
+      "items": [
+       "«1.500 pesos por kilómetro»",
+       "«15 días de vacaciones»",
+       "Tono seguro, sin dudas"
+      ]
+     },
+     "right": {
+      "title": "De dónde sale",
+      "items": [
+       "De lo que suele seguir a «es de»",
+       "De textos parecidos que leyó",
+       "De ningún documento de Nortera"
+      ]
+     },
+     "win": "",
+     "verdict": "El modelo no distingue entre lo que sabe y lo que solo suena bien."
+    },
+    {
+     "type": "diagram",
+     "title": "Darle fuentes en vez de pedirle memoria",
+     "caption": "El modelo pone la redacción; los documentos ponen los hechos.",
+     "mermaid": "flowchart LR\n  n0([\"Pregunta<br/>«¿tarifa con Transportes Andinos?»\"])\n  n1[\"Tus documentos<br/>se buscan los pasajes\"]\n  n2[\"Pasajes + pregunta<br/>cláusula séptima del contrato\"]\n  n3(\"Modelo<br/>redacta desde los pasajes\")\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿tarifa con Transportes Andinos?»"
+      },
+      {
+       "label": "Tus documentos",
+       "sub": "se buscan los pasajes"
+      },
+      {
+       "label": "Pasajes + pregunta",
+       "sub": "cláusula séptima del contrato"
+      },
+      {
+       "label": "Modelo",
+       "sub": "redacta desde los pasajes"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Tus documentos",
+       "label": ""
+      },
+      {
+       "from": "Tus documentos",
+       "to": "Pasajes + pregunta",
+       "label": ""
+      },
+      {
+       "from": "Pasajes + pregunta",
+       "to": "Modelo",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "mermaid",
+     "title": "La misma pregunta, con fuente",
+     "caption": "Observa que el sistema busca antes de que el modelo escriba, y que la respuesta honesta admite que falta la cifra.",
+     "code": "sequenceDiagram\nparticipant U as Usuario\nparticipant S as Sistema\nparticipant D as Documentos\nparticipant M as Modelo\nU->>S: ¿Cuál es la tarifa por kilómetro con Transportes Andinos?\nS->>D: Buscar pasajes sobre la tarifa\nD-->>S: Cláusula séptima del contrato\nS->>M: Pasaje, pregunta y la regla de responder solo desde ahí\nM-->>S: El pasaje no da la cifra, solo el ajuste anual por IPC\nS-->>U: Respuesta honesta con su fuente"
+    }
+   ],
+   "text": [
+    "Al juntar las dos ideas anteriores aparece el problema. El modelo escribe lo más probable y no conoce tus documentos, de modo que, cuando le preguntas por ellos, responde con lo que suena plausible. Es lo que ocurrió al inicio. Ante la tarifa de un contrato inexistente, lo más probable después de «es de» es una cifra con su moneda, y eso fue lo que escribió. Ante la pregunta por la política de vacaciones de Nortera, contestó que cada empleado tiene derecho a 15 días. Suena razonable, pero no lo leyó en ninguna parte.",
+    "La solución no es pedirle que recuerde mejor, sino cambiarle la tarea. Primero buscas en tus documentos los pasajes que responden la pregunta, por ejemplo la cláusula séptima del contrato. Luego se los entregas junto con la pregunta y le pides que responda solo a partir de ellos.",
+    "La cifra inventada suena convincente porque el modelo aprendió, de enormes cantidades de texto, cómo se ve una tarifa, una cláusula o una política, y reproduce ese formato a la perfección. El formato es lo que hace creíble un dato para quien lee rápido: una cifra con su moneda, un número de días, una referencia a una cláusula. Todo tiene la forma correcta; lo que no tiene es un origen. Por eso, al revisar una respuesta, la pregunta útil no es si suena bien, sino de qué pasaje sale.",
+    "Cambiar la tarea también cambia qué significa una buena respuesta. Con fuentes, el modelo puede hacer tres cosas correctas: responder con el dato del pasaje, combinar dos pasajes o decir que el dato no está. La tercera es la que más se olvida. En la demo, la cláusula séptima explica que la tarifa se ajusta cada enero según el IPC, pero no da la cifra. Una respuesta correcta lo dice así, en vez de rellenar el hueco con un número plausible."
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 213,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: ver las probabilidades",
+     "lang": "python",
+     "file": "siguiente.py",
+     "code": "from transformers import AutoTokenizer, AutoModelForCausalLM\nimport torch\n\nnombre = \"Qwen/Qwen2.5-0.5B\"\ntok = AutoTokenizer.from_pretrained(nombre)\nmodelo = AutoModelForCausalLM.from_pretrained(nombre)\n\ntexto = \"El plazo para pagar la factura es de 30\"\nids = tok(texto, return_tensors=\"pt\").input_ids\nwith torch.no_grad():\n    logits = modelo(ids).logits[0, -1]\ntop = torch.topk(torch.softmax(logits, dim=-1), 5)\nfor p, i in zip(top.values, top.indices):\n    print(f\"{tok.decode(i)!r:>12} {p:.2f}\")",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python siguiente.py",
+      "     ' días' 0.95",
+      "     ' dias' 0.02",
+      "     ' años' 0.00",
+      "  ' minutos' 0.00",
+      "      ' día' 0.00"
+     ],
+     "caption": "Salida real con Qwen2.5-0.5B; otro modelo da otras cifras."
+    },
+    {
+     "type": "code",
+     "title": "Dejar que complete",
+     "lang": "python",
+     "file": "siguiente.py",
+     "code": "texto = (\"Según el contrato de Nortera Logística con \"\n         \"Transportes Andinos, la tarifa por kilómetro es de\")\nids = tok(texto, return_tensors=\"pt\").input_ids\nout = modelo.generate(ids, max_new_tokens=20, do_sample=False)\nprint(tok.decode(out[0][ids.shape[1]:]))",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python siguiente.py",
+      " 1.500 pesos, y el precio por kilómetro de la ruta de N"
+     ],
+     "caption": "Salida real: una cifra inventada, escrita con total naturalidad."
+    },
+    {
+     "type": "code",
+     "title": "La misma pregunta, con fuente",
+     "lang": "text",
+     "file": "instrucciones.txt",
+     "code": "Responde SOLO con el contexto. Si el dato no está,\ndi «No lo encuentro en los documentos».\n\nContexto:\n[Contrato Transportes Andinos, cláusula séptima]\nLas tarifas por kilómetro se ajustarán una vez al año,\nen enero, según la variación del IPC del año anterior.\n\nPregunta: ¿cuál es la tarifa por kilómetro?",
+     "caption": "Aquí la respuesta correcta es: el pasaje no da la cifra."
+    }
+   ],
+   "text": [
+    "La demostración usa un modelo abierto pequeño, Qwen2.5 de 500 millones de parámetros, con la librería transformers de Hugging Face. El primer fragmento de código le pasa un texto al modelo y muestra los cinco tokens más probables para continuarlo.",
+    "El resultado real es revelador. «Días» se lleva el 95 % de la probabilidad; la misma palabra sin tilde, el 2 %; y «años» o «minutos» quedan casi en cero. El modelo no sabe cuál es el plazo de tu factura: sabe que después de «es de 30» casi siempre viene «días».",
+    "Después se le deja generar solo, con «do_sample» en False para que tome siempre el token más probable. Se le da el comienzo sobre la tarifa del contrato con Transportes Andinos y se le piden 20 tokens. La salida es «1.500 pesos», y el texto sigue hablando de una ruta. Ninguna de esas cifras existe. No es un error del código: el modelo hizo lo que sabe hacer, continuar de la forma más probable.",
+    "La versión correcta cambia el texto que entra. Le pasas el pasaje del contrato, le pides responder solo con él y le das una salida honesta para cuando no encuentre el dato. Ese patrón es la base de toda esta ruta de aprendizaje.",
+    "Si repites la demo, fíjate en dos detalles del código. El primero es «logits[0, -1]»: el modelo produce puntajes para cada posición del texto, pero solo interesa la última, porque es la que predice lo que viene. El segundo es «softmax», que convierte esos puntajes en probabilidades que suman 1; con «topk» te quedas con las 5 más altas. Si cambias la frase de entrada, por ejemplo quitando el 30, verás que la probabilidad se reparte entre más opciones. El modelo está menos seguro, pero igual elige una y sigue escribiendo."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 324,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Un LLM predice el siguiente token, una y otra vez",
+      "Su conocimiento está congelado: fecha de corte y sin tus documentos",
+      "Fluidez no es verdad: puede inventar con total seguridad",
+      "Para trabajo serio, se le dan los pasajes como fuente"
+     ]
+    }
+   ],
+   "text": [
+    "Un LLM genera texto token a token, eligiendo la continuación más probable. Lo que sabe viene de su entrenamiento, tiene fecha de corte y no incluye tus documentos. Por eso una respuesta fluida puede ser falsa, y para trabajo serio hay que darle fuentes."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Usarlo como base de datos",
+   "text": "Preguntarle una tarifa o un plazo interno y copiar la respuesta. El modelo no consulta nada: completa lo más probable, exista o no el dato."
+  },
+  {
+   "title": "Creer que sin sorteo es exacto",
+   "text": "Con «do_sample» en False la salida es estable, no verdadera. El mismo dato inventado sale igual cada vez, lo que lo hace aún más creíble."
+  },
+  {
+   "title": "Pensar que aprende al usarlo",
+   "text": "Corregirle un dato en una conversación no cambia sus parámetros. En la siguiente, sin ese texto delante, vuelve a equivocarse."
+  },
+  {
+   "title": "Pedir fuentes sin darlas",
+   "text": "Escribir «cita tu fuente» sin entregarle pasajes invita a que invente también la referencia, con el mismo formato convincente."
+  },
+  {
+   "title": "No dejar una salida honesta",
+   "text": "Si las instrucciones no dicen qué responder cuando el dato falta, el modelo tiende a rellenar el hueco con algo plausible."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Quita pistas al contexto",
+   "text": "En siguiente.py prueba «El plazo para pagar la factura es de» sin el 30, y luego «La factura vence el». Observa cómo la probabilidad se reparte entre más tokens cuando el texto da menos pistas, y que aun así el modelo siempre tiene un favorito."
+  },
+  {
+   "title": "Activa el sorteo",
+   "text": "En la generación cambia «do_sample» a True y prueba una temperatura baja y otra alta, varias veces cada una. Verás que con la alta el texto cambia más entre ejecuciones, pero en ninguna aparece la tarifa real, porque no existe en lo que el modelo leyó."
+  },
+  {
+   "title": "Prueba la instrucción con fuente",
+   "text": "Copia instrucciones.txt en cualquier modelo abierto que tengas a mano. Primero pregunta tal cual: la respuesta correcta es que el pasaje no da la cifra. Después agrega al pasaje una tarifa ficticia y repite: el modelo debería responderla y señalar la cláusula."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 8,
+   "title": "Una base de ejemplo",
+   "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+  },
+  {
+   "t": 20,
+   "title": "Una pregunta sobre tus datos",
+   "text": "Le preguntamos al agente algo que ningún modelo sabe de memoria: ¿qué decidió el comité ejecutivo sobre Transportes Andinos?"
+  },
+  {
+   "t": 29,
+   "title": "No responde de memoria",
+   "text": "Un modelo de lenguaje, por sí solo, no conoce las actas de tu empresa. Por eso Doctiling no le pide que recuerde: primero busca en tus documentos."
+  },
+  {
+   "t": 38,
+   "title": "Los pasos que dio",
+   "text": "Arriba de la respuesta ves los pasos: buscó en la base de conocimiento y luego leyó el acta del comité ejecutivo de noviembre."
+  },
+  {
+   "t": 46,
+   "title": "Los hechos salen del acta",
+   "text": "Según el acta, el comité anotó siete entregas tarde en la ruta Funza Cali, y decidió pedir a compras revisar la cláusula nueve del contrato, y preparar el aviso de terminación si en diciembre hay más de dos retrasos."
+  },
+  {
+   "t": 60,
+   "title": "Más de una fuente",
+   "text": "Al pasar sobre la cita, aparece una lista con dos fuentes: dos pasajes de la sección Desempeño de transportadores. La cita puede tener más de una fuente; eliges cuál abrir."
+  }
+ ]
+}

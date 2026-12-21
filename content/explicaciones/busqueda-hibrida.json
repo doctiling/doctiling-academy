@@ -1,0 +1,119 @@
+{
+ "id": "busqueda-hibrida",
+ "intro": [
+  "La búsqueda por palabras, con BM25, y la búsqueda por significado, con embeddings, fallan en lugares distintos. Por eso, en lugar de elegir una, los buscadores serios combinan las dos.",
+  "En esta lección ves por qué ninguna basta sola, cómo se fusionan sus resultados en un solo ranking y cómo programarlo tú mismo en Python."
+ ],
+ "sections": {
+  "El problema": [
+   "En una misma mañana en Nortera Logística, alguien de recursos humanos busca la resolución 2024-117 y un conductor pregunta cómo pide sus días libres. La búsqueda por palabras encuentra la resolución al instante, pero no sabe que días libres y vacaciones son lo mismo. La búsqueda vectorial entiende la segunda pregunta, pero con el código se pierde entre resoluciones parecidas.",
+   "Para resolver ambos casos con un solo buscador necesitas saber cuándo gana cada búsqueda, cómo es la arquitectura de una búsqueda híbrida y, sobre todo, cómo fusionar dos rankings que hablan idiomas distintos."
+  ],
+  "Cuándo gana cada una": [
+   "Antes de combinar conviene tener claro qué aporta cada búsqueda. No es que una sea moderna y la otra antigua: miran el texto de formas distintas, y por eso fallan en lugares distintos.",
+   "Los códigos, como una resolución o una factura, son terreno de BM25: o coinciden o no. Las preguntas en lenguaje natural, como «multas por entregar tarde» cuando el contrato dice «penalidad por retraso», son terreno de la vectorial. Y los nombres propios, como Transportes del Valle, los resuelve mejor la coincidencia exacta.",
+   "La razón es de fondo. La búsqueda léxica compara términos: si la palabra no está, el documento no existe para ella. La vectorial compara significados: para un modelo de embeddings, FE-20913 y FE-20931 se parecen muchísimo, aunque sean facturas distintas. Lo importante es que sus errores casi no se superponen, y cuando dos sistemas fallan en sitios distintos, juntos se cubren."
+  ],
+  "Arquitectura híbrida": [
+   "La idea es simple: en lugar de elegir una búsqueda, lanzas las dos con la misma pregunta, cada una devuelve su propia lista y al final las fusionas en un solo ranking.",
+   "Toma una pregunta mixta: qué dice la resolución 2024-117 sobre los días libres de diciembre. La misma pregunta va, al mismo tiempo, al índice de texto completo con BM25 y al índice vectorial. Como corren en paralelo, la latencia total es la de la más lenta, no la suma de las dos.",
+   "Cada búsqueda devuelve sus mejores candidatos, por ejemplo 20 cada una, y no tienen por qué coincidir: un pasaje puede estar en las dos listas, en una sola o en ninguna. La fusión recibe ambas listas y las convierte en un único orden, y del ranking fusionado solo los primeros, por ejemplo 5 pasajes, llegan al modelo de lenguaje como contexto. Pedir muchos candidatos y enviar pocos es un patrón que reaparece en umbrales y reranking."
+  ],
+  "Fusión de resultados": [
+   "Sumar los puntajes y ordenar parece suficiente, pero esconde una trampa: es la causa de muchos buscadores híbridos que funcionan peor que sus partes. El puntaje de BM25 no tiene techo: puede ser 2 o 25, según la consulta y la colección, y en SQLite además es negativo. La similitud coseno de los embeddings vive entre -1 y 1, y en la práctica casi todo queda apretado en una franja estrecha. Si los sumas tal cual, una búsqueda aplasta a la otra sin que nadie lo haya decidido.",
+   "La solución más popular es la fusión por rango recíproco, o RRF. Ignora los puntajes y usa solo la posición: cada lista le da a cada documento 1/(k + posición). Con k = 60, el valor del artículo original, el primer puesto vale 1/61 y el segundo 1/62, y luego se suman los aportes de todas las listas.",
+   "En el ejemplo, la resolución es primera en la léxica y segunda en la vectorial: 1/61 + 1/62 da 0,0325. La política de vacaciones es tercera y primera, y queda casi empatada. El calendario y la guía aparecen en una sola lista y quedan detrás. Estar bien ubicado en ambas listas es lo que más premia.",
+   "El segundo método es la fusión ponderada. Primero normalizas cada lista a una escala de 0 a 1, por ejemplo con el mínimo y el máximo, y después mezclas con un peso: w por el puntaje léxico más (1 − w) por el vectorial. A diferencia de RRF, conserva cuánto mejor es un resultado que otro, no solo su posición. El precio es que el peso y la normalización hay que calibrarlos con preguntas reales.",
+   "RRF es el punto de partida ideal: no necesita calibración y aguanta escalas raras. La ponderada puede rendir más, porque usa más información, pero solo si la calibras con un conjunto de preguntas de respuesta conocida. La recomendación es empezar con RRF, construir tu evaluación y cambiar cuando la medición lo justifique."
+  ],
+  "Demo": [
+   "La función de fusión recibe varias listas ordenadas, de cualquier búsqueda, y devuelve el ranking fusionado: cada documento suma 1/(k + posición) por cada lista donde aparece. Son seis líneas, sin librerías, y funciona igual con dos listas que con diez. Al ejecutarla con las dos listas del ejemplo se obtienen exactamente los números calculados antes: la resolución primero, la política muy cerca y, detrás, los documentos que solo aparecieron en una lista. Vale la pena cambiar el valor de k para ver cómo se separan o se juntan los puntajes.",
+   "En un sistema real, la lista léxica sale de una tabla FTS5. Los signos y guiones de una pregunta rompen la sintaxis de FTS5, así que cada palabra se pone entre comillas y se unen con OR; BM25 se encarga de premiar los documentos con más términos, y más raros. La lista vectorial sale de un modelo de embeddings abierto y multilingüe de la librería sentence-transformers. Los vectores de los documentos se calculan una sola vez, normalizados, de modo que la similitud coseno se reduce a un producto punto y todos los documentos se ordenan de un solo golpe.",
+   "Al juntarlo todo, la misma pregunta va a las dos búsquedas, RRF las fusiona y se conservan los 5 primeros, que son los que llegarían al modelo como contexto. En producción, las dos búsquedas se lanzan en paralelo y conviene registrar las listas para poder medir después.",
+   "Hay tres errores comunes que conviene evitar. Tratar la pregunta distinto de los documentos, por ejemplo quitar tildes al indexar y no al buscar. Pedir muy pocos candidatos a cada búsqueda: si cada una trae 5, la fusión no tiene con qué trabajar. Y cambiar pesos sin medir, porque un ajuste a ojo puede empeorar justo lo que ya funcionaba."
+  ],
+  "En resumen": [
+   "La búsqueda léxica brilla con lo exacto y la vectorial con el significado, y como fallan en sitios distintos, juntas se cubren. La arquitectura híbrida lanza las dos en paralelo y fusiona. RRF fusiona por posición, sin calibrar nada; la fusión ponderada usa los puntajes, pero se calibra midiendo."
+  ]
+ },
+ "deepen": {
+  "Cuándo gana cada una": [
+   "Para entender por qué BM25 acierta con «Resolución 2024-117», mira cómo puntúa. Un índice invertido guarda, para cada término, la lista de documentos donde aparece. BM25 suma, por cada término de la pregunta que está en el documento, un valor que crece con la frecuencia del término en ese documento y crece más cuanto más raro es en la colección. «2024-117» aparece en uno o dos documentos, así que pesa mucho; «resolución» aparece en muchos y pesa poco. Por eso el documento con el código exacto sube al primer lugar.",
+   "El caso de FE-20931 y FE-20913 muestra el límite contrario. Un modelo de embeddings convierte el texto en un vector que resume su sentido general, y dos facturas con el mismo formato, el mismo proveedor y números casi idénticos producen vectores casi iguales. Para el modelo son la misma idea. En un sistema real esa confusión es grave: la persona pidió una factura concreta y recibe otra con total seguridad. Por eso los identificadores, códigos y cifras exactas necesitan siempre una vía léxica."
+  ],
+  "Arquitectura híbrida": [
+   "Sigue la pregunta mixta por el diagrama. La parte «2024-117» la atrapa la búsqueda léxica, que pone la resolución arriba. La parte «días libres» la atrapa la vectorial, que encuentra la política de vacaciones aunque el texto diga vacaciones y no días libres. Ninguna de las dos listas por separado tiene las dos piezas en los primeros puestos; la fusión sí. Ese es el valor práctico de la arquitectura: una pregunta real suele mezclar algo exacto y algo dicho con otras palabras.",
+   "Las cifras de 20 candidatos por búsqueda y 5 pasajes al modelo son un punto de partida, no una regla. Más candidatos dan a la fusión más material para encontrar coincidencias entre listas, a cambio de un poco más de trabajo. Menos pasajes al modelo reducen ruido y costo, pero si el pasaje correcto quedó sexto, se pierde. La forma de decidir es la misma que en toda la ruta: medir con preguntas de respuesta conocida si el pasaje correcto llega entre los que se envían."
+  ],
+  "Fusión de resultados": [
+   "Haz la cuenta de RRF a mano con la tabla. La resolución está primera en la léxica, así que suma 1/61, unos 0,0164, y segunda en la vectorial, 1/62, unos 0,0161: total 0,0325. La política de vacaciones es tercera en la léxica, 1/63, y primera en la vectorial, 1/61: total 0,0323. El calendario solo aparece en la léxica, en segundo lugar: 1/62, es decir 0,0161. Un documento que aparece en una sola lista, aunque sea arriba, queda detrás de cualquiera que aparece en ambas en buenos puestos.",
+   "El valor de k controla cuánto pesa ser primero frente a ser décimo. Con k pequeño, por ejemplo 1, el primer puesto vale 1/2 y el décimo 1/11: la diferencia es enorme y manda la cabeza de cada lista. Con k = 60, el primer puesto vale 1/61 y el décimo 1/70: la diferencia es pequeña y pesa más aparecer en varias listas. Por eso un k alto favorece el consenso entre búsquedas, que es justo lo que busca la fusión híbrida."
+  ],
+  "Demo": [
+   "Un detalle del código léxico merece atención. FTS5 tiene su propio lenguaje de consulta, donde el guion y otros signos tienen significado. Si pasas la pregunta tal cual, «2024-117» puede interpretarse como una operación y la consulta falla o devuelve algo raro. Poner cada palabra entre comillas la convierte en un término literal, y unirlas con OR deja que BM25 premie los documentos que contienen más de ellas. Es una forma sencilla de aceptar cualquier pregunta escrita por una persona sin romper el índice."
+  ]
+ },
+ "diagrams": {
+  "Cuándo gana cada una": [
+   {
+    "title": "Qué búsqueda rescata cada parte de la pregunta",
+    "caption": "Cada búsqueda aporta una pieza distinta; la fusión junta las dos en el mismo ranking.",
+    "mermaid": "flowchart LR\n  Q[\"¿Qué dice la resolución 2024-117<br/>de los días libres?\"] --> L[\"Léxica: término raro «2024-117»\"]\n  Q --> V[\"Vectorial: «días libres» ≈ «vacaciones»\"]\n  L --> R1[\"Resolución 2024-117\"]\n  V --> R2[\"Política de vacaciones\"]\n  R1 --> F[\"Fusión RRF\"]\n  R2 --> F"
+   }
+  ],
+  "Fusión de resultados": [
+   {
+    "title": "¿RRF o fusión ponderada?",
+    "caption": "La decisión depende de si ya tienes una evaluación con la que calibrar.",
+    "mermaid": "flowchart TD\n  A[\"Necesito fusionar dos listas\"] --> B{\"¿Tengo preguntas con<br/>respuesta conocida?\"}\n  B -->|\"no\"| C[\"RRF con k = 60\"]\n  B -->|\"sí\"| D[\"Normalizar 0 a 1 y probar pesos w\"]\n  D --> E{\"¿Mejora la medición<br/>frente a RRF?\"}\n  E -->|\"sí\"| F[\"Usar la ponderada\"]\n  E -->|\"no\"| C\n  C --> G[\"Construir la evaluación\"]\n  G --> D"
+   }
+  ],
+  "Demo": [
+   {
+    "title": "Secuencia de una consulta híbrida",
+    "caption": "Las dos búsquedas corren a la vez; la fusión espera a ambas y entrega solo 5 pasajes.",
+    "mermaid": "sequenceDiagram\n  participant U as Usuario\n  participant H as Buscador híbrido\n  participant L as FTS5 con BM25\n  participant V as Índice vectorial\n  participant M as Modelo\n  U->>H: pregunta\n  par en paralelo\n    H->>L: palabras entre comillas unidas con OR\n    H->>V: embedding de la pregunta\n  end\n  L-->>H: 20 candidatos\n  V-->>H: 20 candidatos\n  H->>M: top 5 tras RRF"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Sumar puntajes crudos",
+   "text": "BM25 no tiene techo y en FTS5 es negativo; el coseno vive entre -1 y 1. Sumarlos deja que una búsqueda aplaste a la otra. Usa RRF o normaliza antes."
+  },
+  {
+   "title": "Confiar solo en embeddings para códigos",
+   "text": "Para el modelo, FE-20931 y FE-20913 son casi iguales. Sin vía léxica, el buscador devuelve la factura equivocada con seguridad."
+  },
+  {
+   "title": "Pasar la pregunta cruda a FTS5",
+   "text": "Guiones y signos tienen significado en la sintaxis de FTS5 y rompen la consulta. Pon cada palabra entre comillas antes de buscar."
+  },
+  {
+   "title": "Normalizar distinto al indexar y al buscar",
+   "text": "Si quitas tildes a los documentos y no a la pregunta, las palabras dejan de coincidir. El mismo tratamiento se aplica en ambos lados."
+  },
+  {
+   "title": "Elegir k o pesos a ojo",
+   "text": "Un cambio de k o de w sin medición puede empeorar las preguntas que ya funcionaban. Ajusta solo con un conjunto de preguntas de respuesta conocida."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Juega con k",
+   "text": "En «rrf.py», ejecuta con k = 1 y con k = 600. Con k = 1 la diferencia entre la resolución y la política crece; con k = 600 casi desaparece. Observa cómo un k bajo premia ser primero y uno alto premia aparecer en ambas listas."
+  },
+  {
+   "title": "Añade una tercera lista",
+   "text": "Agrega a «rrf.py» una lista que ponga la «Guía de permisos» en primer lugar. Verás que la guía sube, porque RRF suma aportes de todas las listas donde aparece un documento."
+  },
+  {
+   "title": "Clasifica tus propias consultas",
+   "text": "Escribe diez preguntas que harías en tu trabajo y marca para cada una si depende de un término exacto, de un significado o de ambos. Las mixtas son las que justifican una búsqueda híbrida."
+  }
+ ],
+ "image": {
+  "prompt": "Two different instruments searching the same library at night: on one side a precise narrow lantern beam picking out a single exact card in a drawer, on the other side a wide soft glow that illuminates a cluster of related books by meaning; both lights converge onto one small table where a short, orderly stack of selected pages rests. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un haz preciso y un resplandor amplio iluminan una biblioteca y sus hallazgos se reúnen en una sola pila ordenada."
+ }
+}

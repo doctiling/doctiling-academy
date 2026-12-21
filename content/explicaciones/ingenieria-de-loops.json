@@ -1,0 +1,118 @@
+{
+ "id": "ingenieria-de-loops",
+ "intro": [
+  "Un agente es, en esencia, un ciclo: pensar, usar una herramienta, mirar el resultado y repetir. Construirlo es sencillo; volverlo confiable exige tomar decisiones de ingeniería deliberadas.",
+  "En esta lección armas ese bucle paso a paso y te concentras en las tres decisiones que marcan la diferencia: cuándo se detiene el agente, qué hace cuando algo falla y qué recuerda de la conversación."
+ ],
+ "sections": {
+  "El problema": [
+   "Piensa en un caso real de Nortera Logística. Alguien de tesorería le pide al agente las facturas de Transportes Andes que vencen esta semana. El agente busca, lee, vuelve a buscar y vuelve a buscar. A los dos minutos se corta en medio de una llamada a herramienta. La persona se queda sin respuesta y nadie sabe qué hizo el agente.",
+   "Para evitarlo recorrerás cuatro piezas: el bucle básico, con código en Python que puedes ejecutar; el presupuesto de pasos y el motivo por el que se cierran las herramientas al final; la forma de corregir al agente y de reintentar cuando falla un servicio; y la memoria de la conversación."
+  ],
+  "El bucle": [
+   "Un agente no es más que un bucle alrededor de un modelo de lenguaje. En cada vuelta, el modelo decide si necesita una herramienta o si ya puede responder. Este patrón se popularizó con el artículo ReAct, de 2022, que combina razonar y actuar en la misma secuencia.",
+   "En el caso de tesorería, entra la pregunta y el modelo decide que no tiene el dato, así que necesita actuar: pide la herramienta de buscar facturas con el proveedor como argumento. Tu código, no el modelo, ejecuta la herramienta, y el resultado vuelve al historial de mensajes como una observación. Con ella, el modelo vuelve a pensar: puede pedir otra herramienta y repetir el ciclo, o decidir que ya tiene lo necesario y responder con texto.",
+   "Esa es la única salida natural del bucle: que el modelo deje de pedir herramientas. Por eso hacen falta más salidas, y las irás construyendo a lo largo de la lección.",
+   "En el código se usa el SDK de Anthropic para Python y una herramienta de ejemplo, buscar facturas, con datos ficticios de Nortera. En la lista «tools», cada herramienta tiene un nombre, una descripción que el modelo lee para decidir cuándo usarla y un esquema de entrada en JSON Schema. El puente entre el modelo y tu código es la función «ejecutar»: recibe el bloque que pidió el modelo, llama a la función real con sus argumentos y devuelve un «tool_result» con el mismo identificador. Ese identificador le permite al modelo saber qué resultado corresponde a cada llamada."
+  ],
+  "Presupuesto de pasos": [
+   "La primera decisión es cuándo parar. Un agente sin tope puede entrar en bucle, buscando lo mismo con otras palabras una y otra vez, y cada vuelta cuesta tiempo y dinero. La primera regla de ingeniería es un presupuesto de pasos: un número máximo de vueltas por turno.",
+   "El bucle completo cabe en 13 líneas: un «for» con un máximo de 6 pasos. En cada paso se llama al modelo y se guarda su respuesta; si no pidió herramientas, se devuelve el texto; si las pidió, se ejecutan y los resultados se agregan como un nuevo mensaje. El truco está en las líneas 5 y 8: en el último paso, «tool_choice» pasa a «none». El modelo sigue viendo las herramientas, pero ya no puede llamarlas, y está obligado a responder con lo que encontró. Sin ese cierre, el turno puede terminar justo en una llamada a herramienta y la persona se queda mirando una pantalla vacía.",
+   "Para probarlo, al final del archivo se arma la conversación con un solo mensaje, la pregunta de tesorería, y se llama a «turno». La lista de mensajes se modifica en el lugar: al terminar contiene toda la traza del turno, cada llamada y cada resultado, justo lo que querrás guardar para depurar y auditar. En la ejecución del ejemplo, en el paso 1 el modelo pide buscar las facturas de Transportes Andes y en el paso 2 responde con la factura FE-20931 y su fecha de vencimiento. La traza tiene 4 mensajes y usó 2 de los 6 pasos: el tope casi nunca se toca, pero cuando se toca protege a la persona.",
+   "No hay un número mágico de pasos. Mide cuántos usan tus tareas reales y deja margen: un tope muy bajo corta tareas legítimas y uno muy alto deja que el agente dé vueltas. Registra además cada turno que llega al tope, porque es la mejor señal de que una herramienta o una instrucción está mal diseñada."
+  ],
+  "Recordatorios y reintentos": [
+   "La segunda decisión es qué hace el agente cuando algo sale mal. Hay dos fallas distintas, cada una con su remedio: la del modelo, que dice que hizo algo que no hizo o responde sin citar, y la del mundo, cuando un servicio externo no responde.",
+   "Un error clásico del modelo es responder «listo, actualicé la fecha de pago» sin haber llamado nunca a la herramienta de escritura: una promesa vacía. Como tu código ve todas las llamadas, puede detectarla, porque el texto dice que hubo un cambio y el registro dice que no. El fragmento correspondiente va dentro del bucle, en lugar del «return»: si el texto suena a cambio hecho, no hubo escritura y aún quedan recordatorios, se agrega un mensaje que explica el problema y se da otra vuelta. El límite es de 2 recordatorios por turno, porque sin él el corrector también podría entrar en bucle.",
+   "La misma idea sirve para las citas: si el agente leyó documentos o la web y responde sin citar ninguna fuente, el sistema le pide que cite o que diga que no encontró soporte. El recordatorio no es un castigo, sino una segunda oportunidad con límite.",
+   "La falla del mundo aparece sobre todo en tareas en segundo plano, como un reporte que corre cada mañana, cuando un servicio deja de responder por un momento. Reintentar de inmediato suele empeorarlo. La práctica estándar es la espera exponencial, con un poco de azar para no reintentar todos al mismo tiempo: el primer reintento espera unos 2 segundos, el segundo 4 y el tercero 8. Si el cuarto intento también falla, el sistema se rinde y deja el error registrado. Hay además un tope de tiempo total: si la siguiente espera superaría el minuto, también se rinde.",
+   "Un detalle crítico: si la tarea escribe, reintentar puede duplicar. Si el agente registra un pago, el servicio responde tarde y tú reintentas, ahora hay dos pagos. Por eso las tareas en segundo plano llevan, además, un tope de escrituras por ejecución, y las escrituras deben poder repetirse sin efecto doble."
+  ],
+  "Memoria": [
+   "La tercera decisión es qué recuerda el agente. El modelo no tiene memoria propia: lo único que sabe de la conversación es lo que le envías en cada llamada. Enviar todo el historial funciona al principio, pero cada turno cuesta más, se vuelve lento y al final no cabe.",
+   "La técnica más usada combina dos cosas. En una conversación de 20 turnos con tesorería de Nortera, los turnos más viejos, del 1 al 16, se resumen una sola vez: qué proveedor, qué se decidió y qué quedó pendiente. Los últimos, del 17 al 20, van completos, palabra por palabra, porque ahí está el detalle de lo que se habla ahora. El contexto final es el resumen más esos turnos recientes, y así el agente recuerda lo importante sin pagar por todo el historial.",
+   "Hay dos cuidados. Corta siempre por turnos completos, nunca a la mitad: si separas una llamada a herramienta de su resultado, la conversación queda inválida. Y el resumen debe guardar hechos verificables, como números de factura y fechas, no impresiones, porque un resumen vago produce un agente que inventa."
+  ],
+  "En resumen": [
+   "Un agente es un bucle de pensar, actuar y observar. El presupuesto de pasos lo detiene y cerrar las herramientas al final garantiza una respuesta. Los recordatorios corrigen promesas vacías y respuestas sin fuentes, siempre con límite; los reintentos esperan cada vez más y respetan topes; y la memoria combina un resumen con los últimos turnos completos."
+  ]
+ },
+ "deepen": {
+  "El bucle": [
+   "Fíjate en qué contiene el historial después de cada vuelta del caso de tesorería. Tras la primera llamada hay dos mensajes: la pregunta de la persona y la respuesta del modelo, que es una petición de buscar_facturas con Transportes Andes. Después se agrega un mensaje con el resultado, la FE-20931 con su vencimiento. En la segunda llamada el modelo ve esos tres mensajes y responde con texto, que es el cuarto. Ese historial es todo lo que el modelo sabe: si un resultado no se agrega, para él no existió, y si se agrega con un identificador equivocado, la conversación deja de ser válida."
+  ],
+  "Presupuesto de pasos": [
+   "Imagina el caso del problema con el tope en marcha. El agente busca facturas de Transportes Andes, no encuentra lo que espera, reformula la búsqueda y vuelve a buscar. En el paso 6, el último, «tool_choice» pasa a «none» y el modelo ya no puede pedir otra búsqueda. Tiene que responder con lo que reunió: qué encontró, qué buscó sin éxito y qué sugiere revisar. No es la respuesta ideal, pero la persona sabe qué hizo el agente, que era justamente lo que faltaba en el caso del problema, donde todo se cortó en medio de una llamada.",
+   "Hay un segundo presupuesto que conviene tener junto al de pasos: el de tiempo. Un turno de 6 pasos suele ser rápido, pero si una herramienta tarda mucho, 6 pasos lentos pueden dejar a la persona esperando demasiado. Por eso cada llamada a herramienta lleva su propio tiempo de espera, y el turno completo también. Los dos topes se complementan: el de pasos limita las vueltas, el de tiempo limita lo que tarda cada una."
+  ],
+  "Recordatorios y reintentos": [
+   "El detector de promesas es deliberadamente simple, y eso tiene un precio. Una expresión regular que busca «actualicé» también se activa con «no actualicé la fecha porque falta el dato», una respuesta honesta. En ese caso el recordatorio se envía de más; el modelo suele contestar que no hizo el cambio y por qué, y el turno termina. Ese falso positivo cuesta un paso, mientras que no detectar una promesa vacía deja a la persona creyendo algo falso. Por eso conviene un detector que se equivoque hacia el lado de avisar, siempre con el límite de 2 recordatorios.",
+   "Calcula la tabla de reintentos con la fórmula del código. Con base igual a 2, el primer reintento espera 2 multiplicado por 2 elevado a 0 más un poco de azar, unos 2 segundos. El segundo, 2 por 2 elevado a 1, unos 4 segundos, y el acumulado ronda 6. El tercero, unos 8 segundos, con un acumulado de unos 14. Si el cuarto intento falla, se rinde. El azar importa cuando muchas tareas fallan a la vez por la misma caída: sin él, todas reintentarían en el mismo segundo y volverían a tumbar el servicio que intenta recuperarse.",
+   "Para que una escritura pueda repetirse sin efecto doble, la técnica estándar es una clave de idempotencia. Antes del primer intento, la tarea genera un identificador único para esa operación, por ejemplo uno por factura y fecha de ejecución, y lo envía con la petición. El servicio guarda las claves que ya procesó y, si recibe la misma otra vez, devuelve el resultado anterior en lugar de registrar un segundo pago. Así el reintento solo cambia algo si la primera petición realmente no llegó."
+  ],
+  "Memoria": [
+   "Haz el resumen de los turnos 1 a 16 con criterio. Uno bueno diría, por ejemplo: proveedor Transportes Andes; factura FE-20931 con su fecha de vencimiento; se decidió esperar la confirmación de recepción antes de pagar; pendiente revisar una nota crédito. Uno malo diría: se habló de varias facturas y hubo dudas sobre pagos. El primero permite que el agente siga trabajando con datos exactos; el segundo lo obliga a buscar todo otra vez o, peor, a completar los huecos inventando. Escribe el resumen como si lo fuera a leer alguien que no estuvo en la conversación."
+  ]
+ },
+ "diagrams": {
+  "Presupuesto de pasos": [
+   {
+    "title": "Un turno con tope y cierre de herramientas",
+    "caption": "Observa las dos salidas del bucle: el modelo deja de pedir herramientas, o llega el último paso y se le cierran para que responda.",
+    "mermaid": "flowchart TD\n  A[\"Pregunta de tesorería\"] --> B{\"¿Es el último paso?\"}\n  B -->|\"no\"| C[\"Llamar al modelo<br/>tool_choice auto\"]\n  B -->|\"sí\"| D[\"Llamar al modelo<br/>tool_choice none\"]\n  C --> E{\"¿Pidió herramientas?\"}\n  E -->|\"sí\"| F[\"Ejecutar y agregar<br/>resultados al historial\"]\n  F --> B\n  E -->|\"no\"| G[\"Respuesta\"]\n  D --> G"
+   }
+  ],
+  "Recordatorios y reintentos": [
+   {
+    "title": "Recordatorio correctivo frente a una promesa vacía",
+    "caption": "Fíjate en que el sistema compara lo que dice el texto con lo que registran las llamadas, y que el recordatorio tiene límite.",
+    "mermaid": "sequenceDiagram\n  participant P as Persona\n  participant S as Sistema\n  participant M as Modelo\n  P->>S: Cambia la fecha de pago de la FE-20931\n  S->>M: Pregunta y herramientas\n  M-->>S: Listo, actualicé la fecha de pago\n  S->>S: El texto promete un cambio y no hubo escritura\n  S->>M: Recordatorio 1 de 2, hazlo o corrige tu respuesta\n  M-->>S: Pide la herramienta de escritura\n  S->>S: Ejecuta y verifica\n  S->>M: Resultado de la escritura\n  M-->>S: Fecha actualizada, con el antes y el después\n  S-->>P: Respuesta respaldada por una escritura real"
+   },
+   {
+    "title": "Reintentar sin duplicar",
+    "caption": "El reintento solo es seguro si la escritura lleva una clave que el servicio reconoce como ya procesada.",
+    "mermaid": "flowchart LR\n  A[\"Tarea registra un pago<br/>con clave única\"] --> B{\"¿Respondió el servicio?\"}\n  B -->|\"sí\"| C[\"Pago registrado\"]\n  B -->|\"tiempo agotado\"| D[\"Esperar 2, 4, 8 s<br/>con algo de azar\"]\n  D --> E{\"¿Quedan intentos<br/>y tiempo?\"}\n  E -->|\"sí\"| F[\"Reintentar con la misma clave\"]\n  F --> G{\"¿El servicio ya vio la clave?\"}\n  G -->|\"sí\"| C\n  G -->|\"no\"| B\n  E -->|\"no\"| H[\"Rendirse y registrar el error\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Bucle sin cierre de herramientas",
+   "text": "Si el último paso todavía permite herramientas, el turno puede terminar en medio de una llamada y la persona no recibe nada. En el último paso, cierra las herramientas para forzar una respuesta."
+  },
+  {
+   "title": "Recordatorios sin límite",
+   "text": "Un corrector que insiste sin tope puede entrar en su propio bucle con el modelo. Limita los recordatorios por turno; en la lección, a 2."
+  },
+  {
+   "title": "Reintentar escrituras sin idempotencia",
+   "text": "Si un pago tarda en responder y reintentas, puedes registrar dos pagos. Las escrituras que se reintentan necesitan una clave única que el servicio reconozca como ya procesada."
+  },
+  {
+   "title": "Reintentar de inmediato y todos a la vez",
+   "text": "Reintentos sin espera, o con la misma espera para todas las tareas, golpean al servicio justo cuando intenta recuperarse. Usa espera exponencial con un poco de azar y un tope de tiempo total."
+  },
+  {
+   "title": "Cortar la memoria a mitad de turno",
+   "text": "Si el recorte separa una petición de herramienta de su resultado, la conversación queda inválida. Corta siempre por turnos completos y resume con hechos verificables."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Fuerza el tope",
+   "text": "Cambia MAX_PASOS a 1 y ejecuta el turno con la pregunta de tesorería. Como el único paso es también el último, el modelo no puede llamar a buscar_facturas; observa cómo responde sin datos y compáralo con la ejecución normal de 2 pasos."
+  },
+  {
+   "title": "Prueba el detector de promesas",
+   "text": "Escribe 5 respuestas posibles del modelo, como «Listo, registré el pago» o «No registré el pago porque falta la fecha», y pásalas por la expresión PROMESA. Anota cuáles se activan y piensa cuáles serían falsos positivos y si te parecen aceptables."
+  },
+  {
+   "title": "Simula un servicio caído",
+   "text": "Escribe una función que lance TimeoutError las dos primeras veces y luego devuelva un valor, y pásala a con_reintentos con base igual a 0,1 para no esperar tanto. Imprime los tiempos y comprueba que las esperas crecen aproximadamente al doble y que el tercer intento tiene éxito."
+  }
+ ],
+ "image": {
+  "prompt": "A circular track drawn like an elegant racetrack loop with a single small vehicle shape moving around it, passing three calm stations: one for thinking, one with a small tool, one with an eye-like lens for observing. A gate with a counter-like row of notches marks the exit, a soft rope barrier bounds the loop, and behind it a short neat stack of cards represents summarized memory. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Una pista circular con tres estaciones para pensar, actuar y observar, una puerta de salida con muescas que cuentan los pasos y una pila de tarjetas como memoria resumida."
+ }
+}

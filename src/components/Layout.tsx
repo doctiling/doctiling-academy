@@ -1,19 +1,21 @@
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import { Logo } from "./Logo";
 import { UserMenu } from "./UserMenu";
 import { pathways, productLink, site } from "../content";
 
 export function Layout({ children }: { children: ReactNode }) {
+  // Lessons use the whole width (video + side panel): the bar spans it too, so the logo lines up with the content.
+  const wide = useLocation().pathname.startsWith("/lecciones/");
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-ink">
         Saltar al contenido
       </a>
       <header className="sticky top-0 z-40 border-b border-line/60 bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
+        <div className={`flex h-16 items-center gap-6 px-5 ${wide ? "" : "mx-auto max-w-6xl"}`}>
           <Link to="/" className="flex items-center gap-2.5" aria-label={`${site.name}, inicio`}>
-            <Logo />
+            <Logo size={32} />
             <span className="font-display text-lg font-semibold tracking-tight">
               Doctiling <span className="text-primary">Academy</span>
             </span>

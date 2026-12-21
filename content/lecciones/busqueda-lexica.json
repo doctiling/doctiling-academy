@@ -1,0 +1,929 @@
+{
+ "id": "busqueda-lexica",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 55,
+    "title": "Índice invertido"
+   },
+   {
+    "t": 118,
+    "title": "Cómo puntúa BM25"
+   },
+   {
+    "t": 199,
+    "title": "Normalizar"
+   },
+   {
+    "t": 240,
+    "title": "Demo"
+   },
+   {
+    "t": 372,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 395,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a ver la búsqueda léxica: cómo un sistema encuentra documentos contando palabras, por qué el algoritmo BM25 sigue siendo el estándar después de treinta años, y cómo montarla tú mismo en pocas líneas."
+   },
+   {
+    "t": 16,
+    "text": "Empecemos con un problema real."
+   },
+   {
+    "t": 18,
+    "text": "Una analista de compras busca la factura FE guion dos cero nueve tres uno."
+   },
+   {
+    "t": 22.8,
+    "text": "Un buscador por significado le devuelve facturas parecidas, de montos parecidos, de proveedores parecidos."
+   },
+   {
+    "t": 29.6,
+    "text": "Pero ella no quiere algo parecido."
+   },
+   {
+    "t": 31.8,
+    "text": "Quiere exactamente esa factura."
+   },
+   {
+    "t": 34.9,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 36,
+    "text": "Primero, cómo se construye un índice invertido."
+   },
+   {
+    "t": 39.1,
+    "text": "Segundo, cómo puntúa BM25 y por qué."
+   },
+   {
+    "t": 41.5,
+    "text": "Tercero, por qué normalizar el texto importa tanto en español."
+   },
+   {
+    "t": 45.6,
+    "text": "Cuarto, una demo real con SQLite."
+   },
+   {
+    "t": 47.8,
+    "text": "Y al final, cómo lo resuelve Doctiling y una pregunta para que compruebes lo que aprendiste."
+   },
+   {
+    "t": 55.1,
+    "text": "Vamos con el primer paso."
+   },
+   {
+    "t": 56.5,
+    "text": "Si para cada búsqueda tuvieras que leer todos los documentos de la empresa, cada consulta tardaría minutos."
+   },
+   {
+    "t": 62.4,
+    "text": "La idea clave de la búsqueda léxica es hacer el trabajo pesado una sola vez, cuando el documento entra al sistema."
+   },
+   {
+    "t": 69.4,
+    "text": "Tomemos tres documentos de ejemplo."
+   },
+   {
+    "t": 71.5,
+    "text": "Una resolución de vacaciones, la política de vacaciones y una factura."
+   },
+   {
+    "t": 75.8,
+    "text": "Cada uno entra por el mismo camino."
+   },
+   {
+    "t": 78.7,
+    "text": "Primero pasan por una etapa de normalización: se pasa todo a minúsculas, se quitan tildes y se parte el texto en palabras, que en este contexto se llaman términos."
+   },
+   {
+    "t": 88.6,
+    "text": "Y luego se construye el índice invertido."
+   },
+   {
+    "t": 91.1,
+    "text": "Se llama invertido porque no guarda documento hacia palabras, sino al revés: para cada palabra, la lista de documentos donde aparece."
+   },
+   {
+    "t": 99,
+    "text": "Vacaciones aparece en el uno y en el dos."
+   },
+   {
+    "t": 101.4,
+    "text": "El código veinte veinticuatro ciento diecisiete solo en el uno."
+   },
+   {
+    "t": 105.2,
+    "text": "Y la factura, solo en el tres."
+   },
+   {
+    "t": 108,
+    "text": "Así, buscar ya no es leer documentos."
+   },
+   {
+    "t": 110.1,
+    "text": "Es abrir dos o tres listas y cruzarlas."
+   },
+   {
+    "t": 112.4,
+    "text": "Por eso un índice invertido responde en milisegundos aunque tengas millones de páginas."
+   },
+   {
+    "t": 118.3,
+    "text": "Ahora, el segundo paso."
+   },
+   {
+    "t": 119.7,
+    "text": "Encontrar los documentos que contienen las palabras es fácil."
+   },
+   {
+    "t": 123.5,
+    "text": "Lo difícil es decidir cuál va primero."
+   },
+   {
+    "t": 125.8,
+    "text": "Ahí entra BM25, que significa Best Matching veinticinco, un modelo de relevancia que se usa en casi todos los buscadores de texto."
+   },
+   {
+    "t": 134.5,
+    "text": "BM25 combina tres ideas sencillas."
+   },
+   {
+    "t": 136.8,
+    "text": "La primera: un término raro vale más que uno común."
+   },
+   {
+    "t": 140.1,
+    "text": "Si una palabra aparece en todos los documentos, no sirve para distinguir uno de otro."
+   },
+   {
+    "t": 145.8,
+    "text": "A esto se le llama frecuencia inversa de documento, o IDF."
+   },
+   {
+    "t": 150.7,
+    "text": "La segunda idea: si el término se repite en el documento, ese documento probablemente trata del tema."
+   },
+   {
+    "t": 156.4,
+    "text": "Pero con un techo."
+   },
+   {
+    "t": 157.4,
+    "text": "La décima repetición suma mucho menos que la primera, así que no puedes ganar el ranking repitiendo una palabra cien veces."
+   },
+   {
+    "t": 165.1,
+    "text": "Y la tercera: un manual de doscientas páginas menciona casi todo alguna vez."
+   },
+   {
+    "t": 169.7,
+    "text": "BM25 compensa la longitud del documento frente al promedio de la colección, para que lo largo no gane solo por ser largo."
+   },
+   {
+    "t": 177.9,
+    "text": "Veámoslo con números de ejemplo."
+   },
+   {
+    "t": 180.1,
+    "text": "Buscamos factura FE dos cero nueve tres uno."
+   },
+   {
+    "t": 183,
+    "text": "La palabra factura aparece en muchos documentos, así que aporta poco."
+   },
+   {
+    "t": 187.6,
+    "text": "El código aparece en uno solo, así que aporta casi todo el puntaje."
+   },
+   {
+    "t": 192.1,
+    "text": "Por eso el documento tres queda primero, aunque otros mencionen la palabra factura muchas veces."
+   },
+   {
+    "t": 199.3,
+    "text": "Tercer paso, y aquí está la trampa más común en español: la normalización."
+   },
+   {
+    "t": 204.6,
+    "text": "Si un documento dice Resolución, con tilde, y el usuario escribe resolucion sin tilde, para la computadora son dos palabras distintas."
+   },
+   {
+    "t": 214.3,
+    "text": "El documento no aparece y nadie entiende por qué."
+   },
+   {
+    "t": 218.9,
+    "text": "Por eso el texto se normaliza dos veces, y siempre igual: al indexar y al consultar."
+   },
+   {
+    "t": 224.9,
+    "text": "Minúsculas, sin tildes, separando bien los términos."
+   },
+   {
+    "t": 228.7,
+    "text": "Fíjate en los códigos: FE dos cero nueve tres uno puede quedar partido en dos términos, y eso está bien, siempre que la consulta se parta de la misma forma."
+   },
+   {
+    "t": 240.6,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 242.3,
+    "text": "SQLite, la base de datos más usada del mundo, trae un motor de texto completo llamado FTS5 que implementa BM25."
+   },
+   {
+    "t": 250.8,
+    "text": "Vamos a crear una tabla virtual."
+   },
+   {
+    "t": 253.3,
+    "text": "Fíjate en la línea tres: el tokenizador unicode sesenta y uno con remove diacritics, que quita las tildes."
+   },
+   {
+    "t": 262.2,
+    "text": "Ahora insertamos nuestros tres documentos de ejemplo."
+   },
+   {
+    "t": 265.5,
+    "text": "Al insertar, SQLite normaliza y actualiza el índice invertido de forma automática."
+   },
+   {
+    "t": 270.5,
+    "text": "No tienes que construirlo a mano."
+   },
+   {
+    "t": 273.1,
+    "text": "Y buscamos."
+   },
+   {
+    "t": 273.9,
+    "text": "La función match usa el índice, y la función bm25 devuelve el puntaje."
+   },
+   {
+    "t": 278.4,
+    "text": "Un detalle importante: en FTS5 el puntaje es negativo, así que ordenar de menor a mayor deja primero lo más relevante."
+   },
+   {
+    "t": 286.6,
+    "text": "Este es el resultado."
+   },
+   {
+    "t": 287.8,
+    "text": "Escribimos resolucion sin tilde, y aun así aparece primero la Resolución veinte veinticuatro ciento diecisiete, porque tiene las dos palabras."
+   },
+   {
+    "t": 296.1,
+    "text": "La política de vacaciones aparece segunda, porque solo tiene una."
+   },
+   {
+    "t": 299.9,
+    "text": "La factura no aparece."
+   },
+   {
+    "t": 301.2,
+    "text": "Dos trucos que vas a usar todo el tiempo en producción."
+   },
+   {
+    "t": 304.4,
+    "text": "El primero: las comillas."
+   },
+   {
+    "t": 305.8,
+    "text": "Si escribes la frase entre comillas dobles, FTS5 exige que las palabras aparezcan juntas y en ese orden."
+   },
+   {
+    "t": 311.7,
+    "text": "El segundo: el asterisco al final de una palabra busca por prefijo, así que vacac asterisco encuentra vacaciones y vacacional."
+   },
+   {
+    "t": 318.9,
+    "text": "Es muy útil para un buscador que responde mientras el usuario escribe."
+   },
+   {
+    "t": 324,
+    "text": "Y un ajuste que mejora mucho los resultados: dar más peso al título que al cuerpo."
+   },
+   {
+    "t": 328.8,
+    "text": "La función bm25 acepta un peso por columna."
+   },
+   {
+    "t": 331.4,
+    "text": "Aquí el título vale diez veces más que el cuerpo, porque si una palabra aparece en el título, el documento casi siempre trata de eso."
+   },
+   {
+    "t": 339.3,
+    "text": "Ojo: estos pesos no se adivinan."
+   },
+   {
+    "t": 341.2,
+    "text": "Se prueban con un conjunto de preguntas reales y se mide si los resultados mejoran, algo que verás en la lección sobre cómo evaluar un RAG."
+   },
+   {
+    "t": 350.3,
+    "text": "Con esto tienes una búsqueda léxica completa: índice invertido, normalización y ranking BM25."
+   },
+   {
+    "t": 356.1,
+    "text": "Pero ojo con su límite: si el usuario pregunta cómo pido mis días libres, la búsqueda léxica no sabe que días libres y vacaciones significan lo mismo."
+   },
+   {
+    "t": 365.4,
+    "text": "Para eso existe la búsqueda vectorial, y la combinación de ambas, que verás en la siguiente lección."
+   },
+   {
+    "t": 372.2,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 374,
+    "text": "La búsqueda por palabras de Doctiling usa justamente el índice de texto completo de SQLite, FTS5, con BM25."
+   },
+   {
+    "t": 381.3,
+    "text": "El texto se normaliza quitando tildes, así que resolucion encuentra resolución."
+   },
+   {
+    "t": 386.8,
+    "text": "Y esa búsqueda por palabras se combina con la búsqueda por significado en cada consulta a tu base de conocimiento."
+   },
+   {
+    "t": 395.4,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 397.9,
+    "text": "¿Por qué BM25 le da poco peso a la palabra de?"
+   },
+   {
+    "t": 401,
+    "text": "¿Porque es corta, porque aparece en casi todos los documentos, o porque está en español?"
+   },
+   {
+    "t": 406.9,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 409.1,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 410.9,
+    "text": "Un término que aparece en todas partes no distingue un documento de otro, así que su peso, el IDF, es muy bajo."
+   },
+   {
+    "t": 417.6,
+    "text": "No tiene nada que ver con su longitud ni con el idioma."
+   },
+   {
+    "t": 421.6,
+    "text": "En resumen."
+   },
+   {
+    "t": 422.3,
+    "text": "El índice invertido guarda, para cada palabra, dónde aparece."
+   },
+   {
+    "t": 426.3,
+    "text": "BM25 premia los términos raros, satura las repeticiones y compensa la longitud."
+   },
+   {
+    "t": 431.4,
+    "text": "Normalizar igual al indexar y al buscar evita los resultados perdidos."
+   },
+   {
+    "t": 435.9,
+    "text": "Y la búsqueda léxica brilla con lo exacto, pero necesita a la vectorial para entender sinónimos."
+   },
+   {
+    "t": 442.7,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 444.1,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: búsqueda híbrida, palabras clave más significado."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 8,
+    "title": "La búsqueda global"
+   },
+   {
+    "t": 19,
+    "title": "«remision», sin tilde"
+   },
+   {
+    "t": 27,
+    "title": "Encuentra «remisión»"
+   },
+   {
+    "t": 49,
+    "title": "Abrimos el procedimiento"
+   },
+   {
+    "t": 54,
+    "title": "La palabra, en su sitio"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de búsqueda léxica."
+   },
+   {
+    "t": 4.1,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 8.1,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 13.7,
+    "text": "Esta vez no usamos el agente: abrimos la búsqueda global, arriba a la derecha."
+   },
+   {
+    "t": 19.7,
+    "text": "Escribimos una palabra, remisión, pero a propósito sin tilde, como se suele escribir con prisa."
+   },
+   {
+    "t": 27.1,
+    "text": "Y aun así aparecen los pasajes que la contienen."
+   },
+   {
+    "t": 30.8,
+    "text": "Fíjate en lo resaltado: remisiones, en la cláusula seis del contrato, sobre facturación y pago; remisión, en cómo se resuelve un reclamo."
+   },
+   {
+    "t": 41.1,
+    "text": "Y arriba, los pasos del procedimiento de recepción."
+   },
+   {
+    "t": 45,
+    "text": "La búsqueda por palabras de Doctiling ignora las tildes."
+   },
+   {
+    "t": 49.7,
+    "text": "Abrimos el primer resultado: el procedimiento de recepción en bodega."
+   },
+   {
+    "t": 54.7,
+    "text": "Ahí está la palabra, con su tilde: en el paso dos, el auxiliar compara la remisión con la orden de compra; y en el paso seis, toda diferencia se anota en la remisión."
+   },
+   {
+    "t": 66,
+    "text": "Así funciona la búsqueda léxica: Doctiling busca por palabras con un índice de texto completo y el ranking BM25, e ignora las tildes, así que remision sin tilde encuentra remisión."
+   },
+   {
+    "t": 79,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "La búsqueda léxica encuentra documentos contando palabras. Parece una técnica sencilla, pero el algoritmo BM25 sigue siendo el estándar después de 30 años porque resuelve muy bien lo que la búsqueda por significado resuelve mal: lo exacto.",
+  "En esta lección ves cómo se construye un índice invertido, cómo puntúa BM25, por qué normalizar el texto importa tanto en español y cómo montar una búsqueda léxica completa en pocas líneas con SQLite."
+ ],
+ "image": {
+  "src": "/img/lecciones/busqueda-lexica.webp",
+  "alt": "Un fichero de biblioteca con cajones abiertos del que salen hilos hacia tres documentos, y una lupa sobre el punto donde los hilos convergen."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 16,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«factura FE-20931»",
+     "text": "Los embeddings entienden ideas y sinónimos, pero un código no tiene significado: o coincide, o no coincide.",
+     "example": "Resoluciones, números de contrato, nombres propios, siglas, referencias de producto."
+    }
+   ],
+   "text": [
+    "Una analista de compras busca la factura FE-20931. Un buscador por significado le devuelve facturas parecidas, de montos parecidos y de proveedores parecidos. Pero ella no quiere algo parecido: quiere exactamente esa factura.",
+    "Ese es el terreno de la búsqueda léxica. Para dominarla necesitas tres piezas: el índice invertido, el ranking de BM25 y la normalización del texto."
+   ]
+  },
+  {
+   "title": "Índice invertido",
+   "t": 55,
+   "intro": "Leer cada documento una vez, al indexarlo, para no leerlo nunca más al buscar.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Paso 2: una lista por palabra",
+     "caption": "Es el mismo principio que el índice alfabético al final de un libro.",
+     "mermaid": "flowchart LR\n  n0[\"Doc 1<br/>Resolución 2024-117 de vacaciones\"]\n  n1[\"Doc 2<br/>Política de vacaciones\"]\n  n2[\"Doc 3<br/>Factura FE-20931\"]\n  n3[\"Normalizar<br/>minúsculas, sin tildes, palabras\"]\n  n4[(\"Índice invertido<br/>vacaciones → 1, 2 · 2024-117 → 1 · fe-20931 → 3\")]\n  n3 -->|\"una lista por palabra\"| n4\n  n0 --> n3\n  n1 --> n3\n  n2 --> n3",
+     "nodes": [
+      {
+       "label": "Doc 1",
+       "sub": "Resolución 2024-117 de vacaciones"
+      },
+      {
+       "label": "Doc 2",
+       "sub": "Política de vacaciones"
+      },
+      {
+       "label": "Doc 3",
+       "sub": "Factura FE-20931"
+      },
+      {
+       "label": "Normalizar",
+       "sub": "minúsculas, sin tildes, palabras"
+      },
+      {
+       "label": "Índice invertido",
+       "sub": "vacaciones → 1, 2 · 2024-117 → 1 · fe-20931 → 3"
+      }
+     ],
+     "links": [
+      {
+       "from": "Normalizar",
+       "to": "Índice invertido",
+       "label": "una lista por palabra"
+      },
+      {
+       "from": "Doc 1",
+       "to": "Normalizar",
+       "label": ""
+      },
+      {
+       "from": "Doc 2",
+       "to": "Normalizar",
+       "label": ""
+      },
+      {
+       "from": "Doc 3",
+       "to": "Normalizar",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "title": "Al buscar: cruzar listas",
+     "caption": "",
+     "mermaid": "flowchart LR\n  n0([\"Consulta<br/>«factura FE-20931»\"])\n  n1[\"Normalizar igual<br/>factura · fe · 20931\"]\n  n2[(\"Índice invertido<br/>cruzar listas\")]\n  n3[\"BM25<br/>puntúa y ordena\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3",
+     "nodes": [
+      {
+       "label": "Consulta",
+       "sub": "«factura FE-20931»"
+      },
+      {
+       "label": "Normalizar igual",
+       "sub": "factura · fe · 20931"
+      },
+      {
+       "label": "Índice invertido",
+       "sub": "cruzar listas"
+      },
+      {
+       "label": "BM25",
+       "sub": "puntúa y ordena"
+      }
+     ],
+     "links": [
+      {
+       "from": "Consulta",
+       "to": "Normalizar igual",
+       "label": ""
+      },
+      {
+       "from": "Normalizar igual",
+       "to": "Índice invertido",
+       "label": ""
+      },
+      {
+       "from": "Índice invertido",
+       "to": "BM25",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "mermaid",
+     "title": "De la consulta al resultado",
+     "caption": "Observa que el texto de los documentos no se vuelve a leer: todo el trabajo de búsqueda ocurre sobre las listas del índice.",
+     "code": "flowchart LR\n  Q[\"Consulta<br/>«resolucion vacaciones»\"] --> N[\"Normalizar igual<br/>que al indexar\"]\n  N --> T1[\"Lista de «resolucion»<br/>Doc 1\"]\n  N --> T2[\"Lista de «vacaciones»<br/>Doc 1, Doc 2\"]\n  T1 --> X{\"Cruzar listas\"}\n  T2 --> X\n  X --> S[\"BM25 puntúa<br/>Doc 1 y Doc 2\"]\n  S --> R[\"Doc 1 primero<br/>Doc 2 segundo\"]"
+    }
+   ],
+   "text": [
+    "Si para cada búsqueda tuvieras que leer todos los documentos de la empresa, cada consulta tardaría minutos. La idea clave de la búsqueda léxica es hacer el trabajo pesado una sola vez, cuando el documento entra al sistema.",
+    "Toma tres documentos de ejemplo: una resolución de vacaciones, la política de vacaciones y una factura. Cada uno entra por el mismo camino. Primero pasa por una etapa de normalización: todo a minúsculas, sin tildes y partido en palabras, que en este contexto se llaman términos. Luego se construye el índice invertido.",
+    "Se llama invertido porque no guarda documento hacia palabras, sino al revés: para cada palabra, la lista de documentos donde aparece. «Vacaciones» aparece en el 1 y en el 2; el código de la resolución 2024-117 solo en el 1; y la factura, solo en el 3. Así, buscar ya no es leer documentos, sino abrir dos o tres listas y cruzarlas. Por eso un índice invertido responde en milisegundos aunque tengas millones de páginas.",
+    "Recorre el ejemplo de punta a punta. Al indexar, la Resolución 2024-117 se convierte en términos como «resolucion», «2024», «117» y «vacaciones»; la política aporta «politica» y «vacaciones»; la factura aporta «factura», «fe» y «20931». Cada término recibe su lista: «vacaciones» apunta al 1 y al 2, «20931» solo al 3. Cuando llega la consulta «vacaciones resolucion», el sistema abre dos listas, la del 1 y el 2 y la del 1, y en ese cruce ya sabe que el documento 1 tiene ambas palabras y el 2 solo una. Nunca volvió a leer el texto de los documentos.",
+    "En un sistema real, cada entrada de la lista suele guardar algo más que el número de documento: cuántas veces aparece el término y en qué posiciones. Las veces alimentan el puntaje de BM25 y las posiciones permiten buscar frases exactas, porque comprobar que «vacaciones» va justo antes de «colectivas» es comparar posiciones, no releer el texto. El precio de esta comodidad es que el índice hay que mantenerlo: cada documento nuevo, editado o borrado actualiza sus listas, y por eso el índice se construye al guardar y no al buscar."
+   ]
+  },
+  {
+   "title": "Cómo puntúa BM25",
+   "t": 118,
+   "intro": "No basta con encontrar: hay que decidir qué documento responde mejor.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Las tres ideas de BM25",
+     "items": [
+      {
+       "k": "Términos raros pesan más",
+       "v": "«de» está en todas partes; «FE-20931» en un solo documento. Eso es el IDF."
+      },
+      {
+       "k": "Repetir ayuda, pero con techo",
+       "v": "la tercera mención suma menos que la primera (saturación)."
+      },
+      {
+       "k": "Los documentos largos no ganan por largos",
+       "v": "se compensa la longitud frente al promedio."
+      }
+     ],
+     "note": "Dos parámetros lo controlan: k1 (el techo de la repetición) y b (cuánto pesa la longitud)."
+    },
+    {
+     "type": "table",
+     "title": "Ejemplo: «factura FE-20931»",
+     "cols": [
+      "Documento",
+      "«factura»",
+      "«fe-20931»",
+      "Resultado"
+     ],
+     "rows": [
+      [
+       "Doc 3 · la factura",
+       "1 vez",
+       "1 vez",
+       "1.º"
+      ],
+      [
+       "Manual de compras",
+       "14 veces",
+       "—",
+       "2.º"
+      ],
+      [
+       "Política de vacaciones",
+       "—",
+       "—",
+       "no aparece"
+      ]
+     ],
+     "caption": "Valores ilustrativos: lo que importa es la forma, no el número."
+    },
+    {
+     "type": "mermaid",
+     "title": "¿Léxica, vectorial o ambas?",
+     "caption": "Usa el tipo de pregunta para decidir: lo exacto pide léxica, las ideas piden vectorial y la mayoría de sistemas reales combina las dos.",
+     "code": "flowchart TD\n  P{\"¿La pregunta tiene un código,<br/>número o nombre propio?\"} -->|\"sí\"| L[\"Búsqueda léxica<br/>BM25 sobre el índice invertido\"]\n  P -->|\"no\"| S{\"¿Usa palabras distintas<br/>a las del documento?\"}\n  S -->|\"sí, sinónimos o paráfrasis\"| V[\"Búsqueda vectorial\"]\n  S -->|\"no está claro\"| H[\"Combinar ambas<br/>y fusionar rankings\"]\n  L --> H\n  V --> H"
+    }
+   ],
+   "text": [
+    "Encontrar los documentos que contienen las palabras es fácil; lo difícil es decidir cuál va primero. Ahí entra BM25, que significa Best Matching 25, un modelo de relevancia que se usa en casi todos los buscadores de texto. Combina tres ideas sencillas.",
+    "La primera: un término raro vale más que uno común. Si una palabra aparece en todos los documentos, no sirve para distinguir uno de otro; a esto se le llama frecuencia inversa de documento, o IDF. La segunda: si el término se repite en el documento, ese documento probablemente trata del tema, pero con un techo. La décima repetición suma mucho menos que la primera, así que no puedes ganar el ranking repitiendo una palabra cien veces.",
+    "La tercera: un manual de 200 páginas menciona casi todo alguna vez. BM25 compensa la longitud del documento frente al promedio de la colección, para que lo largo no gane solo por ser largo.",
+    "Con la búsqueda «factura FE-20931» se ve claro. La palabra «factura» aparece en muchos documentos, así que aporta poco. El código aparece en uno solo, así que aporta casi todo el puntaje. Por eso el documento 3 queda primero, aunque otros mencionen la palabra factura muchas veces.",
+    "La fórmula suma, para cada término de la consulta, su IDF multiplicado por un factor de frecuencia que se satura. Ese factor depende de k1 y de b. Con k1 bajo, la segunda mención ya casi no suma; con k1 alto, la repetición sigue pesando más tiempo. Con b en 0 la longitud no importa; con b en 1 se compensa por completo frente al largo promedio. En la literatura se usan como punto de partida valores de k1 entre 1,2 y 2 y b cercano a 0,75, y casi nadie los cambia sin medir antes.",
+    "Fíjate en la tabla del ejemplo. El manual de compras menciona «factura» 14 veces, pero no gana: «factura» es un término común, su IDF es bajo, la saturación corta el premio a la repetición y el manual es largo, así que la compensación por longitud le resta todavía más. La factura FE-20931 dice «factura» una sola vez, pero contiene el término raro de la consulta. Un caso límite útil: si buscas solo palabras muy comunes, como «documento de la empresa», todos los puntajes quedan bajos y parecidos, y el orden se vuelve casi arbitrario. Ahí la búsqueda léxica te está diciendo que la pregunta no tiene nada distintivo."
+   ]
+  },
+  {
+   "title": "Normalizar",
+   "t": 199,
+   "intro": "Lo que se hace al indexar se hace exactamente igual al buscar.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "Mismo texto, mismo tratamiento",
+     "left": {
+      "title": "Sin normalizar",
+      "items": [
+       "«Resolución» ≠ «resolucion»",
+       "«Vacaciones» ≠ «vacaciones»",
+       "El usuario no encuentra el documento"
+      ]
+     },
+     "right": {
+      "title": "Normalizado",
+      "items": [
+       "resolucion = resolucion",
+       "vacaciones = vacaciones",
+       "fe · 20931 en el índice y en la consulta"
+      ]
+     },
+     "win": "right",
+     "verdict": "Regla de oro: el mismo tokenizador al indexar y al buscar."
+    }
+   ],
+   "text": [
+    "La trampa más común en español es la normalización. Si un documento dice «Resolución», con tilde, y el usuario escribe «resolucion», sin tilde, para la computadora son dos palabras distintas. El documento no aparece y nadie entiende por qué.",
+    "Por eso el texto se normaliza dos veces, y siempre igual: al indexar y al consultar. Minúsculas, sin tildes y separando bien los términos. Con los códigos ocurre algo parecido: FE-20931 puede quedar partido en dos términos, y eso está bien, siempre que la consulta se parta de la misma forma.",
+    "Mira lo que pasa con FE-20931 paso a paso. El tokenizador trata el guion como separador, así que al indexar la factura guarda dos términos, «fe» y «20931». Si el usuario escribe «FE-20931», «fe 20931» o «Fe-20931», la consulta pasa por el mismo tokenizador y produce los mismos dos términos, y el documento aparece. Si en cambio un sistema indexa con un tokenizador y busca con otro, por ejemplo uno que conserva el guion, la consulta produce «fe-20931», que no existe en el índice, y el resultado queda vacío sin ningún error visible.",
+    "Normalizar no es gratis: cada decisión une palabras que antes eran distintas. Quitar tildes une «resolución» y «resolucion», que es lo que quieres, pero también une palabras que solo se distinguen por la tilde, como «práctico» y «practicó». En un buscador de documentos de empresa esa pérdida casi siempre compensa. Más agresivo es reducir las palabras a su raíz, de modo que «vacaciones» y «vacacional» coincidan: aumenta lo que se encuentra, pero también el ruido. Por eso la normalización se decide con preguntas reales y no por gusto."
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 240,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: crear el índice en SQLite",
+     "lang": "sql",
+     "file": "busqueda.sql",
+     "code": "-- tabla virtual de texto completo\nCREATE VIRTUAL TABLE docs USING fts5(\n  titulo, cuerpo,\n  tokenize = 'unicode61 remove_diacritics 2'\n);",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Insertar documentos",
+     "lang": "sql",
+     "file": "busqueda.sql",
+     "code": "INSERT INTO docs (titulo, cuerpo) VALUES\n  ('Resolución 2024-117', 'Vacaciones colectivas de diciembre...'),\n  ('Política de vacaciones', 'Cómo solicitar vacaciones...'),\n  ('Factura FE-20931', 'Proveedor Nortera, 12 cajas...');",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Buscar y ordenar con BM25",
+     "lang": "sql",
+     "file": "busqueda.sql",
+     "code": "SELECT titulo, bm25(docs) AS puntaje\nFROM docs\nWHERE docs MATCH 'resolucion vacaciones'\nORDER BY puntaje   -- más negativo = más relevante\nLIMIT 5;",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ sqlite3 demo.db < busqueda.sql",
+      "Resolución 2024-117      | -1.84",
+      "Política de vacaciones   | -0.41",
+      "",
+      "(la factura no contiene ningún término)"
+     ],
+     "caption": "Sin tilde en la consulta, y la resolución aparece primero."
+    },
+    {
+     "type": "code",
+     "title": "Frases exactas y prefijos",
+     "lang": "sql",
+     "file": "busqueda.sql",
+     "code": "-- frase exacta: palabras juntas y en orden\nSELECT titulo FROM docs WHERE docs MATCH '\"vacaciones colectivas\"';\n\n-- prefijo: vacaciones, vacacional...\nSELECT titulo FROM docs WHERE docs MATCH 'vacac*';",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Más peso al título",
+     "lang": "sql",
+     "file": "busqueda.sql",
+     "code": "SELECT titulo,\n       bm25(docs, 10.0, 1.0) AS puntaje  -- titulo x10, cuerpo x1\nFROM docs\nWHERE docs MATCH 'resolucion vacaciones'\nORDER BY puntaje\nLIMIT 5;",
+     "caption": "Los pesos se eligen midiendo con preguntas reales, no a ojo."
+    },
+    {
+     "type": "compare",
+     "title": "Cuándo gana cada una",
+     "left": {
+      "title": "Léxica (BM25)",
+      "items": [
+       "Códigos y números exactos",
+       "Nombres propios y siglas",
+       "Rápida y explicable"
+      ]
+     },
+     "right": {
+      "title": "Vectorial",
+      "items": [
+       "Sinónimos y paráfrasis",
+       "Preguntas en lenguaje natural",
+       "Otros idiomas"
+      ]
+     },
+     "win": "",
+     "verdict": "En producción no se elige una: se combinan."
+    },
+    {
+     "type": "mermaid",
+     "title": "Secuencia de la demo en SQLite",
+     "caption": "Fíjate en que la normalización ocurre dentro de SQLite tanto al insertar como al buscar: el mismo tokenizador en ambos lados.",
+     "code": "sequenceDiagram\n  participant U as Usuario\n  participant A as Aplicación\n  participant F as SQLite FTS5\n  A->>F: CREATE VIRTUAL TABLE con unicode61 y remove_diacritics\n  A->>F: INSERT de los tres documentos\n  F->>F: Normaliza y actualiza el índice invertido\n  U->>A: Escribe resolucion vacaciones\n  A->>F: SELECT con MATCH y bm25\n  F->>F: Normaliza la consulta y cruza listas\n  F-->>A: Filas ordenadas por puntaje\n  A-->>U: Resolución 2024-117 y luego la política"
+    }
+   ],
+   "text": [
+    "SQLite, la base de datos más usada del mundo, trae un motor de texto completo llamado FTS5 que implementa BM25. El ejemplo crea una tabla virtual con el tokenizador «unicode61» y la opción «remove_diacritics», que quita las tildes. Al insertar los tres documentos, SQLite normaliza y actualiza el índice invertido de forma automática; no tienes que construirlo a mano.",
+    "La búsqueda usa MATCH, que aprovecha el índice, y la función «bm25», que devuelve el puntaje. En FTS5 ese puntaje es negativo, así que ordenar de menor a mayor deja primero lo más relevante. En el resultado, al escribir «resolucion» sin tilde aparece primero la Resolución 2024-117, porque tiene las dos palabras; la política de vacaciones aparece segunda, porque solo tiene una; y la factura no aparece.",
+    "Hay dos trucos que se usan todo el tiempo en producción. Si escribes la frase entre comillas dobles, FTS5 exige que las palabras aparezcan juntas y en ese orden. Y el asterisco al final de una palabra busca por prefijo: «vacac*» encuentra vacaciones y vacacional, algo muy útil para un buscador que responde mientras el usuario escribe.",
+    "Un ajuste que mejora mucho los resultados es dar más peso al título que al cuerpo. La función «bm25» acepta un peso por columna; en el ejemplo, el título vale 10 veces más que el cuerpo, porque si una palabra aparece en el título el documento casi siempre trata de eso. Estos pesos no se adivinan: se prueban con un conjunto de preguntas reales y se mide si los resultados mejoran. Y la búsqueda léxica tiene un límite claro: ante «cómo pido mis días libres» no sabe que días libres y vacaciones significan lo mismo. Para eso existe la búsqueda vectorial, y la combinación de ambas.",
+    "Si quieres ver el índice invertido que FTS5 construyó, puedes crear una tabla auxiliar del tipo «fts5vocab» sobre «docs»: muestra cada término, en cuántos documentos aparece y cuántas veces en total. Ahí comprobarás que «resolución» quedó guardado como «resolucion» y que el código de la factura se partió en «fe» y «20931». Es la forma más rápida de depurar por qué un documento no aparece: si el término que esperas no está en el vocabulario, el problema está en la normalización, no en el ranking.",
+    "Cuando el código de una factura llega desde un formulario, no lo pongas tal cual en MATCH. FTS5 tiene su propia sintaxis de consulta, y caracteres como el guion, los dos puntos o el asterisco tienen significado especial. Lo seguro es envolver el término del usuario entre comillas dobles, como en el ejemplo de frase exacta, y escapar las comillas que traiga. Así «FE-20931» se busca como la frase «fe 20931» y no como una operación que la base de datos podría rechazar."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 421,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Índice invertido: para cada palabra, la lista de documentos",
+      "BM25: términos raros pesan más, repetir tiene techo, lo largo se compensa",
+      "Normaliza igual al indexar y al buscar (tildes, mayúsculas)",
+      "Léxica para lo exacto; vectorial para el significado"
+     ]
+    }
+   ],
+   "text": [
+    "El índice invertido guarda, para cada palabra, dónde aparece. BM25 premia los términos raros, satura las repeticiones y compensa la longitud. Normalizar igual al indexar y al buscar evita los resultados perdidos. Y la búsqueda léxica brilla con lo exacto, pero necesita a la vectorial para entender sinónimos."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Tokenizador distinto al buscar",
+   "text": "Si la consulta no pasa por la misma normalización que los documentos, «resolucion» no encuentra «Resolución» y FE-20931 no encuentra nada. Usa el mismo tokenizador, con las mismas opciones, al indexar y al consultar."
+  },
+  {
+   "title": "Ordenar el puntaje al revés",
+   "text": "En FTS5 la función «bm25» devuelve números negativos y lo más relevante es lo más negativo. Si ordenas con DESC, los peores resultados quedan arriba y parece que el ranking no funciona."
+  },
+  {
+   "title": "Pasar la entrada del usuario sin comillas a MATCH",
+   "text": "Guiones, dos puntos y asteriscos son operadores en la sintaxis de FTS5. Un código como FE-20931 sin comillas puede dar error o un resultado inesperado; envuelve los términos del usuario entre comillas dobles y escapa las que traiga."
+  },
+  {
+   "title": "Esperar sinónimos de la búsqueda léxica",
+   "text": "BM25 solo cuenta palabras: «días libres» no encuentra «vacaciones». Si tus usuarios preguntan con sus propias palabras, la léxica sola se queda corta y necesitas combinarla con la vectorial."
+  },
+  {
+   "title": "Ajustar pesos a ojo",
+   "text": "Dar 10 veces más peso al título puede mejorar unas preguntas y empeorar otras. Cambia los pesos solo después de probarlos con un conjunto de preguntas reales y comparar los resultados antes y después."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Busca la factura por su código",
+   "text": "Con la tabla «docs» de la demo, busca MATCH '\"FE-20931\"' y luego MATCH '20931'. Deberías ver que ambas encuentran la factura, porque el código se indexó como dos términos, «fe» y «20931». Prueba después MATCH 'FE-20931' sin comillas y observa si SQLite lo interpreta como esperabas."
+  },
+  {
+   "title": "Rompe la normalización a propósito",
+   "text": "Crea una segunda tabla igual pero con tokenize = 'unicode61 remove_diacritics 0' e inserta los mismos documentos. Busca «resolucion» sin tilde en las dos tablas. En la nueva no debería aparecer la Resolución 2024-117, y eso te muestra el efecto exacto de quitar las tildes."
+  },
+  {
+   "title": "Mide el efecto del peso del título",
+   "text": "Inserta un cuarto documento cuyo cuerpo mencione «vacaciones» varias veces pero cuyo título no la tenga. Compara el orden con bm25(docs) y con bm25(docs, 10.0, 1.0). Deberías ver que el peso del título devuelve arriba a los documentos que tratan del tema, no a los que solo lo mencionan."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 8,
+   "title": "La búsqueda global",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. Esta vez no usamos el agente: abrimos la búsqueda global, arriba a la derecha."
+  },
+  {
+   "t": 19,
+   "title": "«remision», sin tilde",
+   "text": "Escribimos una palabra, remisión, pero a propósito sin tilde, como se suele escribir con prisa."
+  },
+  {
+   "t": 27,
+   "title": "Encuentra «remisión»",
+   "text": "Y aun así aparecen los pasajes que la contienen. Fíjate en lo resaltado: remisiones, en la cláusula seis del contrato, sobre facturación y pago; remisión, en cómo se resuelve un reclamo. Y arriba, los pasos del procedimiento de recepción. La búsqueda por palabras de Doctiling ignora las tildes."
+  },
+  {
+   "t": 49,
+   "title": "Abrimos el procedimiento",
+   "text": "Abrimos el primer resultado: el procedimiento de recepción en bodega."
+  },
+  {
+   "t": 54,
+   "title": "La palabra, en su sitio",
+   "text": "Ahí está la palabra, con su tilde: en el paso dos, el auxiliar compara la remisión con la orden de compra; y en el paso seis, toda diferencia se anota en la remisión."
+  }
+ ]
+}

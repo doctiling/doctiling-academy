@@ -1,0 +1,1005 @@
+{
+ "id": "modelos-locales",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 59,
+    "title": "Por API o local"
+   },
+   {
+    "t": 118,
+    "title": "Modelos abiertos"
+   },
+   {
+    "t": 200,
+    "title": "Soberanía"
+   },
+   {
+    "t": 244,
+    "title": "Demo"
+   },
+   {
+    "t": 332,
+    "title": "Medir antes de elegir"
+   },
+   {
+    "t": 422,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 444,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vas a comparar los modelos por API con los modelos locales: qué gana y qué pierde cada uno, qué significa de verdad la soberanía de los datos, y cómo levantar un modelo abierto en tu propia máquina y medirlo antes de decidir."
+   },
+   {
+    "t": 15.6,
+    "text": "Todo con comandos reales."
+   },
+   {
+    "t": 17.9,
+    "text": "Empecemos con un caso."
+   },
+   {
+    "t": 19.2,
+    "text": "El área legal de Nortera Logística quiere un asistente que responda preguntas sobre sus contratos con proveedores: fechas de vencimiento, tarifas, penalizaciones."
+   },
+   {
+    "t": 28.5,
+    "text": "Pero en la lección anterior los clasificamos como confidenciales, así que no pueden llegar a una IA externa."
+   },
+   {
+    "t": 34.7,
+    "text": "¿Se quedan sin asistente?"
+   },
+   {
+    "t": 36.2,
+    "text": "No necesariamente."
+   },
+   {
+    "t": 37.2,
+    "text": "Pueden traer el modelo a casa."
+   },
+   {
+    "t": 39.7,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 40.7,
+    "text": "Primero, las dos formas de usar un modelo."
+   },
+   {
+    "t": 43.5,
+    "text": "Segundo, qué es un modelo abierto y cuánta máquina necesita."
+   },
+   {
+    "t": 47.5,
+    "text": "Tercero, la soberanía de punta a punta."
+   },
+   {
+    "t": 50.1,
+    "text": "Cuarto, una demo: levantar un modelo local y llamarlo con curl."
+   },
+   {
+    "t": 54.1,
+    "text": "Quinto, cómo medir antes de elegir."
+   },
+   {
+    "t": 56.5,
+    "text": "Y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 59.8,
+    "text": "Primer paso: entender las dos formas de usar un modelo de lenguaje."
+   },
+   {
+    "t": 63.7,
+    "text": "En las dos, tu aplicación manda un texto y recibe una respuesta."
+   },
+   {
+    "t": 67.6,
+    "text": "La diferencia está en dónde ocurre el cálculo, y por lo tanto, por dónde viaja tu información."
+   },
+   {
+    "t": 74.1,
+    "text": "Con un modelo por API, tu aplicación envía la pregunta y los fragmentos del contrato por internet, a los servidores del proveedor."
+   },
+   {
+    "t": 81.5,
+    "text": "Es cómodo: no instalas nada, y tienes los modelos más grandes del mercado."
+   },
+   {
+    "t": 85.6,
+    "text": "Pero los datos salen de tu red en cada consulta."
+   },
+   {
+    "t": 89.2,
+    "text": "Con un modelo local, el mismo pedido va por tu red interna a un servidor que tú controlas, en tu centro de datos o en tu propia cuenta de nube."
+   },
+   {
+    "t": 97.2,
+    "text": "La pregunta y los fragmentos nunca cruzan tu frontera."
+   },
+   {
+    "t": 101.4,
+    "text": "Pongámoslos lado a lado."
+   },
+   {
+    "t": 102.8,
+    "text": "El modelo por API te da la máxima capacidad sin infraestructura, y pagas por uso."
+   },
+   {
+    "t": 108,
+    "text": "El local depende del hardware que tengas, y alguien tiene que operarlo, pero el costo es fijo, funciona sin conexión y los datos se quedan en casa."
+   },
+   {
+    "t": 116.9,
+    "text": "Ninguno gana siempre."
+   },
+   {
+    "t": 118.9,
+    "text": "Segundo paso."
+   },
+   {
+    "t": 119.7,
+    "text": "Para correr un modelo en casa necesitas uno que puedas descargar."
+   },
+   {
+    "t": 123.7,
+    "text": "Ahí entran los modelos abiertos, y la pregunta práctica que todo el mundo hace: ¿cuánta máquina necesito?"
+   },
+   {
+    "t": 131.1,
+    "text": "Un modelo abierto es uno cuyos pesos, es decir, los números que aprendió durante el entrenamiento, se pueden descargar."
+   },
+   {
+    "t": 138.3,
+    "text": "Los corres en tus servidores o en tu nube, sin pedirle permiso a nadie en cada consulta."
+   },
+   {
+    "t": 143.7,
+    "text": "Un ejemplo es la familia Gemma, que publica Google."
+   },
+   {
+    "t": 146.8,
+    "text": "Revisa siempre la licencia de uso de cada modelo."
+   },
+   {
+    "t": 150.7,
+    "text": "Tres ideas para dimensionar."
+   },
+   {
+    "t": 152.7,
+    "text": "El tamaño se mide en parámetros, en miles de millones: más parámetros, más capacidad y más memoria."
+   },
+   {
+    "t": 159.7,
+    "text": "La cuantización guarda cada peso con menos bits, por ejemplo cuatro en lugar de dieciséis: ocupa mucho menos y pierde un poco de calidad."
+   },
+   {
+    "t": 169.3,
+    "text": "Y la regla rápida: memoria igual a parámetros por bits, dividido entre ocho, más un margen."
+   },
+   {
+    "t": 176.4,
+    "text": "Comprobémoslo con un modelo real, descargado en este equipo."
+   },
+   {
+    "t": 180.5,
+    "text": "El listado dice siete coma cinco mil millones de parámetros, cuantizado a unos cuatro bits."
+   },
+   {
+    "t": 186.6,
+    "text": "La regla da unos tres coma ocho gigas, pero el archivo pesa seis coma tres."
+   },
+   {
+    "t": 191.7,
+    "text": "¿Por qué?"
+   },
+   {
+    "t": 192.3,
+    "text": "Algunas capas se guardan con más precisión."
+   },
+   {
+    "t": 195.3,
+    "text": "Moraleja: la regla te da un piso, y el número real lo mides."
+   },
+   {
+    "t": 200,
+    "text": "Tercer paso."
+   },
+   {
+    "t": 200.8,
+    "text": "Soberanía significa que tus documentos y tus preguntas nunca salen de tu infraestructura."
+   },
+   {
+    "t": 206.1,
+    "text": "Y aquí está la trampa más común: creer que basta con que el modelo de chat sea local."
+   },
+   {
+    "t": 212.1,
+    "text": "Un asistente sobre documentos tiene varias piezas, y cada una toca tus datos."
+   },
+   {
+    "t": 216.8,
+    "text": "Los embeddings: si los calculas por API, cada fragmento de cada contrato sale de tu red al indexar, aunque el chat sea local."
+   },
+   {
+    "t": 224.5,
+    "text": "Y el índice y la base de datos tienen que vivir en tu disco o en tu nube."
+   },
+   {
+    "t": 229.8,
+    "text": "El modelo de chat, que recibe la pregunta y los fragmentos citados."
+   },
+   {
+    "t": 233.8,
+    "text": "Y los registros: los logs de la aplicación también guardan preguntas y respuestas, así que no pueden irse a un servicio externo de monitoreo."
+   },
+   {
+    "t": 242,
+    "text": "Si una sola pieza sale, el dato sale."
+   },
+   {
+    "t": 244.8,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 246.3,
+    "text": "Vamos a usar LM Studio, que trae una herramienta de línea de comandos."
+   },
+   {
+    "t": 251.1,
+    "text": "Descargas un modelo abierto en formato GGUF, arrancas un servidor local y cargas el modelo en memoria."
+   },
+   {
+    "t": 258,
+    "text": "La última línea comprueba qué modelos está sirviendo."
+   },
+   {
+    "t": 261.6,
+    "text": "Otros servidores, como Ollama o llama punto cpp, exponen la misma interfaz."
+   },
+   {
+    "t": 267.8,
+    "text": "Ahora la pregunta, en un archivo jei son con la forma estándar de una API de chat: el modelo, la temperatura y la lista de mensajes."
+   },
+   {
+    "t": 276.2,
+    "text": "Un mensaje de sistema con las reglas, y la pregunta de legal: el contrato vence el treinta de junio de dos mil veintiséis, el preaviso es de sesenta días, ¿cuál es la fecha límite?"
+   },
+   {
+    "t": 288.5,
+    "text": "Y la llamamos con curl."
+   },
+   {
+    "t": 290,
+    "text": "Fíjate en la dirección: localhost."
+   },
+   {
+    "t": 292.2,
+    "text": "La pregunta no salió de la máquina."
+   },
+   {
+    "t": 294.6,
+    "text": "Y la forma de la petición es la misma que usarías con un proveedor por API: para cambiar de uno a otro, cambias la dirección, el modelo y la clave."
+   },
+   {
+    "t": 304.5,
+    "text": "La respuesta: primero de mayo de dos mil veintiséis."
+   },
+   {
+    "t": 307.9,
+    "text": "La corrimos cuatro veces, y las cuatro acertó."
+   },
+   {
+    "t": 311.9,
+    "text": "¿Listo, entonces?"
+   },
+   {
+    "t": 312.9,
+    "text": "No tan rápido."
+   },
+   {
+    "t": 313.8,
+    "text": "Cuando le dimos al mismo modelo el contrato completo como contexto, con otras instrucciones, respondió treinta de abril."
+   },
+   {
+    "t": 321,
+    "text": "Un día de diferencia, en un contrato, puede ser una renovación automática que nadie quería."
+   },
+   {
+    "t": 326.5,
+    "text": "Una respuesta correcta no prueba nada."
+   },
+   {
+    "t": 328.8,
+    "text": "Por eso, antes de elegir un modelo, se mide."
+   },
+   {
+    "t": 332.3,
+    "text": "Cuarto paso."
+   },
+   {
+    "t": 333,
+    "text": "Un modelo pequeño bien guiado puede bastar para tu caso, o puede no bastar."
+   },
+   {
+    "t": 337.8,
+    "text": "No lo decides por intuición ni por la moda: lo compruebas con la misma evaluación, contra los dos candidatos."
+   },
+   {
+    "t": 345.2,
+    "text": "Primero, un cliente mínimo en Python."
+   },
+   {
+    "t": 347.3,
+    "text": "Una sola función que llama a cualquier servidor compatible: le pasas la dirección, el modelo, las instrucciones y la pregunta."
+   },
+   {
+    "t": 354.3,
+    "text": "La clave es opcional, porque tu servidor local no la necesita y el proveedor por a pe i sí."
+   },
+   {
+    "t": 360.1,
+    "text": "Ahora la evaluación."
+   },
+   {
+    "t": 361.2,
+    "text": "Cuatro preguntas sobre el contrato, cada una con la respuesta esperada."
+   },
+   {
+    "t": 365.2,
+    "text": "Una de ellas pregunta algo que el contrato no dice, para comprobar que el modelo no lo invente."
+   },
+   {
+    "t": 370.5,
+    "text": "Cada pregunta se repite tres veces, porque ya vimos que una sola corrida engaña."
+   },
+   {
+    "t": 374.9,
+    "text": "Al final, cuenta los aciertos."
+   },
+   {
+    "t": 377.5,
+    "text": "Este es el resultado real del modelo local: nueve aciertos de doce."
+   },
+   {
+    "t": 381.6,
+    "text": "Los tres fallos son la misma pregunta, la de la fecha."
+   },
+   {
+    "t": 385,
+    "text": "Tarifa, penalización y el dato que no consta, perfectos en las tres rondas, sin inventar nada."
+   },
+   {
+    "t": 390.8,
+    "text": "Ahora sabes exactamente dónde falla, y puedes corregirlo: por ejemplo, calcular la fecha con código y darle al modelo el resultado."
+   },
+   {
+    "t": 399.6,
+    "text": "Después corres exactamente la misma evaluación contra el modelo por API, cambiando solo la dirección, el modelo y la clave, y comparas."
+   },
+   {
+    "t": 407.6,
+    "text": "La decisión la manda el dato."
+   },
+   {
+    "t": 409.3,
+    "text": "Si los documentos son confidenciales, el candidato es el local, siempre que pase tu evaluación."
+   },
+   {
+    "t": 414.8,
+    "text": "Si son públicos, elige el que mida mejor por su costo."
+   },
+   {
+    "t": 418,
+    "text": "Y si el pequeño no alcanza, guíalo mejor y vuelve a medir."
+   },
+   {
+    "t": 422,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 423.5,
+    "text": "Doctiling funciona en la nube o instalado en tu propia infraestructura, con tu propio modelo."
+   },
+   {
+    "t": 428.9,
+    "text": "Con una licencia de uso, el estudio completo corre en los servidores o los equipos de tu organización, contra tu propia base SQLite."
+   },
+   {
+    "t": 436.5,
+    "text": "Lo apuntas a un modelo local o a tus propias llaves de IA, y con un modelo local, ningún documento sale de tu frontera."
+   },
+   {
+    "t": 444.3,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 446.7,
+    "text": "¿Cuándo es más razonable un modelo local?"
+   },
+   {
+    "t": 449.5,
+    "text": "¿Cuando los documentos no pueden salir de la empresa, siempre, o nunca, porque son peores?"
+   },
+   {
+    "t": 455.5,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 458.5,
+    "text": "La respuesta correcta es la A."
+   },
+   {
+    "t": 460.2,
+    "text": "La decisión la manda la sensibilidad del dato, y se verifica con una evaluación."
+   },
+   {
+    "t": 464.9,
+    "text": "Un modelo local no es siempre mejor ni siempre peor: es el que mantiene los datos en casa."
+   },
+   {
+    "t": 471.6,
+    "text": "En resumen."
+   },
+   {
+    "t": 472.4,
+    "text": "Un modelo por API es potente y sin infraestructura, pero tus datos viajan."
+   },
+   {
+    "t": 478,
+    "text": "Uno abierto corre en tu servidor, y la regla de parámetros por bits te da un piso de memoria."
+   },
+   {
+    "t": 484.7,
+    "text": "La soberanía es de toda la cadena: embeddings, índice, modelo y registros."
+   },
+   {
+    "t": 490,
+    "text": "Y antes de elegir, mides con la misma evaluación, varias rondas."
+   },
+   {
+    "t": 495.9,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 497.3,
+    "text": "Marca esta lección como completada en doctiling punto academy."
+   },
+   {
+    "t": 500.9,
+    "text": "Con ella terminas la ruta IA segura y bajo control: ve por tu insignia."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 8,
+    "title": "La página Conectar"
+   },
+   {
+    "t": 14,
+    "title": "Dentro de tu infraestructura"
+   },
+   {
+    "t": 32,
+    "title": "macOS, Windows y Linux"
+   },
+   {
+    "t": 43,
+    "title": "Instaladores públicos"
+   },
+   {
+    "t": 47,
+    "title": "Uso soberano en tu infra"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de modelos locales frente a modelos por API."
+   },
+   {
+    "t": 5,
+    "text": "Ahora lo vemos en vivo, en el sitio de Doctiling."
+   },
+   {
+    "t": 8.8,
+    "text": "Estamos en la página Conectar del sitio de Doctiling."
+   },
+   {
+    "t": 11.9,
+    "text": "Bajamos hasta la sección de uso soberano."
+   },
+   {
+    "t": 14.8,
+    "text": "Su título: Doctiling dentro de tu infraestructura."
+   },
+   {
+    "t": 17.8,
+    "text": "Uso soberano."
+   },
+   {
+    "t": 18.6,
+    "text": "El estudio completo corre en los servidores o en los equipos de tu organización, contra tu propia base."
+   },
+   {
+    "t": 24.9,
+    "text": "Lo apuntas a un modelo local, como LM Studio u Ollama, o a tus propias llaves de IA."
+   },
+   {
+    "t": 30,
+    "text": "Y ningún documento sale de tu frontera."
+   },
+   {
+    "t": 32.9,
+    "text": "Al lado, los instaladores: macOS con Homebrew, Windows con Scoop, y un script para Linux y macOS."
+   },
+   {
+    "t": 40.1,
+    "text": "Es una sola línea en la terminal."
+   },
+   {
+    "t": 43,
+    "text": "Los instaladores son públicos: copias el comando y lo pegas."
+   },
+   {
+    "t": 47.1,
+    "text": "Y debajo, qué incluye el uso soberano en tu infraestructura."
+   },
+   {
+    "t": 51.3,
+    "text": "El estudio completo: bases de conocimiento, editor, agente con citas y vista espejo."
+   },
+   {
+    "t": 57.2,
+    "text": "Tus datos, tu base y tu modelo: con un modelo local, nada sale de tu frontera."
+   },
+   {
+    "t": 62.6,
+    "text": "Y compartir en equipo, con los endpoints MCP apagados en el perfil local."
+   },
+   {
+    "t": 68.2,
+    "text": "Así se ve la otra mitad de la lección: Doctiling funciona en la nube o instalado en tu propia infraestructura, con tu propio modelo."
+   },
+   {
+    "t": 76.8,
+    "text": "Tú decides dónde viven tus documentos."
+   },
+   {
+    "t": 79.3,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "Usar un modelo de lenguaje por API es cómodo, pero tus datos viajan fuera de tu red en cada consulta. Correr un modelo local los mantiene en casa, a cambio de operar la infraestructura. Ninguna opción gana siempre.",
+  "En esta lección comparas ambas formas, entiendes qué significa de verdad la soberanía de los datos y levantas un modelo abierto en tu propia máquina para medirlo antes de decidir, todo con comandos reales."
+ ],
+ "image": {
+  "src": "/img/lecciones/modelos-locales.webp",
+  "alt": "Un invernadero dentro de un jardín amurallado con un motor de engranajes y documentos sellados, mientras una nube lejana queda desconectada fuera del muro."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 17,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "Contratos que no pueden salir",
+     "text": "Legal quiere preguntarle a sus contratos, pero son confidenciales: no pueden ir a un proveedor externo.",
+     "example": "«¿Hasta qué fecha podemos avisar que no renovamos con Transportes Andes?»"
+    }
+   ],
+   "text": [
+    "El área legal de Nortera Logística quiere un asistente que responda preguntas sobre sus contratos con proveedores: fechas de vencimiento, tarifas y penalizaciones. Pero esos contratos están clasificados como confidenciales, así que no pueden llegar a una IA externa. Eso no obliga a quedarse sin asistente: se puede traer el modelo a casa.",
+    "Para decidir con criterio verás las dos formas de usar un modelo, qué es un modelo abierto y cuánta máquina necesita, la soberanía de punta a punta, una demo en la que levantas un modelo local y lo llamas con curl, y la forma de medir antes de elegir."
+   ]
+  },
+  {
+   "title": "Por API o local",
+   "t": 59,
+   "intro": "Misma pregunta, misma respuesta: lo que cambia es por dónde viajan tus datos.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Camino 2: local",
+     "caption": "",
+     "mermaid": "flowchart LR\n  n0[\"Tu aplicación<br/>pregunta + fragmentos del contrato\"]\n  n1[\"Internet<br/>sale de tu red\"]\n  n2(\"Modelo por API<br/>servidores del proveedor\")\n  n3(\"Modelo local<br/>tu servidor o tu nube\")\n  n0 --> n1\n  n1 --> n2\n  n0 -->|\"red interna\"| n3",
+     "nodes": [
+      {
+       "label": "Tu aplicación",
+       "sub": "pregunta + fragmentos del contrato"
+      },
+      {
+       "label": "Internet",
+       "sub": "sale de tu red"
+      },
+      {
+       "label": "Modelo por API",
+       "sub": "servidores del proveedor"
+      },
+      {
+       "label": "Modelo local",
+       "sub": "tu servidor o tu nube"
+      }
+     ],
+     "links": [
+      {
+       "from": "Tu aplicación",
+       "to": "Internet",
+       "label": ""
+      },
+      {
+       "from": "Internet",
+       "to": "Modelo por API",
+       "label": ""
+      },
+      {
+       "from": "Tu aplicación",
+       "to": "Modelo local",
+       "label": "red interna"
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Lado a lado",
+     "cols": [
+      "Criterio",
+      "Por API",
+      "Local"
+     ],
+     "rows": [
+      [
+       "Capacidad",
+       "Los modelos más grandes",
+       "Según tu hardware"
+      ],
+      [
+       "Infraestructura",
+       "Ninguna",
+       "La operas tú"
+      ],
+      [
+       "Costo",
+       "Pagas por uso",
+       "Hardware fijo"
+      ],
+      [
+       "Sin conexión",
+       "No",
+       "Sí"
+      ],
+      [
+       "Tus datos",
+       "Viajan al proveedor",
+       "Se quedan en casa"
+      ]
+     ],
+     "caption": ""
+    }
+   ],
+   "text": [
+    "En las dos formas, tu aplicación manda un texto y recibe una respuesta. La diferencia está en dónde ocurre el cálculo y, por lo tanto, por dónde viaja tu información.",
+    "Con un modelo por API, tu aplicación envía la pregunta y los fragmentos del contrato por internet a los servidores del proveedor. Es cómodo, porque no instalas nada y tienes los modelos más grandes del mercado, pero los datos salen de tu red en cada consulta. Con un modelo local, el mismo pedido va por tu red interna a un servidor que tú controlas, en tu centro de datos o en tu propia cuenta de nube, y la pregunta y los fragmentos nunca cruzan tu frontera.",
+    "Lado a lado, el modelo por API te da la máxima capacidad sin infraestructura y pagas por uso. El local depende del hardware que tengas y alguien tiene que operarlo, pero el costo es fijo, funciona sin conexión y los datos se quedan en casa. Ninguno gana siempre.",
+    "Cuál camino conviene depende sobre todo de qué documentos pasan por el modelo y de cuánto uso tendrá. Si el asistente de legal responde unas pocas preguntas al día, pagar por uso a un proveedor sería barato, pero los contratos son confidenciales y no pueden salir, así que el criterio del dato decide antes que el del costo. Si en cambio fuera un asistente sobre el catálogo público de servicios, la capacidad y la comodidad pesarían más. Una misma empresa puede usar los dos caminos a la vez, cada uno para el tipo de documento que le corresponde."
+   ]
+  },
+  {
+   "title": "Modelos abiertos",
+   "t": 118,
+   "intro": "Pesos que descargas y corres donde quieras. ¿Cuánta máquina necesitas?",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Concepto",
+     "term": "Modelo abierto",
+     "text": "Pesos descargables que corren en tus servidores o en tu nube.",
+     "example": "La familia Gemma (Google) publica modelos de varios tamaños. Revisa la licencia de cada uno."
+    },
+    {
+     "type": "points",
+     "title": "¿Cuánta máquina necesito?",
+     "items": [
+      {
+       "k": "Parámetros",
+       "v": "en miles de millones (B). Más parámetros: más capacidad y más memoria."
+      },
+      {
+       "k": "Cuantización",
+       "v": "cada peso con menos bits (4 en vez de 16): ocupa mucho menos, pierde un poco."
+      },
+      {
+       "k": "Regla rápida",
+       "v": "memoria ≈ parámetros × bits ÷ 8, más margen para el contexto."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Un modelo abierto en disco",
+     "lines": [
+      "$ lms ls",
+      "LLM               PARAMS    ARCH      SIZE       DEVICE",
+      "gemma-4-e4b-it    7.5B      gemma4    6.33 GB    Local"
+     ],
+     "caption": "Regla: 7,5 × 4 ÷ 8 ≈ 3,8 GB. Real: 6,3 GB. La regla es un piso."
+    }
+   ],
+   "text": [
+    "Para correr un modelo en casa necesitas uno que puedas descargar. Un modelo abierto es aquel cuyos pesos, es decir, los números que aprendió durante el entrenamiento, se pueden descargar. Los corres en tus servidores o en tu nube sin pedirle permiso a nadie en cada consulta. Un ejemplo es la familia Gemma, que publica Google. Revisa siempre la licencia de uso de cada modelo.",
+    "La pregunta práctica es cuánta máquina necesitas, y se responde con tres ideas. El tamaño se mide en parámetros, en miles de millones: más parámetros, más capacidad y más memoria. La cuantización guarda cada peso con menos bits, por ejemplo 4 en lugar de 16, de modo que ocupa mucho menos a cambio de perder un poco de calidad. Y la regla rápida: memoria igual a parámetros por bits, dividido entre 8, más un margen.",
+    "Con un modelo real descargado en el equipo, el listado indica 7,5 mil millones de parámetros cuantizados a unos 4 bits. La regla da unos 3,8 GB, pero el archivo pesa 6,3 GB, porque algunas capas se guardan con más precisión. La moraleja: la regla te da un piso, y el número real lo mides.",
+    "Aplica la regla a otros casos con el mismo modelo. Con 7,5 mil millones de parámetros a 16 bits, el piso sería 7,5 × 16 ÷ 8, unos 15 GB; a 8 bits, unos 7,5 GB; a 4 bits, los 3,8 GB del ejemplo. A eso se suma el margen para el contexto, que crece con la longitud de lo que le das a leer: un contrato completo como contexto ocupa más memoria que una pregunta corta. Por eso, si piensas pasar documentos largos, deja holgura y mide con tus propios documentos.",
+    "Elegir la cuantización es un balance. Bajar de 16 a 4 bits permite correr el modelo en una máquina mucho más modesta, pero puede afectar tareas delicadas como el cálculo de fechas o el seguimiento de instrucciones precisas. No hay una respuesta general: si tienes memoria de sobra, prueba también una versión con más bits y compara con la misma evaluación. Si el resultado no cambia en tus casos, quédate con la más liviana."
+   ]
+  },
+  {
+   "title": "Soberanía",
+   "t": 200,
+   "intro": "Los documentos y las preguntas nunca salen de tu infraestructura.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Todas las piezas tocan tus datos",
+     "items": [
+      {
+       "k": "Embeddings",
+       "v": "si se calculan por API, cada fragmento sale al indexar."
+      },
+      {
+       "k": "Índice y base de datos",
+       "v": "en tu disco o en tu nube."
+      },
+      {
+       "k": "Modelo de chat",
+       "v": "recibe la pregunta y los fragmentos citados."
+      },
+      {
+       "k": "Registros",
+       "v": "los logs también guardan preguntas y respuestas."
+      }
+     ],
+     "note": "Si una sola pieza sale, el dato sale."
+    },
+    {
+     "type": "mermaid",
+     "title": "Auditar la soberanía pieza por pieza",
+     "caption": "Basta una respuesta afirmativa para que el dato salga de casa.",
+     "code": "flowchart TD\nA[\"Asistente sobre contratos\"] --> B{\"¿Embeddings por servicio externo?\"}\nB -->|\"sí\"| X[\"El dato sale al indexar\"]\nB -->|\"no\"| C{\"¿Índice o base fuera de tu nube?\"}\nC -->|\"sí\"| X\nC -->|\"no\"| D{\"¿Modelo de chat por API?\"}\nD -->|\"sí\"| X\nD -->|\"no\"| E{\"¿Logs a monitoreo externo?\"}\nE -->|\"sí\"| X\nE -->|\"no\"| S[\"Soberanía de punta a punta\"]"
+    }
+   ],
+   "text": [
+    "Soberanía significa que tus documentos y tus preguntas nunca salen de tu infraestructura. La trampa más común es creer que basta con que el modelo de chat sea local, cuando un asistente sobre documentos tiene varias piezas y cada una toca tus datos.",
+    "Están los embeddings: si los calculas por API, cada fragmento de cada contrato sale de tu red al indexar, aunque el chat sea local. Están el índice y la base de datos, que tienen que vivir en tu disco o en tu nube. Está el modelo de chat, que recibe la pregunta y los fragmentos citados. Y están los registros: los logs de la aplicación también guardan preguntas y respuestas, así que no pueden irse a un servicio externo de monitoreo. Si una sola pieza sale, el dato sale.",
+    "Un ejemplo de fuga que no se ve. Nortera instala el modelo de chat en su propio servidor, pero el indexador calcula los embeddings llamando a un servicio externo. Cada vez que se sube un contrato, cada fragmento viaja afuera para obtener su vector, aunque luego nunca se pregunte nada sobre él. Igual pasa con los registros: si los logs con preguntas como la fecha límite con Transportes Andes se envían a un servicio de monitoreo en la nube, la pregunta ya salió. Para verificar la soberanía, haz la lista de cada componente y pregúntate a dónde se conecta."
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 244,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Levantar un modelo local",
+     "lang": "bash",
+     "file": "terminal",
+     "code": "# 1. descargar un modelo abierto (formato GGUF)\nlms get https://huggingface.co/lmstudio-community/gemma-4-E4B-it-GGUF\n# 2. arrancar el servidor local\nlms server start --port 1234\n# 3. cargar el modelo en memoria\nlms load gemma-4-e4b-it\n# 4. comprobar qué modelos sirve\ncurl -s http://localhost:1234/v1/models | jq -r '.data[].id'",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "La pregunta",
+     "lang": "json",
+     "file": "pregunta.json",
+     "code": "{\n  \"model\": \"gemma-4-e4b-it\",\n  \"temperature\": 0,\n  \"messages\": [\n    {\"role\": \"system\", \"content\":\n      \"Usa solo el contexto; puedes calcular fechas. Sé breve.\"},\n    {\"role\": \"user\", \"content\":\n      \"Vence el 30/06/2026; preaviso: 60 días. ¿Fecha límite?\"}\n  ]\n}",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Llamarlo con curl",
+     "lines": [
+      "$ curl -s http://localhost:1234/v1/chat/completions \\",
+      "    -H \"Content-Type: application/json\" -d @pregunta.json \\",
+      "    | jq -r '.choices[0].message.content'",
+      "1 de mayo de 2026"
+     ],
+     "caption": "localhost: la pregunta nunca salió de la máquina."
+    },
+    {
+     "type": "definition",
+     "kicker": "Ojo",
+     "term": "«30/04/2026»",
+     "text": "El mismo modelo, con el contrato completo como contexto y otras instrucciones. Lo correcto es 01/05/2026.",
+     "example": "«El preaviso debe enviarse 60 días antes del vencimiento, por lo tanto, la fecha límite es el 30/04/2026.»"
+    },
+    {
+     "type": "mermaid",
+     "title": "La pregunta de legal, en la propia máquina",
+     "caption": "Toda la conversación ocurre en localhost: nada cruza la red.",
+     "code": "sequenceDiagram\nparticipant U as Legal\nparticipant C as curl\nparticipant S as Servidor local puerto 1234\nparticipant M as Modelo abierto en memoria\nU->>C: pregunta.json con vencimiento y preaviso\nC->>S: POST a localhost /v1/chat/completions\nS->>M: mensajes con temperatura 0\nM-->>S: 1 de mayo de 2026\nS-->>C: respuesta en JSON\nC-->>U: texto extraído con jq"
+    }
+   ],
+   "text": [
+    "La demo usa LM Studio, que trae una herramienta de línea de comandos. Descargas un modelo abierto en formato GGUF, arrancas un servidor local y cargas el modelo en memoria; la última línea comprueba qué modelos está sirviendo. Otros servidores, como Ollama o llama.cpp, exponen la misma interfaz.",
+    "La pregunta va en un archivo JSON con la forma estándar de una API de chat: el modelo, la temperatura y la lista de mensajes. Hay un mensaje de sistema con las reglas y la pregunta de legal: el contrato vence el 30 de junio de 2026, el preaviso es de 60 días, ¿cuál es la fecha límite? Se llama con curl a localhost, de modo que la pregunta no sale de la máquina. La forma de la petición es la misma que usarías con un proveedor por API: para cambiar de uno a otro, cambias la dirección, el modelo y la clave.",
+    "La respuesta fue el 1 de mayo de 2026, y en cuatro corridas acertó las cuatro veces. Pero cuando al mismo modelo se le dio el contrato completo como contexto, con otras instrucciones, respondió 30 de abril. Un día de diferencia, en un contrato, puede ser una renovación automática que nadie quería. Una respuesta correcta no prueba nada; por eso, antes de elegir un modelo, se mide.",
+    "Recorre el cálculo para entender el error. El contrato vence el 30 de junio de 2026. Retroceder 30 días lleva al 31 de mayo y otros 30 días llevan al 1 de mayo, así que la fecha límite correcta es el 1 de mayo. El 30 de abril sale al razonar «dos meses antes» o al restar 60 sin contar bien los días de cada mes. Es el tipo de error que un modelo comete de forma intermitente, justo porque suena razonable, y por eso las fechas conviene calcularlas con código y pasarle al modelo el resultado."
+   ]
+  },
+  {
+   "title": "Medir antes de elegir",
+   "t": 332,
+   "intro": "La misma evaluación, con las mismas preguntas, para cada candidato.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Un cliente para los dos",
+     "lang": "python",
+     "file": "cliente.py",
+     "code": "import requests\n\ndef preguntar(base_url, modelo, sistema, pregunta, clave=None):\n    cab = {\"Authorization\": f\"Bearer {clave}\"} if clave else {}\n    cuerpo = {\"model\": modelo, \"temperature\": 0, \"messages\": [\n        {\"role\": \"system\", \"content\": sistema},\n        {\"role\": \"user\", \"content\": pregunta}]}\n    r = requests.post(f\"{base_url}/chat/completions\",\n                      json=cuerpo, headers=cab, timeout=300)\n    r.raise_for_status()\n    return r.json()[\"choices\"][0][\"message\"][\"content\"]",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "La misma evaluación para todos",
+     "lang": "python",
+     "file": "evaluar.py",
+     "code": "from cliente import preguntar\n\nSISTEMA = open(\"sistema.txt\").read()   # reglas + texto del contrato\nCASOS = [(\"¿Hasta qué fecha se puede enviar el preaviso?\", \"01/05/2026\"),\n         (\"¿Cuál es la tarifa por viaje?\", \"1.850.000\"),\n         (\"¿Qué penalización hay por hora de retraso?\", \"2%\"),\n         (\"¿Quién firma por Transportes Andes?\", \"NO CONSTA\")]\n\ndef evaluar(base_url, modelo, clave=None, rondas=3):\n    norm = lambda s: s.replace(\" \", \"\").lower()\n    ok = sum(norm(esp) in norm(preguntar(base_url, modelo, SISTEMA, p, clave))\n             for _ in range(rondas) for p, esp in CASOS)\n    return ok, rondas * len(CASOS)",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado del modelo local",
+     "lines": [
+      "$ URL=http://localhost:1234/v1",
+      "$ python3 -c \"from evaluar import evaluar; print(evaluar('$URL', 'gemma-4-e4b-it'))\"",
+      "(9, 12)"
+     ],
+     "caption": "Los 3 fallos: la fecha límite. Tarifa, penalización y NO CONSTA: 3 de 3."
+    },
+    {
+     "type": "points",
+     "title": "Cómo decidir",
+     "items": [
+      {
+       "k": "Lo manda el dato",
+       "v": "confidencial, local o ninguna IA; público, el que mida mejor por su costo."
+      },
+      {
+       "k": "El mismo examen",
+       "v": "misma evaluación y varias rondas para cada candidato."
+      },
+      {
+       "k": "Pequeño y bien guiado",
+       "v": "instrucciones claras y los cálculos con código; luego, vuelve a medir."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "De la evaluación a la decisión",
+     "caption": "El nivel del dato filtra los candidatos y la medición decide entre ellos.",
+     "code": "flowchart TD\nA[\"Documentos del caso\"] --> B{\"¿Son confidenciales?\"}\nB -->|\"sí\"| C[\"Candidato: modelo local\"]\nB -->|\"no\"| D[\"Candidatos: local y por API\"]\nC --> E[\"Misma evaluación, varias rondas\"]\nD --> E\nE --> F{\"¿Pasa en tus casos?\"}\nF -->|\"sí\"| G[\"Elegir, por costo si hay varios\"]\nF -->|\"no\"| H[\"Guiar mejor y calcular con código\"]\nH --> E"
+    }
+   ],
+   "text": [
+    "Un modelo pequeño bien guiado puede bastar para tu caso, o puede no bastar. No lo decides por intuición ni por moda: lo compruebas con la misma evaluación contra los dos candidatos.",
+    "El punto de partida es un cliente mínimo en Python: una sola función que llama a cualquier servidor compatible y recibe la dirección, el modelo, las instrucciones y la pregunta. La clave es opcional, porque tu servidor local no la necesita y el proveedor por API sí. La evaluación tiene 4 preguntas sobre el contrato, cada una con su respuesta esperada; una de ellas pregunta algo que el contrato no dice, para comprobar que el modelo no lo invente. Cada pregunta se repite 3 veces, porque una sola corrida engaña, y al final se cuentan los aciertos.",
+    "El modelo local obtuvo 9 aciertos de 12. Los 3 fallos son la misma pregunta, la de la fecha; la tarifa, la penalización y el dato que no consta salieron perfectos en las tres rondas, sin inventar nada. Ahora sabes exactamente dónde falla y puedes corregirlo, por ejemplo calculando la fecha con código y dándole al modelo el resultado. Después corres la misma evaluación contra el modelo por API, cambiando solo la dirección, el modelo y la clave, y comparas.",
+    "La decisión la manda el dato. Si los documentos son confidenciales, el candidato es el local, siempre que pase tu evaluación. Si son públicos, elige el que mida mejor por su costo. Y si el pequeño no alcanza, guíalo mejor y vuelve a medir.",
+    "Fíjate en el caso de «NO CONSTA». Esa pregunta mide algo que las demás no: si el modelo inventa cuando el contrato no responde. Un modelo que acierta fecha, tarifa y penalización pero se inventa un firmante es peligroso, porque sus errores parecen datos reales. Al armar tu propia evaluación, incluye siempre al menos una pregunta cuya respuesta correcta sea que no está en el documento, y otra que requiera un cálculo. Son los dos tipos de falla que más daño hacen en un asistente sobre contratos."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 471,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Por API: máxima capacidad, sin infraestructura; los datos viajan",
+      "Modelo abierto: pesos descargables; memoria ≈ parámetros × bits ÷ 8, como piso",
+      "Soberanía de toda la cadena: embeddings, índice, modelo y registros",
+      "Mide antes de elegir: la misma evaluación, varias rondas"
+     ]
+    }
+   ],
+   "text": [
+    "Un modelo por API es potente y no requiere infraestructura, pero tus datos viajan. Uno abierto corre en tu servidor, y la regla de parámetros por bits te da un piso de memoria. La soberanía abarca toda la cadena: embeddings, índice, modelo y registros. Y antes de elegir, mides con la misma evaluación y varias rondas."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Solo el chat en casa",
+   "text": "Instalar el modelo de chat local y dejar los embeddings o los logs en servicios externos. Los fragmentos salen igual, solo que por otra puerta."
+  },
+  {
+   "title": "Tomar la regla de memoria como exacta",
+   "text": "Parámetros por bits entre 8 es un piso. El archivo real y el contexto ocupan más, como en el ejemplo de 3,8 GB contra 6,3 GB."
+  },
+  {
+   "title": "Decidir con una sola respuesta",
+   "text": "Una pregunta acertada no prueba nada. Repite cada caso varias rondas y con el contexto real, porque con el contrato completo el mismo modelo puede fallar."
+  },
+  {
+   "title": "Evaluar sin preguntas trampa",
+   "text": "Si ninguna pregunta tiene como respuesta correcta «no consta», no sabes si el modelo inventa."
+  },
+  {
+   "title": "Dejar fechas al modelo",
+   "text": "Pedirle al modelo que reste días es pedir errores intermitentes. Calcula con código y dale el resultado."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Calcula la memoria de varios tamaños",
+   "text": "Con la regla parámetros por bits entre 8, calcula el piso de memoria para un modelo de 7,5 mil millones de parámetros a 4, 8 y 16 bits. Luego piensa cuál cabría en tu equipo dejando margen, recordando que el ejemplo real pesó casi el doble del piso."
+  },
+  {
+   "title": "Amplía la evaluación",
+   "text": "En «evaluar.py» agrega dos casos: una pregunta sobre otra cláusula con su respuesta esperada y otra cuya respuesta sea «NO CONSTA». Si tienes un servidor local compatible, corre la evaluación; si no, razona qué respuestas de un modelo harían fallar a la función de normalización aunque fueran correctas."
+  },
+  {
+   "title": "Corrige la fecha con código",
+   "text": "Escribe una función en Python que reciba la fecha de vencimiento y los días de preaviso y devuelva la fecha límite. Comprueba que para el 30 de junio de 2026 y 60 días da el 1 de mayo de 2026, y piensa cómo cambiarías el mensaje de sistema para pasarle ese resultado al modelo."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 8,
+   "title": "La página Conectar",
+   "text": "Estamos en la página Conectar del sitio de Doctiling. Bajamos hasta la sección de uso soberano."
+  },
+  {
+   "t": 14,
+   "title": "Dentro de tu infraestructura",
+   "text": "Su título: Doctiling dentro de tu infraestructura. Uso soberano. El estudio completo corre en los servidores o en los equipos de tu organización, contra tu propia base. Lo apuntas a un modelo local, como LM Studio u Ollama, o a tus propias llaves de IA. Y ningún documento sale de tu frontera."
+  },
+  {
+   "t": 32,
+   "title": "macOS, Windows y Linux",
+   "text": "Al lado, los instaladores: macOS con Homebrew, Windows con Scoop, y un script para Linux y macOS. Es una sola línea en la terminal."
+  },
+  {
+   "t": 43,
+   "title": "Instaladores públicos",
+   "text": "Los instaladores son públicos: copias el comando y lo pegas."
+  },
+  {
+   "t": 47,
+   "title": "Uso soberano en tu infra",
+   "text": "Y debajo, qué incluye el uso soberano en tu infraestructura. El estudio completo: bases de conocimiento, editor, agente con citas y vista espejo. Tus datos, tu base y tu modelo: con un modelo local, nada sale de tu frontera. Y compartir en equipo, con los endpoints MCP apagados en el perfil local."
+  }
+ ]
+}

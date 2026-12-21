@@ -1,0 +1,981 @@
+{
+ "id": "embeddings",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 54,
+    "title": "Un texto como vector"
+   },
+   {
+    "t": 108,
+    "title": "Medir la cercanía"
+   },
+   {
+    "t": 199,
+    "title": "El modelo de embeddings"
+   },
+   {
+    "t": 273,
+    "title": "Demo"
+   },
+   {
+    "t": 368,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 388,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a ver los embeddings: cómo un modelo convierte un texto en una lista de números que representa su significado, cómo se mide qué tan cerca están dos textos, y cómo calcularlos tú mismo en Python con unas pocas líneas."
+   },
+   {
+    "t": 16,
+    "text": "Empecemos con un problema real."
+   },
+   {
+    "t": 17.8,
+    "text": "En Nortera Logística, alguien del área de compras pregunta: cuándo expira el contrato con Transportes Andinos."
+   },
+   {
+    "t": 24.3,
+    "text": "El contrato no dice expira en ninguna parte."
+   },
+   {
+    "t": 27,
+    "text": "Dice fecha de vencimiento."
+   },
+   {
+    "t": 28.5,
+    "text": "Un buscador por palabras no encuentra nada, aunque la respuesta está ahí."
+   },
+   {
+    "t": 33.8,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 34.9,
+    "text": "Primero, qué es un vector y por qué un texto puede ser un punto en un espacio."
+   },
+   {
+    "t": 39.9,
+    "text": "Segundo, cómo se mide la cercanía entre dos textos."
+   },
+   {
+    "t": 43.2,
+    "text": "Tercero, qué es un modelo de embeddings y en qué se diferencia del modelo que conversa."
+   },
+   {
+    "t": 48.8,
+    "text": "Luego una demo en Python con resultados reales, y al final cómo lo hace Doctiling."
+   },
+   {
+    "t": 54.9,
+    "text": "Vamos con el primer paso."
+   },
+   {
+    "t": 56.4,
+    "text": "Las computadoras no comparan ideas, comparan números."
+   },
+   {
+    "t": 59.6,
+    "text": "Así que la pregunta es: cómo convierto una frase en números de forma que frases parecidas den números parecidos."
+   },
+   {
+    "t": 67.2,
+    "text": "Piensa en un mapa."
+   },
+   {
+    "t": 68.3,
+    "text": "Cada ciudad tiene dos coordenadas, latitud y longitud, y las ciudades vecinas tienen coordenadas parecidas."
+   },
+   {
+    "t": 74.8,
+    "text": "Un embedding hace lo mismo con los textos, pero en lugar de dos coordenadas usa cientos."
+   },
+   {
+    "t": 80.2,
+    "text": "Esa lista de números se llama vector."
+   },
+   {
+    "t": 83.6,
+    "text": "El proceso es directo."
+   },
+   {
+    "t": 84.8,
+    "text": "Entra un texto, por ejemplo fecha de vencimiento del contrato."
+   },
+   {
+    "t": 88.3,
+    "text": "Un modelo de embeddings lo lee completo, con todas sus palabras en contexto."
+   },
+   {
+    "t": 93.2,
+    "text": "Y devuelve un vector."
+   },
+   {
+    "t": 94.3,
+    "text": "En el modelo que usaremos en la demo son trescientos ochenta y cuatro números, todos pequeños, cerca de cero."
+   },
+   {
+    "t": 100.2,
+    "text": "Un número suelto no significa nada que puedas leer."
+   },
+   {
+    "t": 103,
+    "text": "Lo que importa es el conjunto, y sobre todo, cómo se compara con los vectores de otros textos."
+   },
+   {
+    "t": 108.8,
+    "text": "Segundo paso."
+   },
+   {
+    "t": 109.5,
+    "text": "Ya tenemos cada texto como un punto."
+   },
+   {
+    "t": 111.3,
+    "text": "Ahora necesitamos una forma de decir qué tan cerca están dos puntos, porque esa cercanía es la que usa la búsqueda para encontrar el pasaje correcto."
+   },
+   {
+    "t": 120,
+    "text": "La medida más usada es la similitud coseno."
+   },
+   {
+    "t": 122.6,
+    "text": "Imagina cada vector como una flecha que sale del origen."
+   },
+   {
+    "t": 126,
+    "text": "El coseno mide el ángulo entre dos flechas: si apuntan igual vale uno, si no tienen nada que ver se acerca a cero."
+   },
+   {
+    "t": 133,
+    "text": "Su largo no importa, solo la dirección."
+   },
+   {
+    "t": 136.1,
+    "text": "Un truco práctico: si normalizas los vectores para que todos midan uno, el coseno se reduce a un producto punto, que es multiplicar posición por posición y sumar."
+   },
+   {
+    "t": 145.1,
+    "text": "Es una operación muy barata, y por eso se puede comparar una pregunta contra miles de bloques en milisegundos."
+   },
+   {
+    "t": 152,
+    "text": "Mira estos tres textos en el espacio."
+   },
+   {
+    "t": 154.1,
+    "text": "Fecha de vencimiento del contrato y cuándo expira el contrato quedan juntos: coseno cero coma setenta y cinco, aunque solo comparten la palabra contrato."
+   },
+   {
+    "t": 162.7,
+    "text": "La política de vacaciones queda lejos, con cero coma veintiuno."
+   },
+   {
+    "t": 166.9,
+    "text": "Y ahora llega una pregunta nueva, cuándo se acaba el acuerdo con Transportes Andinos."
+   },
+   {
+    "t": 172.2,
+    "text": "Ni acaba ni acuerdo aparecen en los otros textos, y aun así cae junto a cuándo expira el contrato."
+   },
+   {
+    "t": 178.2,
+    "text": "Eso es la cercanía semántica."
+   },
+   {
+    "t": 180.7,
+    "text": "Compáralo con la búsqueda por palabras."
+   },
+   {
+    "t": 183.3,
+    "text": "La léxica busca coincidencias exactas, ideal para códigos como la factura FE dos cero nueve tres uno."
+   },
+   {
+    "t": 190,
+    "text": "Los embeddings buscan significado, ideales para sinónimos y preguntas en lenguaje natural."
+   },
+   {
+    "t": 195.9,
+    "text": "Cada una cubre el punto ciego de la otra."
+   },
+   {
+    "t": 199.4,
+    "text": "Tercer paso: el modelo que hace la conversión."
+   },
+   {
+    "t": 202.2,
+    "text": "Mucha gente cree que es el mismo modelo con el que conversas."
+   },
+   {
+    "t": 206,
+    "text": "No lo es, y entender la diferencia te ahorra errores de diseño y de costo."
+   },
+   {
+    "t": 211.4,
+    "text": "Tres ideas clave."
+   },
+   {
+    "t": 212.5,
+    "text": "La primera: es un modelo especializado."
+   },
+   {
+    "t": 215,
+    "text": "No genera texto, solo convierte texto en vectores, y por eso es mucho más pequeño."
+   },
+   {
+    "t": 220.3,
+    "text": "El de nuestra demo se ejecuta en un portátil, sin tarjeta gráfica."
+   },
+   {
+    "t": 225.3,
+    "text": "La segunda: documentos y preguntas tienen que convertirse con el mismo modelo."
+   },
+   {
+    "t": 229.7,
+    "text": "Cada modelo arma su propio espacio."
+   },
+   {
+    "t": 231.6,
+    "text": "Un vector de un modelo comparado con uno de otro es como comparar coordenadas de dos mapas distintos."
+   },
+   {
+    "t": 237.3,
+    "text": "Si cambias de modelo, hay que volver a calcular todos los vectores."
+   },
+   {
+    "t": 241.7,
+    "text": "Y la tercera: cada modelo produce siempre vectores del mismo tamaño, sean de una palabra o de un párrafo entero."
+   },
+   {
+    "t": 247.9,
+    "text": "Más dimensiones pueden capturar más matices, pero ocupan más espacio y tardan más en compararse."
+   },
+   {
+    "t": 253.3,
+    "text": "Elige un modelo que entienda español, porque muchos se entrenaron sobre todo en inglés."
+   },
+   {
+    "t": 259.1,
+    "text": "En un sistema real esto ocurre en dos momentos."
+   },
+   {
+    "t": 261.8,
+    "text": "Al guardar, el documento se parte en bloques, cada bloque pasa por el modelo y su vector queda en un índice."
+   },
+   {
+    "t": 267.9,
+    "text": "Al preguntar, la pregunta pasa por el mismo modelo y se buscan los bloques con mayor coseno."
+   },
+   {
+    "t": 273.7,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 275,
+    "text": "Usamos la librería sentence transformers y un modelo abierto y multilingüe de Hugging Face."
+   },
+   {
+    "t": 280.1,
+    "text": "Instalas la librería con pip, y la primera vez el modelo se descarga solo."
+   },
+   {
+    "t": 285.2,
+    "text": "Este es el código."
+   },
+   {
+    "t": 286.3,
+    "text": "Cargamos el modelo, escribimos nuestros tres textos de ejemplo y llamamos a encode."
+   },
+   {
+    "t": 291.5,
+    "text": "Fíjate en normalize embeddings igual a true: deja todos los vectores con largo uno, así el coseno es solo un producto punto, que es la línea once."
+   },
+   {
+    "t": 301,
+    "text": "Y este es el resultado real."
+   },
+   {
+    "t": 302.8,
+    "text": "Tres vectores de trescientos ochenta y cuatro dimensiones."
+   },
+   {
+    "t": 306.5,
+    "text": "Los primeros cinco números no dicen nada a simple vista."
+   },
+   {
+    "t": 310.1,
+    "text": "Pero en la matriz, vencimiento contra expira da cero coma setenta y cinco, y contra vacaciones apenas cero coma veintiuno."
+   },
+   {
+    "t": 319,
+    "text": "Ahora hagamos una búsqueda."
+   },
+   {
+    "t": 320.6,
+    "text": "Convertimos la pregunta cuándo se acaba el acuerdo con Transportes Andinos, con el mismo modelo, y la comparamos contra los tres textos."
+   },
+   {
+    "t": 329,
+    "text": "Ordenamos de mayor a menor coseno."
+   },
+   {
+    "t": 331.9,
+    "text": "Primero aparece cuándo expira el contrato, luego fecha de vencimiento, y la política de vacaciones queda al final."
+   },
+   {
+    "t": 338.8,
+    "text": "Ninguna palabra clave coincide, y el orden es justo el que esperarías."
+   },
+   {
+    "t": 343,
+    "text": "Eso es lo que hace posible preguntar con tus propias palabras."
+   },
+   {
+    "t": 347.6,
+    "text": "Dos advertencias antes de llevarlo a producción."
+   },
+   {
+    "t": 350.4,
+    "text": "Los puntajes no son probabilidades: un cero coma seis no significa sesenta por ciento de acierto, y cada modelo tiene su propia escala, así que el umbral se calibra con preguntas reales."
+   },
+   {
+    "t": 361.2,
+    "text": "Y los embeddings son débiles con lo exacto: un código de factura o un número de contrato se busca mejor por palabras."
+   },
+   {
+    "t": 368.8,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 370.4,
+    "text": "Cuando guardas un documento en una base de Doctiling, se calculan los embeddings de sus bloques y quedan indexados."
+   },
+   {
+    "t": 377.2,
+    "text": "Así la búsqueda encuentra el pasaje aunque la pregunta use otras palabras."
+   },
+   {
+    "t": 381.6,
+    "text": "Y esa búsqueda por significado se combina con la búsqueda por palabras, para no perder los códigos exactos."
+   },
+   {
+    "t": 388.6,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 390.9,
+    "text": "¿Por qué la búsqueda por embeddings encuentra cuándo expira al buscar fecha de vencimiento?"
+   },
+   {
+    "t": 396.6,
+    "text": "¿Porque usa sinónimos de un diccionario, porque ambos textos quedan cerca en el espacio de significado, o porque busca letra por letra?"
+   },
+   {
+    "t": 406,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 407.9,
+    "text": "No hay ningún diccionario de sinónimos detrás: el modelo aprendió a ubicar textos que dicen lo mismo en puntos cercanos."
+   },
+   {
+    "t": 415.4,
+    "text": "Los embeddings representan significado, no palabras exactas."
+   },
+   {
+    "t": 419.9,
+    "text": "En resumen."
+   },
+   {
+    "t": 420.6,
+    "text": "Un embedding convierte un texto en un vector de cientos de números."
+   },
+   {
+    "t": 424.8,
+    "text": "Los textos con significado parecido quedan cerca, y la cercanía se mide con el coseno."
+   },
+   {
+    "t": 430.2,
+    "text": "Lo calcula un modelo especializado, el mismo para documentos y preguntas."
+   },
+   {
+    "t": 434.9,
+    "text": "Y para lo exacto, se combina con la búsqueda por palabras."
+   },
+   {
+    "t": 439.3,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 440.7,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: búsqueda vectorial, cómo encontrar los vecinos más cercanos entre millones de bloques."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 19,
+    "title": "Con otras palabras"
+   },
+   {
+    "t": 28,
+    "title": "Busca por significado"
+   },
+   {
+    "t": 40,
+    "title": "Encontró la cláusula"
+   },
+   {
+    "t": 57,
+    "title": "Lo que trajo la búsqueda"
+   },
+   {
+    "t": 70,
+    "title": "Un clic y lo abres"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de embeddings."
+   },
+   {
+    "t": 3.3,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.1,
+    "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+   },
+   {
+    "t": 19.7,
+    "text": "Preguntamos con palabras de todos los días: ¿cuánto nos cobran si el camión llega con demora?"
+   },
+   {
+    "t": 25.7,
+    "text": "Fíjate: no decimos penalidad, ni flete."
+   },
+   {
+    "t": 28.7,
+    "text": "Cuando guardas un documento en una base de Doctiling, se calculan los embeddings de sus bloques y quedan indexados."
+   },
+   {
+    "t": 35.4,
+    "text": "Así la búsqueda encuentra el pasaje aunque la pregunta use otras palabras."
+   },
+   {
+    "t": 40.3,
+    "text": "Y lo encontró: la cláusula siete del contrato, penalidad por incumplimiento."
+   },
+   {
+    "t": 45.4,
+    "text": "Dos por ciento del valor del flete por cada día de retraso, con un tope del diez por ciento."
+   },
+   {
+    "t": 51.7,
+    "text": "Además aclara un matiz: no encontró una tarifa por espera del camión en bodega."
+   },
+   {
+    "t": 57.5,
+    "text": "En Consultados están los pasajes que trajo la búsqueda: el desempeño de transportadores, el acuerdo de tarifas, unos pasos, los plazos para reclamar y la tabla de facturas."
+   },
+   {
+    "t": 70.2,
+    "text": "Un clic en uno de ellos abre el documento: aquí, la tabla de facturas de proveedores."
+   },
+   {
+    "t": 76,
+    "text": "Todo lo que el agente consultó se puede abrir y revisar."
+   },
+   {
+    "t": 80.3,
+    "text": "Así trabajan los embeddings en Doctiling: el significado de cada bloque queda como coordenadas, y la búsqueda encuentra el pasaje aunque lo pidas con otras palabras."
+   },
+   {
+    "t": 90.8,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "Un buscador por palabras solo encuentra lo que coincide letra por letra. Si la pregunta usa otras palabras que el documento, la respuesta queda oculta aunque esté ahí. Los embeddings resuelven ese problema convirtiendo el significado de un texto en números.",
+  "En esta lección ves qué es un vector y por qué un texto puede ser un punto en un espacio, cómo se mide la cercanía entre dos textos, en qué se diferencia un modelo de embeddings del modelo que conversa y cómo calcular embeddings tú mismo en Python con unas pocas líneas."
+ ],
+ "image": {
+  "src": "/img/lecciones/embeddings.webp",
+  "alt": "Un mapa nocturno donde tiras de papel brillan como puntos agrupados por significado, con dos tiras distintas juntas y una sin relación lejos."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 16,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«¿Cuándo expira el contrato?»",
+     "text": "El contrato dice «fecha de vencimiento». No comparten ni una palabra, pero dicen lo mismo.",
+     "example": "Días libres y vacaciones · proveedor y contratista · pagar y cancelar una factura."
+    }
+   ],
+   "text": [
+    "En Nortera Logística, alguien del área de compras pregunta cuándo expira el contrato con Transportes Andinos. El contrato no dice «expira» en ninguna parte: dice «fecha de vencimiento». Un buscador por palabras no encuentra nada, aunque la respuesta está ahí. Para encontrarla, el sistema tiene que comparar significados y no palabras. Eso es lo que hacen los embeddings."
+   ]
+  },
+  {
+   "title": "Un texto como vector",
+   "t": 54,
+   "intro": "Convertir cada frase en una lista de números que guarde su significado.",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "Concepto",
+     "term": "Vector",
+     "text": "Una lista de cientos de números. Cada texto ocupa un punto en ese espacio, y los textos con significado parecido quedan cerca.",
+     "example": "Un mapa usa 2 coordenadas por ciudad; un embedding usa cientos por texto."
+    },
+    {
+     "type": "diagram",
+     "title": "Del texto al vector",
+     "caption": "Ningún número se lee solo: el significado está en la posición del punto.",
+     "mermaid": "flowchart LR\n  n0[\"Texto<br/>«Fecha de vencimiento del contrato»\"]\n  n1(\"Modelo de embeddings<br/>lee el texto entero\")\n  n2[(\"Vector<br/>[-0.004, 0.035, -0.036, …] · 384 números\")]\n  n0 --> n1\n  n1 --> n2",
+     "nodes": [
+      {
+       "label": "Texto",
+       "sub": "«Fecha de vencimiento del contrato»"
+      },
+      {
+       "label": "Modelo de embeddings",
+       "sub": "lee el texto entero"
+      },
+      {
+       "label": "Vector",
+       "sub": "[-0.004, 0.035, -0.036, …] · 384 números"
+      }
+     ],
+     "links": [
+      {
+       "from": "Texto",
+       "to": "Modelo de embeddings",
+       "label": ""
+      },
+      {
+       "from": "Modelo de embeddings",
+       "to": "Vector",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "mermaid",
+     "title": "Tres textos, un mismo modelo",
+     "caption": "Mira que la cercanía no depende de compartir palabras: expira y vencimiento quedan juntos.",
+     "code": "flowchart LR\nA[\"«¿Cuándo expira el contrato?»\"] --> M[\"Modelo de embeddings\"]\nB[\"«Fecha de vencimiento del contrato»\"] --> M\nC[\"«Política de vacaciones del personal»\"] --> M\nM --> V1[\"Vectores cercanos<br/>coseno 0,75\"]\nM --> V2[\"Vector lejano<br/>coseno 0,21\"]"
+    }
+   ],
+   "text": [
+    "Las computadoras no comparan ideas: comparan números. La pregunta es cómo convertir una frase en números de forma que frases parecidas den números parecidos. Piensa en un mapa. Cada ciudad tiene dos coordenadas, latitud y longitud, y las ciudades vecinas tienen coordenadas parecidas. Un embedding hace lo mismo con los textos, pero en lugar de dos coordenadas usa cientos. Esa lista de números se llama vector.",
+    "El proceso es directo. Entra un texto, por ejemplo «fecha de vencimiento del contrato». Un modelo de embeddings lo lee completo, con todas sus palabras en contexto, y devuelve un vector. En el modelo de la demo son 384 números, todos pequeños, cerca de cero. Un número suelto no significa nada que puedas leer: lo que importa es el conjunto y, sobre todo, cómo se compara con los vectores de otros textos.",
+    "Que un número suelto no signifique nada se ve en la demo: los primeros 5 valores del vector de «fecha de vencimiento del contrato» son cifras como -0,004 o 0,035. No hay una posición que diga «habla de fechas» ni otra que diga «habla de contratos». El significado está repartido entre las 384 posiciones y solo aparece al comparar vectores entre sí. Por eso no tiene sentido inspeccionar un embedding a mano ni editarlo: lo que se analiza son distancias.",
+    "Otro detalle importante es que el modelo lee la frase completa, con cada palabra en su contexto. Por eso «vencimiento del contrato» y «vencimiento de la factura FE-20931» comparten una palabra, pero el resto de la frase puede llevarlos a zonas distintas del espacio. Esa sensibilidad al contexto es lo que separa a un modelo de embeddings de una simple lista de sinónimos, que trataría igual cualquier aparición de la palabra."
+   ]
+  },
+  {
+   "title": "Medir la cercanía",
+   "t": 108,
+   "intro": "Dos textos se parecen si sus vectores apuntan hacia el mismo lado.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Similitud coseno",
+     "items": [
+      {
+       "k": "Misma dirección",
+       "v": "el coseno vale 1. Los textos dicen lo mismo."
+      },
+      {
+       "k": "Sin relación",
+       "v": "el coseno se acerca a 0."
+      },
+      {
+       "k": "Solo importa el ángulo",
+       "v": "si normalizas los vectores, el coseno es un simple producto punto."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "diagram",
+     "title": "Una pregunta nueva cae en su vecindario",
+     "caption": "",
+     "mermaid": "flowchart LR\n  n0[\"Fecha de vencimiento del contrato\"]\n  n1[\"¿Cuándo expira el contrato?\"]\n  n2[\"Política de vacaciones del personal\"]\n  n3([\"Pregunta<br/>«¿cuándo se acaba el acuerdo?»\"])\n  n0 -->|\"0,75\"| n1\n  n0 -->|\"0,21\"| n2\n  n3 -->|\"0,61\"| n1",
+     "nodes": [
+      {
+       "label": "Fecha de vencimiento del contrato",
+       "sub": ""
+      },
+      {
+       "label": "¿Cuándo expira el contrato?",
+       "sub": ""
+      },
+      {
+       "label": "Política de vacaciones del personal",
+       "sub": ""
+      },
+      {
+       "label": "Pregunta",
+       "sub": "«¿cuándo se acaba el acuerdo?»"
+      }
+     ],
+     "links": [
+      {
+       "from": "Fecha de vencimiento del contrato",
+       "to": "¿Cuándo expira el contrato?",
+       "label": "0,75"
+      },
+      {
+       "from": "Fecha de vencimiento del contrato",
+       "to": "Política de vacaciones del personal",
+       "label": "0,21"
+      },
+      {
+       "from": "Pregunta",
+       "to": "¿Cuándo expira el contrato?",
+       "label": "0,61"
+      }
+     ]
+    },
+    {
+     "type": "compare",
+     "title": "Palabras frente a significado",
+     "left": {
+      "title": "Por palabras",
+      "items": [
+       "«expira» no encuentra «vencimiento»",
+       "Exacta con códigos: FE-20931",
+       "Explicable: coincide o no"
+      ]
+     },
+     "right": {
+      "title": "Por embeddings",
+      "items": [
+       "«expira» encuentra «vencimiento»",
+       "Entiende paráfrasis y otros idiomas",
+       "Débil con códigos y números"
+      ]
+     },
+     "win": "",
+     "verdict": "No compiten: en producción se combinan."
+    },
+    {
+     "type": "mermaid",
+     "title": "Palabras o significado",
+     "caption": "Sigue la pregunta: los códigos exactos van por palabras, las paráfrasis por embeddings, y en producción se combinan.",
+     "code": "flowchart TD\nA[\"Pregunta\"] --> B{\"¿Contiene un código exacto?<br/>FE-20931, CT-0412\"}\nB -->|\"sí\"| C[\"Búsqueda por palabras\"]\nB -->|\"no\"| E[\"Búsqueda por embeddings<br/>sinónimos y paráfrasis\"]\nC --> F[\"En producción, combinar las dos\"]\nE --> F"
+    }
+   ],
+   "text": [
+    "Con cada texto convertido en un punto, hace falta una forma de decir qué tan cerca están dos puntos, porque esa cercanía es la que usa la búsqueda para encontrar el pasaje correcto. La medida más usada es la similitud coseno. Imagina cada vector como una flecha que sale del origen: el coseno mide el ángulo entre dos flechas. Si apuntan igual vale 1; si no tienen nada que ver, se acerca a 0. Su largo no importa, solo la dirección.",
+    "Hay un truco práctico: si normalizas los vectores para que todos midan 1, el coseno se reduce a un producto punto, que es multiplicar posición por posición y sumar. Es una operación muy barata, y por eso se puede comparar una pregunta contra miles de bloques en milisegundos.",
+    "Con tres textos se ve claro. «Fecha de vencimiento del contrato» y «cuándo expira el contrato» quedan juntos, con un coseno de 0,75, aunque solo comparten la palabra «contrato». La política de vacaciones queda lejos, con 0,21. Una pregunta nueva, «cuándo se acaba el acuerdo con Transportes Andinos», cae junto a «cuándo expira el contrato» aunque ni «acaba» ni «acuerdo» aparecen en los otros textos. Eso es la cercanía semántica.",
+    "La búsqueda léxica busca coincidencias exactas, ideal para códigos como la factura FE-20931. Los embeddings buscan significado, ideales para sinónimos y preguntas en lenguaje natural. Cada una cubre el punto ciego de la otra.",
+    "Para ver por qué el producto punto basta, piensa en 2 dimensiones. Si dos flechas de largo 1 apuntan exactamente igual, multiplicar posición por posición y sumar da 1. Si son perpendiculares, da 0. Entre medio, el resultado crece cuanto más se parecen las direcciones. Con 384 dimensiones la cuenta es la misma, solo más larga: 384 multiplicaciones y una suma por cada par de textos. Por eso conviene normalizar una sola vez, al calcular los embeddings, y no repetirlo en cada búsqueda.",
+    "Lee la matriz de la demo como una tabla de distancias. La diagonal vale 1 porque cada texto se compara consigo mismo. La matriz es simétrica: vencimiento contra expira da 0,75 en las dos direcciones. Y la fila de vacaciones muestra 0,21 y 0,3 frente a los textos de contratos. Esos valores bajos no llegan a 0, porque todas son frases en español sobre temas de empresa. Por eso el límite para decidir que algo es relevante nunca es 0: se calibra."
+   ]
+  },
+  {
+   "title": "El modelo de embeddings",
+   "t": 199,
+   "intro": "Un modelo distinto al que conversa: más pequeño, más barato y especializado en una sola tarea.",
+   "blocks": [
+    {
+     "type": "points",
+     "title": "Lo que debes saber del modelo",
+     "items": [
+      {
+       "k": "Especializado",
+       "v": "no conversa ni genera texto; solo convierte texto en vectores."
+      },
+      {
+       "k": "El mismo para todo",
+       "v": "documentos y preguntas se convierten con el mismo modelo."
+      },
+      {
+       "k": "Dimensiones fijas",
+       "v": "cada modelo produce siempre vectores del mismo tamaño."
+      }
+     ],
+     "note": "Para español, elige un modelo multilingüe."
+    },
+    {
+     "type": "diagram",
+     "title": "Dos momentos: al guardar y al preguntar",
+     "caption": "El trabajo pesado se hace una vez, al guardar; preguntar es comparar.",
+     "mermaid": "flowchart LR\n  n0[\"Contrato Transportes Andinos<br/>partido en bloques\"]\n  n1(\"Mismo modelo<br/>un vector por bloque\")\n  n2[(\"Índice de vectores<br/>bloque → vector\")]\n  n3([\"Pregunta<br/>«¿cuándo expira?»\"])\n  n4(\"Mismo modelo<br/>un vector para la pregunta\")\n  n5[\"Los más cercanos<br/>bloques con mayor coseno\"]\n  n0 --> n1\n  n1 --> n2\n  n3 --> n4\n  n4 --> n5\n  n2 -->|\"comparar\"| n5",
+     "nodes": [
+      {
+       "label": "Contrato Transportes Andinos",
+       "sub": "partido en bloques"
+      },
+      {
+       "label": "Mismo modelo",
+       "sub": "un vector por bloque"
+      },
+      {
+       "label": "Índice de vectores",
+       "sub": "bloque → vector"
+      },
+      {
+       "label": "Pregunta",
+       "sub": "«¿cuándo expira?»"
+      },
+      {
+       "label": "Mismo modelo",
+       "sub": "un vector para la pregunta"
+      },
+      {
+       "label": "Los más cercanos",
+       "sub": "bloques con mayor coseno"
+      }
+     ],
+     "links": [
+      {
+       "from": "Contrato Transportes Andinos",
+       "to": "Mismo modelo",
+       "label": ""
+      },
+      {
+       "from": "Mismo modelo",
+       "to": "Índice de vectores",
+       "label": ""
+      },
+      {
+       "from": "Pregunta",
+       "to": "Mismo modelo",
+       "label": ""
+      },
+      {
+       "from": "Mismo modelo",
+       "to": "Los más cercanos",
+       "label": ""
+      },
+      {
+       "from": "Índice de vectores",
+       "to": "Los más cercanos",
+       "label": "comparar"
+      }
+     ]
+    }
+   ],
+   "text": [
+    "Mucha gente cree que el modelo que hace la conversión es el mismo con el que conversa. No lo es, y entender la diferencia evita errores de diseño y de costo. Primero, es un modelo especializado: no genera texto, solo convierte texto en vectores, y por eso es mucho más pequeño. El de la demo se ejecuta en un portátil, sin tarjeta gráfica.",
+    "Segundo, documentos y preguntas tienen que convertirse con el mismo modelo. Cada modelo arma su propio espacio, y comparar un vector de un modelo con uno de otro es como comparar coordenadas de dos mapas distintos. Si cambias de modelo, hay que volver a calcular todos los vectores.",
+    "Tercero, cada modelo produce siempre vectores del mismo tamaño, sean de una palabra o de un párrafo entero. Más dimensiones pueden capturar más matices, pero ocupan más espacio y tardan más en compararse. Elige un modelo que entienda español, porque muchos se entrenaron sobre todo en inglés.",
+    "En un sistema real esto ocurre en dos momentos. Al guardar, el documento se parte en bloques, cada bloque pasa por el modelo y su vector queda en un índice. Al preguntar, la pregunta pasa por el mismo modelo y se buscan los bloques con mayor coseno.",
+    "Al elegir el modelo de embeddings pesan tres preguntas. Primero, el idioma: si tus documentos y preguntas están en español, necesitas un modelo multilingüe o entrenado en español, como el de la demo. Segundo, el tamaño de los vectores: más dimensiones ocupan más espacio en el índice y cada comparación cuesta más. Tercero, dónde corre: un modelo pequeño que funciona en un portátil permite procesar documentos sin enviarlos fuera. La forma confiable de decidir es probar con tus preguntas reales y ver qué bloque queda primero.",
+    "El caso límite más costoso es cambiar de modelo con una base ya indexada. Los vectores viejos y los nuevos viven en espacios distintos, así que una pregunta convertida con el modelo nuevo no se puede comparar con bloques convertidos con el viejo, aunque tengan el mismo número de dimensiones. El resultado no es un error visible, sino búsquedas que devuelven bloques sin relación. Por eso conviene guardar, junto a cada vector, qué modelo lo produjo."
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 273,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "terminal",
+     "title": "Paso 4: preparar el entorno",
+     "lines": [
+      "$ pip install sentence-transformers",
+      "$ python embeddings.py",
+      "",
+      "(la primera vez descarga el modelo, unos cientos de MB)"
+     ],
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Calcular embeddings y comparar",
+     "lang": "python",
+     "file": "embeddings.py",
+     "code": "from sentence_transformers import SentenceTransformer\n\nmodelo = SentenceTransformer(\n    \"sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2\")\ntextos = [\"Fecha de vencimiento del contrato\",\n          \"¿Cuándo expira el contrato?\",\n          \"Política de vacaciones del personal\"]\nvec = modelo.encode(textos, normalize_embeddings=True)\nprint(vec.shape)\nprint(vec[0][:5].round(3))\nprint((vec @ vec.T).round(2))",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python embeddings.py",
+      "(3, 384)",
+      "[-0.004  0.035 -0.036 -0.013 -0.012]",
+      "[[1.   0.75 0.21]",
+      " [0.75 1.   0.3 ]",
+      " [0.21 0.3  1.  ]]"
+     ],
+     "caption": "Salida real con este modelo; otro modelo da otras cifras, con la misma forma."
+    },
+    {
+     "type": "code",
+     "title": "Buscar por significado",
+     "lang": "python",
+     "file": "embeddings.py",
+     "code": "pregunta = \"¿cuándo se acaba el acuerdo con Transportes Andinos?\"\nq = modelo.encode([pregunta], normalize_embeddings=True)\npuntajes = (q @ vec.T)[0]\nfor i in puntajes.argsort()[::-1]:\n    print(f\"{puntajes[i]:.2f}  {textos[i]}\")",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python embeddings.py",
+      "0.61  ¿Cuándo expira el contrato?",
+      "0.57  Fecha de vencimiento del contrato",
+      "0.30  Política de vacaciones del personal"
+     ],
+     "caption": "Ni «acaba» ni «acuerdo» aparecen en los textos."
+    },
+    {
+     "type": "points",
+     "title": "Antes de producción",
+     "items": [
+      {
+       "k": "El puntaje no es un porcentaje",
+       "v": "cada modelo tiene su escala; el umbral se calibra con preguntas reales."
+      },
+      {
+       "k": "Débiles con lo exacto",
+       "v": "códigos, números y nombres raros se buscan mejor por palabras."
+      },
+      {
+       "k": "Cambiar de modelo",
+       "v": "obliga a recalcular todos los vectores."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "Lo que hace embeddings.py",
+     "caption": "Fíjate en que la pregunta pasa por el mismo modelo que los textos antes de compararse.",
+     "code": "flowchart LR\nA[\"3 textos\"] -->|\"encode normalizado\"| B[\"Matriz 3 × 384\"]\nB -->|\"producto punto\"| C[\"Similitudes 3 × 3\"]\nD[\"Pregunta nueva\"] -->|\"mismo modelo\"| E[\"Vector 1 × 384\"]\nE -->|\"producto punto con B\"| F[\"Ranking<br/>0,61 · 0,57 · 0,30\"]"
+    }
+   ],
+   "text": [
+    "La demo usa la librería sentence-transformers y un modelo abierto y multilingüe de Hugging Face. La librería se instala con pip, y la primera vez el modelo se descarga solo. El código carga el modelo, define los tres textos de ejemplo y llama a «encode» con «normalize_embeddings=True», que deja todos los vectores con largo 1; así el coseno es solo un producto punto, que es lo que hace la línea 11.",
+    "El resultado real son tres vectores de 384 dimensiones. Los primeros cinco números no dicen nada a simple vista, pero en la matriz de similitud, vencimiento contra expira da 0,75 y contra vacaciones apenas 0,21.",
+    "Para la búsqueda, la pregunta «cuándo se acaba el acuerdo con Transportes Andinos» se convierte con el mismo modelo, se compara con los tres textos y se ordena de mayor a menor coseno. Primero aparece «cuándo expira el contrato», luego «fecha de vencimiento» y la política de vacaciones queda al final. Ninguna palabra clave coincide, y el orden es justo el esperado. Eso es lo que hace posible preguntar con tus propias palabras.",
+    "Antes de llevarlo a producción, ten en cuenta dos advertencias. Los puntajes no son probabilidades: un 0,6 no significa 60 % de acierto, y cada modelo tiene su propia escala, así que el umbral se calibra con preguntas reales. Y los embeddings son débiles con lo exacto: un código de factura o un número de contrato se busca mejor por palabras.",
+    "Repara en la segunda búsqueda: la pregunta «cuándo se acaba el acuerdo» obtiene 0,61 contra expira y 0,57 contra vencimiento. La diferencia es pequeña, y es lo esperable: esos dos textos dicen casi lo mismo. Lo importante es la distancia frente a vacaciones, que queda en 0,3. En un sistema real no te fijas en el valor exacto del primer resultado, sino en el hueco entre lo que responde y lo que no. Ese hueco es el que después permite fijar un umbral."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 419,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Embedding: un texto convertido en un vector de cientos de números",
+      "Significado parecido, puntos cercanos; se mide con el coseno",
+      "Un modelo especializado, el mismo para documentos y preguntas",
+      "Débil con códigos exactos: se combina con la búsqueda por palabras"
+     ]
+    }
+   ],
+   "text": [
+    "Un embedding convierte un texto en un vector de cientos de números. Los textos con significado parecido quedan cerca, y la cercanía se mide con el coseno. Lo calcula un modelo especializado, el mismo para documentos y preguntas, y para lo exacto se combina con la búsqueda por palabras."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Mezclar modelos",
+   "text": "Indexar documentos con un modelo y convertir preguntas con otro. Los puntajes salen, pero no significan nada: son coordenadas de mapas distintos."
+  },
+  {
+   "title": "Leer el puntaje como porcentaje",
+   "text": "Un 0,6 no es un 60 % de acierto. Cada modelo tiene su escala y el umbral se calibra con preguntas reales."
+  },
+  {
+   "title": "Buscar códigos solo con embeddings",
+   "text": "FE-20931 y un código parecido pueden quedar muy cerca en el espacio. Para lo exacto, la búsqueda por palabras es más confiable."
+  },
+  {
+   "title": "Usar producto punto sin normalizar",
+   "text": "Sin normalizar, el producto punto mezcla dirección y largo, y deja de ser el coseno. Normaliza al calcular o usa una función de coseno."
+  },
+  {
+   "title": "Elegir un modelo solo en inglés",
+   "text": "Con documentos en español, un modelo entrenado sobre todo en inglés agrupa peor las paráfrasis. Prefiere uno multilingüe y compruébalo con tus preguntas."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Agrega textos al mapa",
+   "text": "Suma a la lista «Plazo de pago de la factura FE-20931» y «Días libres del personal», y vuelve a imprimir la matriz. Observa con cuál de los textos originales queda más cerca cada uno, aunque no compartan palabras."
+  },
+  {
+   "title": "Pon a prueba los códigos",
+   "text": "Crea una lista con «Factura FE-20931» y «Factura FE-20913» y busca «FE-20931». Mira si el puntaje separa con claridad los dos códigos; si la diferencia es mínima, entenderás por qué lo exacto se busca por palabras."
+  },
+  {
+   "title": "Quita la normalización",
+   "text": "Cambia «normalize_embeddings» a False y vuelve a calcular la matriz con el producto punto. La diagonal ya no valdrá 1, señal de que eso no es el coseno; compara con «util.cos_sim» de la misma librería."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Esta es una base de conocimiento de Nortera Logística, una empresa ficticia: siete documentos, entre ellos un contrato de transporte, un acta de comité, políticas y dos tablas."
+  },
+  {
+   "t": 19,
+   "title": "Con otras palabras",
+   "text": "Preguntamos con palabras de todos los días: ¿cuánto nos cobran si el camión llega con demora? Fíjate: no decimos penalidad, ni flete."
+  },
+  {
+   "t": 28,
+   "title": "Busca por significado",
+   "text": "Cuando guardas un documento en una base de Doctiling, se calculan los embeddings de sus bloques y quedan indexados. Así la búsqueda encuentra el pasaje aunque la pregunta use otras palabras."
+  },
+  {
+   "t": 40,
+   "title": "Encontró la cláusula",
+   "text": "Y lo encontró: la cláusula siete del contrato, penalidad por incumplimiento. Dos por ciento del valor del flete por cada día de retraso, con un tope del diez por ciento. Además aclara un matiz: no encontró una tarifa por espera del camión en bodega."
+  },
+  {
+   "t": 57,
+   "title": "Lo que trajo la búsqueda",
+   "text": "En Consultados están los pasajes que trajo la búsqueda: el desempeño de transportadores, el acuerdo de tarifas, unos pasos, los plazos para reclamar y la tabla de facturas."
+  },
+  {
+   "t": 70,
+   "title": "Un clic y lo abres",
+   "text": "Un clic en uno de ellos abre el documento: aquí, la tabla de facturas de proveedores. Todo lo que el agente consultó se puede abrir y revisar."
+  }
+ ]
+}

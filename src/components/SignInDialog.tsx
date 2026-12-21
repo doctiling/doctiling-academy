@@ -107,7 +107,7 @@ export function SignInDialog() {
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-4 text-xs text-muted-ink">
-          <span>Guardamos tu nombre, correo y las lecciones que completas. Nada más.</span>
+          <span>Guardamos tu nombre, correo, las lecciones que completas y, si presentas el examen final, tus respuestas y tu certificado. Nada más.</span>
           <button type="button" onClick={closeSignIn} className="shrink-0 text-sm hover:text-ink">Ahora no</button>
         </div>
       </div>

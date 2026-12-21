@@ -1,0 +1,116 @@
+{
+ "id": "mcp",
+ "intro": [
+  "MCP, Model Context Protocol, es un estándar abierto para que un asistente de inteligencia artificial use herramientas y datos de otros sistemas. Resuelve un problema muy concreto: conectar cada asistente con cada sistema, uno por uno, no escala.",
+  "En esta lección construyes un servidor MCP en Python, lo conectas a un cliente local y remoto, y lo proteges con un token de acceso siguiendo el principio de mínimo privilegio."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística cada equipo usa un asistente distinto. Para preguntar por una política, la gente copia y pega el documento en el chat. Ese texto está desactualizado, no respeta permisos y nadie sabe de dónde salió la respuesta. Y conectar cada asistente con cada sistema, uno por uno, no escala.",
+   "Para resolverlo verás qué es MCP y qué problema resuelve, cómo construir un servidor en Python, cómo conectar un cliente de forma local y remota, y cómo usar el token de acceso con mínimo privilegio."
+  ],
+  "Qué es MCP": [
+   "Model Context Protocol es una especificación abierta, publicada en modelcontextprotocol.io. Define cómo un asistente descubre qué herramientas y datos ofrece otro sistema, y cómo los usa. Funciona como un enchufe estándar: cualquier aparato que lo respete funciona en cualquier toma. Sin un estándar, 3 asistentes y 3 sistemas son 9 integraciones distintas, y cada sistema nuevo multiplica el trabajo. Con MCP, cada asistente implementa el protocolo una vez y cada sistema también: 3 + 3 en lugar de 3 × 3.",
+   "Hay dos roles. El servidor MCP expone capacidades con un contrato común. El cliente MCP es el asistente, de escritorio o de código, que se conecta y las usa. Si la persona pregunta cuántos días de vacaciones tiene, el cliente ya le preguntó al servidor qué herramientas ofrece y el modelo eligió una; el cliente la llama con el método «tools/call», el servidor consulta sus datos y devuelve el resultado, que vuelve al modelo para redactar la respuesta.",
+   "Un servidor puede ofrecer tres tipos de cosas: herramientas, que son acciones que el modelo decide llamar, como buscar una política; recursos, que son datos que el cliente puede leer, como un documento; y prompts, plantillas que la persona elige. Por debajo, los mensajes viajan en JSON-RPC, por la entrada y salida estándar de un proceso local o por HTTP."
+  ],
+  "Construir un servidor": [
+   "El servidor del ejemplo se construye con el SDK oficial de Python, que se instala con pip como el paquete «mcp», y expone una sola herramienta: buscar una política interna de Nortera. «FastMCP» crea el servidor con un nombre y el decorador «tool» convierte una función normal en herramienta. En las líneas 7 y 8 se ve el detalle clave: el tipo del parámetro se vuelve el esquema de entrada y el docstring se vuelve la descripción que el modelo lee. Al final, «run» lo arranca por entrada y salida estándar.",
+   "Antes de conectar un asistente, pruébalo. El proyecto MCP publica un inspector que se lanza con npx y abre una página en el navegador donde ves las herramientas del servidor y puedes llamarlas a mano. Si ahí no funciona, en el asistente tampoco. Es la forma más rápida de comprobar que el nombre, la descripción y el esquema de cada herramienta son los que esperas.",
+   "Por debajo, cuando se llama la herramienta viaja un mensaje JSON-RPC con el método «tools/call», el nombre de la herramienta y sus argumentos. No necesitas escribirlo a mano, porque el SDK lo hace por ti, pero verlo ayuda mucho a depurar. Esa llamada es solo el final de una conversación corta: primero el cliente y el servidor se saludan con «initialize» y acuerdan la versión del protocolo y las capacidades de cada uno; luego el cliente pide «tools/list» y recibe cada herramienta con su nombre, descripción y esquema; solo entonces el modelo puede elegir una y el cliente la llama con «tools/call»."
+  ],
+  "Conectar un cliente": [
+   "Hay dos formas de conectar un cliente. En la local, el cliente arranca el servidor como un proceso en tu máquina. En la remota, el servidor corre en otro lugar y el cliente se conecta por HTTP, normalmente con un token.",
+   "Para la conexión local, muchos clientes de escritorio y de código usan un archivo de configuración JSON con una sección llamada «mcpServers»: le das un nombre al servidor, el comando que lo arranca y sus argumentos. El nombre y la ubicación del archivo cambian según el cliente, así que revisa su documentación.",
+   "Para un servidor remoto, le das al cliente la dirección y una cabecera de autorización con el token; en Claude Code, por ejemplo, se agrega con un comando. El token sale de una variable de entorno: nunca lo escribas en un archivo que vaya a un repositorio.",
+   "El resultado es que la persona pregunta en su asistente de siempre, el asistente llama a buscar política y responde con el dato y su fuente: 15 días hábiles por año, según la política POL-RH-07, artículo 3. Sin copiar y pegar, y siempre con la versión vigente."
+  ],
+  "Token de acceso": [
+   "Este es el paso más importante para la seguridad. Un servidor remoto expone datos de la empresa a programas que no controlas del todo, y el token define qué puede hacer cada cliente. Aquí aplica un principio clásico, el mínimo privilegio: si el cliente solo consulta, el token solo lee.",
+   "Importa tanto porque el modelo que usa el token lee texto de muchas fuentes, y un documento malicioso puede intentar darle órdenes. Con un token de administrador, un error así puede borrar o publicar datos; con un token de solo lectura, lo peor que puede pasar es una mala respuesta.",
+   "De ahí salen cuatro reglas para tus tokens. Solo lectura, salvo que la tarea de verdad necesite escribir. Alcance acotado: un token para una base o un sistema, no para todo. Revocable: si se pierde una laptop, lo anulas en un clic. Y registrado: cada llamada debe quedar en un registro para saber quién consultó qué."
+  ],
+  "En resumen": [
+   "MCP es un estándar abierto que convierte muchas integraciones en una sola por lado. El servidor expone herramientas, recursos y prompts; el cliente es el asistente que los usa, conectado de forma local o remota. Y el token define el poder del cliente: solo lectura, acotado, revocable y registrado."
+  ]
+ },
+ "deepen": {
+  "Qué es MCP": [
+   "Para decidir qué exponer como herramienta, como recurso o como prompt, piensa en quién toma la iniciativa. Si el modelo decide cuándo usarlo durante la conversación, como buscar una política por tema, es una herramienta. Si es un dato que la aplicación o la persona adjunta como contexto, como el texto completo de la POL-RH-07, es un recurso. Si es una forma de trabajo que la persona elige a propósito, como «revisar un contrato contra la política de compras», es un prompt. Muchos servidores empiezan solo con herramientas, porque es lo que más clientes soportan, y suman lo demás después.",
+   "La cuenta de N por M merece un ejemplo con los datos del video. Nortera tiene tres asistentes: el de escritorio, el de código y el bot del chat del equipo. Y tres sistemas: políticas, contratos y facturas. Sin estándar, alguien tiene que mantener 9 conectores, y si llega un cuarto sistema son tres más. Con MCP, el sistema nuevo publica un servidor y los tres asistentes lo usan sin cambiar nada. El beneficio crece con cada asistente y cada sistema que se suma."
+  ],
+  "Construir un servidor": [
+   "Recorre la sesión de la tabla con el servidor de Nortera. El cliente arranca el proceso y envía «initialize»; el servidor responde con la versión que habla y con que ofrece herramientas. El cliente pide «tools/list» y recibe «buscar_politica», con la descripción tomada del docstring y un esquema que exige un parámetro «tema» de tipo texto. Cuando la persona pregunta por sus vacaciones, el modelo elige esa herramienta con tema igual a vacaciones, y el cliente envía el «tools/call» que ves en el ejemplo. El servidor busca en su diccionario y devuelve la frase con su referencia.",
+   "Un detalle que causa muchos dolores de cabeza con el transporte por entrada y salida estándar: la salida del proceso es el canal por donde viajan los mensajes JSON-RPC. Si dentro del servidor imprimes mensajes de depuración con print, esos textos se mezclan con el protocolo y el cliente deja de entender las respuestas. Los registros van a la salida de errores o a un archivo, nunca a la salida estándar. El inspector es el mejor lugar para descubrir este problema antes de conectar un asistente."
+  ],
+  "Conectar un cliente": [
+   "Cómo elegir entre local y remoto. La conexión local es ideal para probar y para datos que ya están en tu máquina: no hay red de por medio ni token que gestionar, pero cada persona necesita el código y sus dependencias instaladas. La remota es la opción cuando muchas personas consultan los mismos datos de la empresa: el servidor corre en un solo lugar, se actualiza una vez para todos y el acceso se controla con tokens que puedes revocar. Para Nortera, un servidor de políticas compartido por toda la empresa es claramente remoto."
+  ],
+  "Token de acceso": [
+   "Imagina el mismo incidente con los dos tokens. Un documento subido por alguien externo contiene un texto oculto que le pide al asistente borrar las políticas antiguas. Con un token de administrador, el servidor recibe una petición de borrado válida y la ejecuta, porque el token lo permite. Con un token de solo lectura, el servidor ni siquiera ofrece una herramienta de borrado, y si alguien la llamara, la rechazaría. El modelo se dejó engañar en los dos casos; la diferencia la puso el token, que es lo único que no depende de que el modelo acierte."
+  ]
+ },
+ "diagrams": {
+  "Construir un servidor": [
+   {
+    "title": "Una sesión MCP de punta a punta",
+    "caption": "Observa que el modelo solo puede elegir una herramienta después de que el cliente la descubrió con «tools/list».",
+    "mermaid": "sequenceDiagram\n  participant P as Persona\n  participant C as Cliente MCP\n  participant S as Servidor nortera\n  participant M as Modelo\n  C->>S: initialize con versión y capacidades\n  S-->>C: Versión acordada y que ofrece herramientas\n  C->>S: tools/list\n  S-->>C: buscar_politica con descripción y esquema\n  P->>C: ¿Cuántos días de vacaciones tengo?\n  C->>M: Pregunta y herramientas disponibles\n  M-->>C: Usar buscar_politica con tema vacaciones\n  C->>S: tools/call buscar_politica\n  S-->>C: 15 días hábiles por año, POL-RH-07 art. 3\n  C-->>P: Respuesta con su fuente"
+   }
+  ],
+  "Conectar un cliente": [
+   {
+    "title": "¿Conexión local o remota?",
+    "caption": "Decide por quién usa los datos: si es solo tu máquina, local; si es toda la empresa, remoto con token.",
+    "mermaid": "flowchart TD\n  A[\"Quiero conectar un servidor MCP\"] --> B{\"¿Lo usará más de una persona<br/>o con datos compartidos?\"}\n  B -->|\"no\"| C[\"Local por entrada y salida estándar<br/>sección «mcpServers»\"]\n  B -->|\"sí\"| D[\"Remoto por HTTP\"]\n  D --> E[\"Token en variable de entorno\"]\n  E --> F{\"¿La tarea necesita escribir?\"}\n  F -->|\"no\"| G[\"Token de solo lectura y alcance acotado\"]\n  F -->|\"sí\"| H[\"Token aparte para escribir<br/>revocable y registrado\"]"
+   }
+  ],
+  "Token de acceso": [
+   {
+    "title": "El mismo engaño, dos resultados",
+    "caption": "El modelo cae en la trampa en ambas ramas; lo que limita el daño es el alcance del token.",
+    "mermaid": "flowchart LR\n  D[\"Documento con instrucción oculta<br/>«borra las políticas antiguas»\"] --> M[\"Modelo engañado<br/>pide borrar\"]\n  M --> T{\"¿Qué token usa el cliente?\"}\n  T -->|\"administrador\"| X[\"El servidor borra<br/>daño real\"]\n  T -->|\"solo lectura\"| Y[\"El servidor rechaza<br/>a lo sumo una mala respuesta\"]\n  Y --> R[\"El intento queda en el registro\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Imprimir en la salida estándar",
+   "text": "En un servidor que se comunica por entrada y salida estándar, un print de depuración corrompe los mensajes JSON-RPC. Envía los registros a la salida de errores o a un archivo."
+  },
+  {
+   "title": "Docstrings vagos",
+   "text": "El docstring de la función es la descripción que lee el modelo. «Busca cosas» no le dice cuándo usar la herramienta; describe qué busca, qué parámetro espera y qué devuelve."
+  },
+  {
+   "title": "Token escrito en la configuración",
+   "text": "Poner el token directamente en un archivo que termina en un repositorio lo expone a cualquiera con acceso. Léelo de una variable de entorno y revócalo si sospechas que se filtró."
+  },
+  {
+   "title": "Un token para todo",
+   "text": "Un solo token con permiso de escritura sobre todos los sistemas convierte cualquier engaño al modelo en un incidente grave. Usa tokens de solo lectura, acotados a una base y revocables."
+  },
+  {
+   "title": "Conectar sin probar en el inspector",
+   "text": "Si el nombre, la descripción o el esquema no son los esperados, el asistente fallará de formas difíciles de diagnosticar. Pruébalo primero en el inspector, donde ves exactamente lo que el cliente va a recibir."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Agrega una segunda herramienta",
+   "text": "Al servidor de la demo, agrega una herramienta «listar_politicas» que devuelva los temas disponibles en el diccionario. Ábrelo en el inspector y comprueba que «tools/list» ahora muestra dos herramientas, cada una con la descripción que escribiste en su docstring."
+  },
+  {
+   "title": "Rompe el canal a propósito",
+   "text": "Añade un print(\"arrancando\") al inicio del servidor y conéctalo desde el inspector. Observa el error o el comportamiento extraño que aparece; después cambia el print para que escriba en la salida de errores y verifica que todo vuelve a funcionar."
+  },
+  {
+   "title": "Diseña los tokens de Nortera",
+   "text": "Lista tres usos: consultar políticas desde el asistente de escritorio, que el bot del equipo lea contratos y que un proceso de contabilidad registre facturas. Para cada uno decide si el token es de lectura o escritura, sobre qué sistema y quién puede revocarlo. Deberías terminar con tres tokens distintos, no con uno."
+  }
+ ],
+ "image": {
+  "prompt": "A neat wall panel of identical universal power sockets, with several different abstract devices plugging into them through matching connectors, and behind the wall, tidy cables leading to three separate cabinets of documents. One connector carries a small key-shaped tag, hinting at a scoped, revocable access token. The composition conveys one standard plug replacing a tangle of custom adapters. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un panel de enchufes iguales al que se conectan distintos aparatos, con cables ordenados hacia tres archivadores y una pequeña llave en uno de los conectores."
+ }
+}

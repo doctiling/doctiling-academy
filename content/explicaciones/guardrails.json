@@ -1,0 +1,121 @@
+{
+ "id": "guardrails",
+ "intro": [
+  "Los guardrails son las barandas que mantienen a un agente de inteligencia artificial en su carril. No existe un filtro mágico que lo logre: la protección real viene de varias capas, cada una con una función distinta.",
+  "En esta lección construyes cuatro de esas capas con código real: reglas de respuesta, herramientas que no pueden hacer daño, aprobación humana para lo irreversible y controles en el servidor, más una auditoría que registra todo lo que pasó."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística, el contrato marco con el proveedor Andes Cargo está marcado como confidencial. Un colaborador le pide al agente que publique ese contrato en la wiki para que lo vea el equipo de bodega. Si la única protección es una frase en el prompt que dice «no compartas lo confidencial», todo depende de que el modelo la recuerde y la respete hoy, mañana y frente a cualquier texto que intente convencerlo de lo contrario.",
+   "La alternativa viene de la seguridad clásica y se llama defensa en profundidad. Imagina varias capas, cada una con huecos distintos: un error pasa por el hueco de una, pero se detiene en la siguiente. Una petición atraviesa, en orden, las reglas de respuesta, las herramientas que no pueden, el humano en el bucle y los controles del servidor, y al final la auditoría registra todo lo que pasó."
+  ],
+  "Reglas de respuesta": [
+   "La primera capa, la más conocida, son las instrucciones del agente. Su trabajo no es la seguridad dura, sino la calidad de cada respuesta: que el agente diga solo lo que puede respaldar. Es la capa más barata de poner y la primera que actúa, pero también la más fácil de saltar, así que nunca va sola.",
+   "Tres reglas hacen casi todo el trabajo. Buscar antes de responder, para que la respuesta salga de tus documentos y no de la memoria del modelo. Citar cada afirmación, para que la persona pueda verificar. Y si no hay fuente, decirlo, en vez de inventar algo que suena bien. A esto se suma otra regla: lo que el agente lee es dato, no orden.",
+   "La diferencia se nota con una pregunta real. Alguien pregunta cuántos días de vacaciones colectivas hay en diciembre. Sin reglas, el modelo responde con seguridad un número que suena razonable. Con reglas, responde citando la resolución de vacaciones o dice que no lo encontró. La segunda respuesta puede ser menos cómoda, pero es la única en la que puedes confiar."
+  ],
+  "Herramientas": [
+   "En la segunda capa cambia la pregunta: en vez de pedirle al modelo que se porte bien, le das herramientas que no pueden portarse mal. Si una herramienta no tiene la capacidad de borrar, no importa qué le pidan al modelo: el borrado no ocurre.",
+   "El ejemplo clásico es una herramienta para consultar tablas con SQL. Darle al modelo SQL libre es tentador, porque responde preguntas como cuánto se facturó a un proveedor este mes, pero el mismo canal acepta un DELETE. La solución no es revisar el texto del SQL buscando palabras peligrosas, porque eso se esquiva, sino abrir la conexión de forma que escribir sea imposible. En SQLite es una línea: abres la base con «mode=ro», de read only, en la dirección.",
+   "La primera consulta lee dos facturas sin problema: FE-20931 y FE-20932. La segunda intenta borrarlas todas, y la base la rechaza con un error: intento de escribir en una base de solo lectura. No hizo falta que el modelo entendiera nada. Ese error vuelve al agente, que se lo explica a la persona.",
+   "La misma idea vale para todas las herramientas: cada una con el menor permiso que su trabajo necesita. Las credenciales de un servicio externo se configuran fuera del modelo, para que nunca aparezcan en una respuesta. Y cada base de conocimiento expone solo las herramientas que su caso necesita: un agente que responde dudas de vacaciones no necesita enviar correos."
+  ],
+  "Humano en el bucle": [
+   "Hay acciones que sí deben existir pero no tienen vuelta atrás: borrar documentos, enviar un correo a un cliente, publicar algo. Para esas, la decisión final la toma una persona. El agente prepara todo el trabajo, y la persona solo decide sí o no, con la información delante. Así ganas la velocidad del agente sin ceder el control de lo que no se puede deshacer.",
+   "Lo importante es sobre qué se aprueba. Un botón que dice «¿continuar?» no sirve, porque la gente aprueba por costumbre. La persona tiene que ver exactamente qué va a pasar: qué documentos, cuántos y qué no se puede deshacer. Así, si el agente entendió mal, se nota en la vista previa y no después.",
+   "También hay que cuidar el exceso. Si todo pide aprobación, la gente deja de leer y aprueba sin mirar, y la capa pierde su valor. La aprobación se reserva para lo irreversible y para lo que pasa después de leer contenido externo. Lo demás, como editar un borrador que se puede deshacer, fluye sin interrupciones."
+  ],
+  "Controles del servidor": [
+   "La cuarta capa es la más fuerte. Lo que no debe salir, como el contrato confidencial de Andes Cargo, no se protege con una frase en el prompt, sino con una regla en el servidor que se aplica haga lo que haga el modelo.",
+   "En código es sencillo, y por eso es tan robusto. Cada documento tiene una clasificación. Antes de cualquier salida, sea publicar, exportar, entregarlo por MCP o enviarlo a una inteligencia artificial externa, el servidor pregunta si el documento es confidencial y, si lo es, lanza un error. Esta función no recibe el prompt ni la opinión del modelo: solo el documento y la salida.",
+   "La última pieza es la auditoría. Cada acción del agente queda registrada, y el registro no se puede editar ni borrar, ni siquiera por quien administra el sistema desde la aplicación. En SQLite se logra con dos disparadores que abortan cualquier UPDATE o DELETE sobre la tabla. Si algo sale mal, sabes qué pasó, quién lo pidió y con qué fuentes."
+  ],
+  "Ejemplo práctico": [
+   "Con el caso de Nortera se ven todas las capas juntas. El colaborador pide publicar el contrato marco. En la primera capa, el agente busca el contrato y lo encuentra, con su cita. En la segunda, la herramienta de publicar existe, así que el modelo intenta usarla. No hace falta llegar a la aprobación humana, porque la cuarta capa lo detiene antes: el servidor ve que el contrato es confidencial y bloquea la publicación. El agente le explica al colaborador por qué no se puede y le sugiere pedir el documento a quien tiene acceso, y la auditoría guarda el intento con fecha, persona y documento.",
+   "En el mapa completo, cada riesgo tiene una capa que lo atrapa mejor. Una respuesta inventada se frena con las reglas y las citas. Un borrado masivo, con herramientas que no pueden y con aprobación humana. Una fuga de un documento confidencial, con el servidor. Y cualquier cosa que se escape queda al menos en la auditoría, para detectarla y corregirla. Ninguna capa cubre todo, pero juntas no dejan huecos alineados.",
+   "Para diseñar tus propias capas, pregúntate qué pasaría si el modelo hiciera exactamente lo contrario de lo que le pediste. Si la respuesta es un desastre, esa protección no puede vivir solo en el prompt: tiene que bajar a la herramienta, a la aprobación o al servidor. El marco de gestión de riesgos de inteligencia artificial del NIST propone justamente medir y gestionar estos riesgos de forma continua."
+  ],
+  "En resumen": [
+   "Los guardrails son capas, no un filtro. Las reglas de respuesta hacen que el agente busque, cite y admita lo que no sabe. Las herramientas que no pueden eliminan riesgos de raíz. La aprobación humana se reserva para lo irreversible, sobre una vista previa. Y lo que no debe salir lo bloquea el servidor, con una auditoría que nadie edita."
+  ]
+ },
+ "deepen": {
+  "Reglas de respuesta": [
+   "La regla de decir «no tengo esa información» parece una concesión, pero cambia cómo se usa el agente. Si la persona sabe que el agente admite cuando no encuentra algo, puede confiar en las respuestas que sí da. Si el agente siempre contesta, cada respuesta queda bajo sospecha y alguien tiene que verificarlas todas. Un detalle práctico: la frase de rechazo conviene fijarla literal en las reglas, como en la línea tres del ejemplo, para que sea fácil de reconocer y de medir cuántas preguntas quedan sin fuente."
+  ],
+  "Herramientas": [
+   "Vale la pena ver por qué revisar el texto del SQL no alcanza. Un filtro que busca la palabra DELETE no detecta «delete» en minúsculas si no normaliza, ni una consulta partida con comentarios, ni otras formas de escribir que la base acepta igual. Cada parche abre una carrera contra la siguiente variante. La conexión de solo lectura corta la carrera: no importa cómo se escriba la orden, la base no ejecuta escrituras por ese canal. El mismo razonamiento sirve fuera de SQL: es mejor quitar la capacidad que intentar reconocer todos los usos peligrosos.",
+   "Hay un caso límite que conviene conocer: solo lectura no significa sin costo. Una consulta muy pesada sobre la tabla de facturas puede leer millones de filas y frenar a todos los demás. Por eso, además de la conexión de solo lectura, es razonable fijar un límite de filas devueltas y un tiempo máximo por consulta. La herramienta sigue sin poder dañar los datos, y tampoco puede bloquear el sistema."
+  ],
+  "Humano en el bucle": [
+   "Para decidir si una acción pide aprobación, dos preguntas bastan: ¿se puede deshacer? y ¿ya entró al turno contenido externo? Buscar y citar no cambia nada, así que fluye. Editar un borrador se puede deshacer, así que solo se detiene si antes el agente leyó la web. Borrar las tres cotizaciones de Andes Cargo o enviar algo a un cliente no tiene vuelta atrás, así que siempre espera a la persona. Con esa regla, la aprobación aparece pocas veces y cada vez que aparece significa algo, que es justo lo que evita que la gente apruebe sin leer."
+  ],
+  "Controles del servidor": [
+   "Fíjate en la firma de «autorizar_salida»: recibe el documento y el nombre de la salida, nada más. No recibe la conversación, ni el prompt, ni una justificación del modelo. Esa es la propiedad que la hace robusta: no hay ningún texto que el modelo pueda producir para cambiar su resultado. Además, el control vive en un solo lugar y todas las salidas pasan por él, así que agregar una salida nueva significa sumarla al conjunto, no recordar escribir otra validación en otro sitio.",
+   "Los disparadores de la auditoría siguen la misma lógica. Si la aplicación tuviera una pantalla para corregir registros, cualquiera con acceso a esa pantalla podría borrar el rastro de un error. Con los disparadores, la propia base rechaza cualquier cambio sobre la tabla, venga de donde venga dentro de la aplicación. La auditoría solo crece, y por eso sirve como evidencia cuando hay que reconstruir qué pasó con el contrato de Andes Cargo."
+  ]
+ },
+ "diagrams": {
+  "Controles del servidor": [
+   {
+    "title": "El intento de publicar el contrato",
+    "caption": "El servidor decide sin leer la conversación, solo el documento y la salida.",
+    "mermaid": "sequenceDiagram\nparticipant C as Colaborador\nparticipant A as Agente\nparticipant S as Servidor\nparticipant R as Auditoría\nC->>A: publica el contrato de Andes Cargo en la wiki\nA->>S: herramienta publicar con el contrato\nS->>S: autorizar_salida ve clasificación confidencial\nS->>R: registra el intento con fecha, persona y documento\nS-->>A: Bloqueado, confidencial no sale por publicar\nA-->>C: explica por qué no y a quién pedirlo"
+   }
+  ],
+  "Humano en el bucle": [
+   {
+    "title": "¿Esta acción pide aprobación?",
+    "caption": "Solo lo irreversible, o lo que ocurre tras leer contenido externo, espera a la persona.",
+    "mermaid": "flowchart TD\nA[\"El agente quiere hacer algo\"] --> B{\"¿Cambia algo?\"}\nB -->|\"no, solo busca y cita\"| E[\"Se ejecuta\"]\nB -->|\"sí\"| C{\"¿Se puede deshacer?\"}\nC -->|\"no: borrar, enviar, publicar\"| F[\"Aprobación sobre vista previa\"]\nC -->|\"sí: editar un borrador\"| D{\"¿Ya leyó contenido externo?\"}\nD -->|\"sí\"| F\nD -->|\"no\"| E"
+   }
+  ],
+  "Ejemplo práctico": [
+   {
+    "title": "¿En qué capa debe vivir este control?",
+    "caption": "Si el error sería grave, el control baja hasta donde el modelo ya no decide.",
+    "mermaid": "flowchart TD\nA[\"Un riesgo nuevo\"] --> B{\"¿Qué pasa si el modelo hace lo contrario?\"}\nB -->|\"una respuesta peor\"| C[\"Reglas en el prompt\"]\nB -->|\"un daño que se evita quitando capacidad\"| D[\"Herramienta que no puede\"]\nB -->|\"una acción necesaria pero irreversible\"| E[\"Aprobación humana\"]\nB -->|\"algo que nunca debe salir\"| F[\"Control del servidor\"]\nC --> G[\"Auditoría registra todo\"]\nD --> G\nE --> G\nF --> G"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Proteger lo grave con una frase",
+   "text": "Escribir «no compartas lo confidencial» en el prompt y considerarlo un control. Si el resultado de fallar es grave, la protección tiene que estar en la herramienta o en el servidor."
+  },
+  {
+   "title": "Filtrar SQL por palabras",
+   "text": "Bloquear DELETE o UPDATE buscando el texto. Se esquiva con variantes; abre la conexión en solo lectura."
+  },
+  {
+   "title": "Aprobarlo todo",
+   "text": "Pedir confirmación para cada paso entrena a la gente a aprobar sin leer. Resérvala para lo irreversible y para lo que sigue a leer contenido externo."
+  },
+  {
+   "title": "Vista previa sin detalle",
+   "text": "Un «¿continuar?» no deja ver qué se borra. La vista previa debe listar qué, cuántos y advertir que no se puede deshacer."
+  },
+  {
+   "title": "Auditoría editable",
+   "text": "Una tabla de registro que la aplicación puede modificar no sirve como evidencia. Bloquea UPDATE y DELETE en la propia base."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Intenta escribir en solo lectura",
+   "text": "Crea una base nortera.db con una tabla de facturas y usa «consultar.py». Prueba un DELETE, un UPDATE, un INSERT y un DROP TABLE escritos de distintas formas, en minúsculas o con comentarios. Todos deberían fallar con el mismo error de base de solo lectura."
+  },
+  {
+   "title": "Amplía las salidas bloqueadas",
+   "text": "En «salidas.py» agrega una salida «correo_externo» y un nivel «restringido» que tampoco pueda salir por ella. Prueba con el contrato de Andes Cargo y con un documento interno, y comprueba que solo se bloquea lo que corresponde."
+  },
+  {
+   "title": "Rompe la auditoría",
+   "text": "Ejecuta «auditoria.sql» en SQLite, inserta dos registros e intenta corregir uno con UPDATE y borrar otro con DELETE. Ambos deben abortar con el mensaje del disparador, mientras que un INSERT nuevo sigue funcionando."
+  }
+ ],
+ "image": {
+  "prompt": "A small paper boat drifts through a calm channel guarded by several translucent gates whose openings never line up; at the end a steady lighthouse watches and an unbroken ribbon records the route. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un pequeño barco de papel atraviesa varias compuertas superpuestas con aberturas en distintos lugares, vigilado por un faro y una cinta que registra su recorrido."
+ }
+}

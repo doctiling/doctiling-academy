@@ -1,0 +1,118 @@
+{
+ "id": "umbrales-y-reranking",
+ "intro": [
+  "Después de fusionar varias búsquedas en un solo ranking, quedan dos controles por decidir: el reranker, que reordena los candidatos con un modelo más fino, y el umbral, que evita mandarle al modelo lo que no sirve.",
+  "En esta lección verás el patrón de recuperar muchos y mandar pocos, cómo funciona un reranker con código, cómo decidir con datos si su costo se paga y cómo calibrar un umbral para que el sistema pueda responder con honestidad que no encontró algo."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística aparecen dos fallas típicas. En la primera, alguien pregunta qué penalidad hay por entregar tarde en el contrato con Transportes del Valle. La cláusula correcta sí se recupera, pero llega en el puesto nueve, y al modelo solo se le mandan cinco pasajes.",
+   "En la segunda, alguien pregunta por la política de teletrabajo, que no existe. Aun así le llegan cinco pasajes al modelo, y con eso improvisa. La primera falla se ataca reordenando mejor; la segunda, poniendo un umbral."
+  ],
+  "Recuperar y reordenar": [
+   "La búsqueda recorre toda la base, así que tiene que ser rápida. Su función es encontrar candidatos, por ejemplo los 20 mejores, y asegurar que el pasaje correcto esté en esa lista. Ordenarlos con precisión es otro trabajo, y más caro.",
+   "Por eso se agrega una segunda etapa. Los 20 candidatos pasan por un reranker, que los vuelve a puntuar uno por uno mirando la pregunta y el pasaje juntos. Como solo trabaja sobre 20 y no sobre toda la base, puede permitirse ser más lento y más preciso.",
+   "Después viene el umbral. Si los mejores pasajes superan un puntaje mínimo, los cinco primeros van al modelo. Si ninguno lo supera, el sistema no le pasa basura al modelo: responde con honestidad que no lo encontró en tus documentos."
+  ],
+  "Cómo funciona": [
+   "Para entender qué hace distinto a un reranker hay que comparar dos formas de usar un modelo para medir qué tan bien responde un pasaje a una pregunta. Con embeddings, la pregunta y el pasaje se convierten en vectores por separado, y los de la base se calculan una sola vez. Es rápido, pero compara de lejos. Un reranker, también llamado cross encoder, lee la pregunta y el pasaje juntos, y puede notar que «penalidad por retraso» responde a «entregar tarde». Es más fino, pero cuesta una pasada del modelo por cada par.",
+   "En Python, con sentence transformers, se carga un reranker abierto y multilingüe, se arma un par pregunta-pasaje por cada candidato y el modelo devuelve un puntaje por par. Se ordena de mayor a menor y se toman los cinco primeros. El reranker no busca nada: solo reordena lo que la búsqueda ya trajo.",
+   "En el ejemplo, la búsqueda ponía primero la cláusula tres, sobre plazos de entrega, porque comparte muchas palabras con la pregunta. La cláusula siete, la de la penalidad, quedaba novena, fuera de los cinco que ve el modelo. Al leer pregunta y pasaje juntos, el reranker la sube al primer puesto, y la política de devoluciones sale del top cinco."
+  ],
+  "Costo vs. calidad": [
+   "Aquí se equivocan muchos equipos: activan el reranker porque sí. Un reranker no es gratis: cada pregunta suma 20 pasadas del modelo, una por candidato, y eso es latencia que el usuario espera y costo que alguien paga.",
+   "El costo tiene tres caras. La latencia, porque el reranker corre después de la búsqueda y antes del modelo. El cómputo o el dinero: uno local necesita una máquina con capacidad y uno en la nube cobra por uso. Y una ganancia variable: si tu búsqueda híbrida ya ordena bien, el reranker mejora poco y pagas por casi nada.",
+   "La forma de decidir es medir. Armas un conjunto de preguntas reales, cada una con el pasaje que la responde, y cuentas en cuántas aparece el pasaje correcto entre los cinco primeros, con y sin reranker. Esa métrica sencilla, el acierto en los cinco primeros, basta para decidir.",
+   "Con los números delante, la decisión deja de ser una opinión. En el ejemplo, con valores ilustrativos, el reranker sube el acierto 8 puntos a cambio de 300 milisegundos por pregunta. Para un asistente legal, donde una cláusula equivocada es grave, probablemente vale la pena; para un buscador interno casual, quizá no."
+  ],
+  "Umbral": [
+   "En la pregunta sobre teletrabajo, la búsqueda siempre devuelve algo, porque siempre hay algún pasaje que se parece un poco. Sin umbral, el modelo recibe esos pasajes y hace lo que mejor sabe hacer: redactar una respuesta convincente.",
+   "En código es muy poco. Después de reordenar, te quedas solo con los pasajes cuyo puntaje supera el umbral. Si la lista queda vacía, no le pasas nada al modelo y respondes que no lo encontraste en los documentos. Esa respuesta honesta vale más que una inventada.",
+   "Para calibrarlo, agregas a tu evaluación preguntas que a propósito no tienen respuesta en la base, como la del teletrabajo, y pruebas varios umbrales. Si es muy bajo, casi nunca dice que no; si es muy alto, rechaza preguntas que sí tenían respuesta. Buscas el punto en que ambas columnas quedan aceptables para tu caso.",
+   "Hay tres reglas prácticas. El umbral depende del modelo: si cambias el modelo de embeddings o el reranker, la escala cambia y hay que recalibrar. Debe aplicarse sobre un puntaje comparable entre preguntas. Y un umbral nuevo es un cambio de calidad como cualquier otro, que se mide antes de activarlo."
+  ],
+  "En resumen": [
+   "La búsqueda trae muchos candidatos y al modelo llegan pocos. El reranker lee pregunta y pasaje juntos y ordena mejor, a cambio de latencia y costo, por lo que solo se activa si la evaluación lo justifica. Y el umbral permite responder con honestidad: no lo encontré en tus documentos."
+  ]
+ },
+ "deepen": {
+  "Recuperar y reordenar": [
+   "La división en dos etapas responde a una cuenta sencilla. Si la base tiene miles de pasajes, pasar cada uno por un modelo que lee pregunta y pasaje juntos haría esperar al usuario muchísimo en cada pregunta. La búsqueda, en cambio, compara la pregunta con vectores y términos ya calculados, y recorre toda la base en poco tiempo. La primera etapa reduce el problema de miles a 20; la segunda puede gastar más esfuerzo por pasaje porque solo tiene 20. Cada etapa hace el trabajo que le sale barato.",
+   "Fíjate en una consecuencia: el reranker no puede rescatar lo que la búsqueda no trajo. Si la cláusula de la penalidad hubiera quedado en el puesto 25, fuera de los 20 candidatos, el reranker nunca la vería. Por eso la primera etapa se juzga por otra pregunta: ¿está el pasaje correcto entre los candidatos? Si no lo está, el arreglo es pedir más candidatos o mejorar la búsqueda, no cambiar el reranker."
+  ],
+  "Cómo funciona": [
+   "Recorre el ejemplo de Transportes del Valle. La cláusula 3 habla de plazos de entrega y repite palabras como «entrega», «plazo» y «días», así que tanto BM25 como los embeddings la ponen primera. La cláusula 7 dice «penalidad por retraso» y no usa «entregar tarde», así que queda novena. El reranker recibe el par completo, pregunta y cláusula 7, y puede relacionar «retraso» con «tarde» y «penalidad» con lo que se pregunta. Por eso la sube al primer puesto, mientras la cláusula 3 baja al segundo: habla del tema, pero no responde la pregunta.",
+   "La diferencia técnica está en cuándo se mezclan pregunta y pasaje. Con embeddings, cada texto se convierte en un vector por su cuenta y luego se comparan los vectores; el modelo nunca ve los dos textos a la vez. En un cross encoder, ambos textos entran juntos al modelo, que puede atender a cada palabra de la pregunta mientras lee el pasaje. Eso permite captar relaciones finas, como una negación o una condición, pero impide calcular nada por adelantado: cada par nuevo es una pasada nueva."
+  ],
+  "Costo vs. calidad": [
+   "Lee la función de evaluación con calma. Para cada pregunta, el sistema devuelve ids ordenados; se mira si el id esperado está entre los 5 primeros y se cuentan los aciertos. Dividir por el total da una proporción entre 0 y 1. Lo importante es correr las dos configuraciones sobre las mismas preguntas: así la diferencia se debe al reranker y no a que las preguntas cambiaron. Si además mides el tiempo de cada llamada, tienes las dos columnas de la tabla de decisión con tus propios datos."
+  ],
+  "Umbral": [
+   "Lee la tabla de calibración como un intercambio. Con 0,10 el sistema casi siempre responde cuando hay respuesta, pero casi nunca dice que no cuando no la hay: improvisa. Con 0,70 rechaza casi todo lo que no existe, pero también deja sin respuesta muchas preguntas que sí la tenían. El 0,35 del ejemplo es un punto intermedio aceptable. Qué columna proteger más depende del caso: en un asistente legal, inventar es peor que callar; en un buscador interno, callar de más frustra a la gente.",
+   "Hay un caso límite que conviene prever: la pregunta con respuesta parcial. Imagina que alguien pregunta por la penalidad por entregar tarde y por el teletrabajo en la misma frase. El umbral dejará pasar los pasajes de la cláusula 7 y descartará el resto, así que el modelo recibe contexto solo para una mitad. Las instrucciones del modelo deben decirle que responda lo que el contexto respalda y diga explícitamente qué parte no encontró, en lugar de completar la otra mitad por su cuenta."
+  ]
+ },
+ "diagrams": {
+  "Costo vs. calidad": [
+   {
+    "title": "¿Activar el reranker?",
+    "caption": "El reranker se activa solo cuando la medición muestra que la mejora paga la latencia.",
+    "mermaid": "flowchart TD\n  A[\"Conjunto de preguntas con su pasaje esperado\"] --> B[\"Medir acierto top 5 sin reranker\"]\n  A --> C[\"Medir acierto top 5 con reranker\"]\n  B --> D{\"¿La mejora es relevante<br/>para este caso?\"}\n  C --> D\n  D -->|\"no\"| E[\"Seguir sin reranker\"]\n  D -->|\"sí\"| F{\"¿La latencia extra<br/>es aceptable?\"}\n  F -->|\"sí\"| G[\"Activar reranker\"]\n  F -->|\"no\"| E"
+   }
+  ],
+  "Cómo funciona": [
+   {
+    "title": "Embeddings frente a cross encoder",
+    "caption": "Mira dónde se juntan pregunta y pasaje: al final en los embeddings, al principio en el reranker.",
+    "mermaid": "flowchart LR\n  subgraph E[\"Embeddings\"]\n    P1[\"Pregunta\"] --> V1[\"Vector\"]\n    D1[\"Pasaje\"] --> V2[\"Vector precalculado\"]\n    V1 --> S1[\"Coseno\"]\n    V2 --> S1\n  end\n  subgraph R[\"Reranker\"]\n    P2[\"Pregunta + pasaje\"] --> M2[\"Modelo lee el par\"]\n    M2 --> S2[\"Puntaje\"]\n  end"
+   }
+  ],
+  "Umbral": [
+   {
+    "title": "Pregunta sin respuesta en la base",
+    "caption": "Con umbral, la pregunta de teletrabajo termina en un no honesto y el modelo no recibe basura.",
+    "mermaid": "sequenceDiagram\n  participant U as Usuario\n  participant B as Búsqueda\n  participant R as Reranker\n  participant M as Modelo\n  U->>B: ¿Cuál es la política de teletrabajo?\n  B->>R: 20 candidatos que se parecen un poco\n  R->>R: puntajes todos bajo 0,35\n  R-->>U: No lo encontré en tus documentos\n  Note over M: el modelo no se llama"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Pedir pocos candidatos",
+   "text": "El reranker solo reordena lo que recibe. Si el pasaje correcto quedó fuera de los candidatos, ningún reranker lo recupera."
+  },
+  {
+   "title": "Activar el reranker por defecto",
+   "text": "Suma latencia y costo a cada pregunta. Si la búsqueda ya ordena bien, la mejora puede ser mínima; mide antes de encenderlo."
+  },
+  {
+   "title": "Copiar un umbral de otro sistema",
+   "text": "La escala de puntajes depende del modelo. Un 0,35 que funciona con un reranker no significa nada con otro; se calibra con tus preguntas."
+  },
+  {
+   "title": "Evaluar solo preguntas con respuesta",
+   "text": "Así nunca sabrás si el sistema inventa. Incluye preguntas sin respuesta en la base, como la del teletrabajo, para calibrar el umbral."
+  },
+  {
+   "title": "Mezclar puntajes no comparables",
+   "text": "Aplicar un umbral sobre una suma de BM25 y coseno sin normalizar da resultados erráticos. Úsalo sobre el puntaje del reranker o de una sola escala."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Arma tu mini evaluación",
+   "text": "Escribe 10 preguntas sobre documentos que conozcas, cada una con el pasaje que la responde, y 3 preguntas sin respuesta. Con ese archivo ya puedes medir acierto en top 5 y probar umbrales, igual que en «evaluar.py»."
+  },
+  {
+   "title": "Mueve el umbral",
+   "text": "En «reranker.py», prueba UMBRAL con 0,10, 0,35 y 0,70 sobre tus preguntas. Cuenta cuántas veces responde cuando debía y cuántas dice que no cuando debía. Deberías ver el mismo intercambio que en la tabla de calibración."
+  },
+  {
+   "title": "Razona el puesto 25",
+   "text": "Imagina que la cláusula 7 queda en el puesto 25 y pides 20 candidatos. Explica qué etapa falla y qué cambiarías primero. La respuesta correcta apunta a la búsqueda o al número de candidatos, no al reranker."
+  }
+ ],
+ "image": {
+  "prompt": "A wide shallow funnel collecting many paper fragments from a large pile, then a careful hand-held sieve that rearranges a few of them into a neat short row on a shelf, while a thin horizontal line acts as a gate that lets only the best pieces pass and leaves the rest resting below. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un embudo reúne muchos fragmentos de papel y un tamiz con una línea de corte deja pasar solo unos pocos, ordenados."
+ }
+}

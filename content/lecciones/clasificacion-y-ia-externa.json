@@ -1,0 +1,898 @@
+{
+ "id": "clasificacion-y-ia-externa",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 62,
+    "title": "Niveles de reserva"
+   },
+   {
+    "t": 129,
+    "title": "Capacidades por espacio"
+   },
+   {
+    "t": 183,
+    "title": "Lo confidencial no sale"
+   },
+   {
+    "t": 250,
+    "title": "Ejemplo práctico"
+   },
+   {
+    "t": 331,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 355,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vas a aprender a clasificar documentos por nivel de reserva, y a usar esa clasificación para decidir qué puede llegar a una inteligencia artificial externa y qué no."
+   },
+   {
+    "t": 11.3,
+    "text": "Lo veremos paso a paso, con un caso real y código que puedes correr."
+   },
+   {
+    "t": 16.2,
+    "text": "Empecemos con un caso."
+   },
+   {
+    "t": 17.5,
+    "text": "En Nortera Logística, alguien de finanzas copia el contrato con un proveedor, Transportes Andes, con tarifas y penalizaciones, y lo pega en un chat de IA público para pedir un resumen."
+   },
+   {
+    "t": 28.7,
+    "text": "El resumen sale bien, pero el contrato ya viajó a los servidores de un tercero, y nadie decidió que eso estaba permitido."
+   },
+   {
+    "t": 36,
+    "text": "No hubo mala intención: simplemente no había una regla."
+   },
+   {
+    "t": 40.1,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 41.2,
+    "text": "Primero, los niveles de reserva."
+   },
+   {
+    "t": 43.4,
+    "text": "Segundo, las capacidades por espacio: qué se enciende y qué se apaga."
+   },
+   {
+    "t": 48,
+    "text": "Tercero, la regla de oro: lo confidencial no sale."
+   },
+   {
+    "t": 51.3,
+    "text": "Cuarto, un ejemplo práctico en Python, donde el filtro se aplica antes de llamar al modelo."
+   },
+   {
+    "t": 57.4,
+    "text": "Y al final, cómo lo resuelve Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 62.8,
+    "text": "Primer paso: ponerle a cada documento una etiqueta que diga cuánto daño haría si se filtrara."
+   },
+   {
+    "t": 67.8,
+    "text": "No es burocracia: es lo mínimo que necesita un sistema para aplicar una regla de forma automática."
+   },
+   {
+    "t": 73.9,
+    "text": "La mayoría de las organizaciones arranca con tres niveles."
+   },
+   {
+    "t": 77.4,
+    "text": "Público: lo que ya está publicado o se puede publicar, como el catálogo de servicios."
+   },
+   {
+    "t": 82.4,
+    "text": "Interno: lo que cualquier empleado puede ver, pero no debe salir, como la política de vacaciones."
+   },
+   {
+    "t": 88.1,
+    "text": "Y confidencial: lo que solo ven algunas personas, y cuya filtración tendría consecuencias legales o económicas, como el contrato con Transportes Andes."
+   },
+   {
+    "t": 97,
+    "text": "Cada nivel define qué se puede hacer con el documento."
+   },
+   {
+    "t": 100.8,
+    "text": "Tres consejos para clasificar sin volverte loco."
+   },
+   {
+    "t": 103.9,
+    "text": "Uno: pocos niveles."
+   },
+   {
+    "t": 105.1,
+    "text": "Con tres o cuatro, la gente acierta; con siete, todo termina en el del medio."
+   },
+   {
+    "t": 110.1,
+    "text": "Dos: un nivel por defecto."
+   },
+   {
+    "t": 111.8,
+    "text": "Lo que nadie clasificó se trata como interno, nunca como público."
+   },
+   {
+    "t": 116.1,
+    "text": "Y tres: clasifica quien crea el documento, porque es quien sabe qué contiene."
+   },
+   {
+    "t": 120.9,
+    "text": "Alguien de seguridad revisa solo los casos dudosos."
+   },
+   {
+    "t": 124.1,
+    "text": "Así la etiqueta existe desde el primer minuto, sin cuellos de botella."
+   },
+   {
+    "t": 129.2,
+    "text": "Segundo paso."
+   },
+   {
+    "t": 129.9,
+    "text": "La etiqueta sola no protege nada: hace falta que algo la lea y actúe."
+   },
+   {
+    "t": 133.8,
+    "text": "Además, no todos los equipos necesitan lo mismo."
+   },
+   {
+    "t": 136.6,
+    "text": "Marketing quiere buscar en la web; finanzas, probablemente no."
+   },
+   {
+    "t": 140.1,
+    "text": "Por eso las capacidades se encienden o se apagan por espacio de trabajo."
+   },
+   {
+    "t": 144.9,
+    "text": "Esta es la matriz de Nortera, con tres capacidades."
+   },
+   {
+    "t": 147.7,
+    "text": "La búsqueda en la web, que envía tu pregunta a internet."
+   },
+   {
+    "t": 150.7,
+    "text": "Los conectores, como MCP, que dejan a otras herramientas consultar la base."
+   },
+   {
+    "t": 155,
+    "text": "Y la exportación, que saca copias del documento."
+   },
+   {
+    "t": 157.6,
+    "text": "Marketing, que trabaja con material público, lo tiene todo encendido."
+   },
+   {
+    "t": 161.2,
+    "text": "Finanzas, que maneja contratos y nómina, lo tiene todo apagado."
+   },
+   {
+    "t": 165.3,
+    "text": "La regla para decidir es el mínimo necesario."
+   },
+   {
+    "t": 167.8,
+    "text": "Empieza con todo apagado, y enciende cada capacidad cuando haya un caso concreto que la justifique."
+   },
+   {
+    "t": 173.2,
+    "text": "Y ojo: la pregunta también es información."
+   },
+   {
+    "t": 175.4,
+    "text": "Buscar en la web un proveedor junto con un monto ya cuenta algo hacia afuera."
+   },
+   {
+    "t": 179.7,
+    "text": "Revisa la matriz cada vez que cambie el equipo o el caso."
+   },
+   {
+    "t": 183.8,
+    "text": "Tercer paso, y el más importante."
+   },
+   {
+    "t": 185.8,
+    "text": "Cuando un asistente de IA responde, busca fragmentos en tus documentos y los manda al modelo junto con la pregunta."
+   },
+   {
+    "t": 192.8,
+    "text": "Si el modelo es externo, esos fragmentos salen."
+   },
+   {
+    "t": 195.7,
+    "text": "Por eso la decisión se toma en cada consulta."
+   },
+   {
+    "t": 199.1,
+    "text": "Veámoslo en el flujo."
+   },
+   {
+    "t": 200.3,
+    "text": "Una analista pregunta cuánto le pagamos a Transportes Andes el último trimestre."
+   },
+   {
+    "t": 205,
+    "text": "La búsqueda trae cinco fragmentos relevantes: dos del contrato, que es confidencial, y tres de la política de compras, que es interna."
+   },
+   {
+    "t": 213.6,
+    "text": "Antes de llamar a ningún modelo, cada fragmento pasa por un filtro que lee su etiqueta."
+   },
+   {
+    "t": 218.6,
+    "text": "Lo público y lo interno pueden ir a la IA externa, si tu política lo permite."
+   },
+   {
+    "t": 223.1,
+    "text": "Lo confidencial tiene dos caminos: un modelo propio, que corre dentro de tu infraestructura, o ninguna IA."
+   },
+   {
+    "t": 229.2,
+    "text": "Entonces el asistente avisa que hay información que no consultó."
+   },
+   {
+    "t": 233.6,
+    "text": "Fíjate en dónde vive el filtro."
+   },
+   {
+    "t": 235.4,
+    "text": "Si depende de que la persona recuerde no pegar el contrato, va a fallar el día que tenga prisa."
+   },
+   {
+    "t": 240.8,
+    "text": "Si lo aplica el servidor, nadie puede saltárselo."
+   },
+   {
+    "t": 243.6,
+    "text": "Una regla que depende de la memoria de la gente es una recomendación."
+   },
+   {
+    "t": 247.5,
+    "text": "Una regla que aplica el sistema es un control."
+   },
+   {
+    "t": 250.8,
+    "text": "Pasemos al código."
+   },
+   {
+    "t": 252,
+    "text": "Vamos a escribir la regla en Python, como datos y no como texto en un PDF."
+   },
+   {
+    "t": 256.7,
+    "text": "Un diccionario dice qué niveles puede recibir cada destino: la IA externa, público e interno; el modelo propio, también lo confidencial."
+   },
+   {
+    "t": 265.4,
+    "text": "Y la función permitido responde una sola pregunta."
+   },
+   {
+    "t": 268.6,
+    "text": "Fíjate en la línea nueve: si llega un nivel o un destino que la política no conoce, la respuesta es no."
+   },
+   {
+    "t": 275.2,
+    "text": "Ante la duda, se cierra la puerta."
+   },
+   {
+    "t": 278.3,
+    "text": "Ahora el filtro."
+   },
+   {
+    "t": 279.2,
+    "text": "La función recibe los fragmentos que trajo la búsqueda, cada uno con su documento y su nivel, y el destino al que los vamos a mandar."
+   },
+   {
+    "t": 286.7,
+    "text": "Los que pasan van al contexto del modelo."
+   },
+   {
+    "t": 289.1,
+    "text": "Los que no, se apartan, y guardamos de qué documento eran, para avisarle a la persona."
+   },
+   {
+    "t": 293.9,
+    "text": "Y se llama siempre justo antes de armar el prompt."
+   },
+   {
+    "t": 297.6,
+    "text": "Lo probamos con el caso de Nortera: dos fragmentos del contrato, que es confidencial, y uno de la política de compras, que es interna."
+   },
+   {
+    "t": 305.1,
+    "text": "Y pedimos el contexto para los dos destinos posibles, uno detrás del otro."
+   },
+   {
+    "t": 310.2,
+    "text": "Este es el resultado."
+   },
+   {
+    "t": 311.5,
+    "text": "Hacia la IA externa sale un solo fragmento, el de la política."
+   },
+   {
+    "t": 315.4,
+    "text": "El contrato queda retenido, y con esa lista el asistente puede ser honesto: encontré información en un documento confidencial que no puedo usar con este modelo."
+   },
+   {
+    "t": 325.2,
+    "text": "Hacia el modelo propio pasan los tres."
+   },
+   {
+    "t": 327.6,
+    "text": "La diferencia la decide la política, no la persona."
+   },
+   {
+    "t": 331.4,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 333.2,
+    "text": "En Doctiling clasificas las bases y cada documento según su nivel de reserva, y enciendes o apagas la web, MCP y la exportación."
+   },
+   {
+    "t": 342.2,
+    "text": "Lo restringido no se publica, no se exporta, no sale por MCP ni llega a una IA externa, y eso lo impide el servidor, no la buena voluntad."
+   },
+   {
+    "t": 351.8,
+    "text": "Tú decides qué llega a una IA externa."
+   },
+   {
+    "t": 355.2,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 357.4,
+    "text": "¿Qué permite la clasificación por nivel de reserva?"
+   },
+   {
+    "t": 360.4,
+    "text": "¿Ordenar alfabéticamente, decidir qué documentos pueden ir a una IA externa, o comprimir archivos?"
+   },
+   {
+    "t": 366.2,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 368.2,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 369.9,
+    "text": "La clasificación convierte la política de datos en una regla que el sistema aplica, en cada consulta, sin depender de la memoria de nadie."
+   },
+   {
+    "t": 378.7,
+    "text": "En resumen."
+   },
+   {
+    "t": 379.4,
+    "text": "Cada documento lleva un nivel de reserva: público, interno o confidencial."
+   },
+   {
+    "t": 384.4,
+    "text": "Cada espacio enciende solo las capacidades que su caso necesita."
+   },
+   {
+    "t": 388.8,
+    "text": "El servidor filtra por nivel en cada consulta."
+   },
+   {
+    "t": 392,
+    "text": "Y lo confidencial va a un modelo propio, o a ninguna IA externa."
+   },
+   {
+    "t": 397.3,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 398.8,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: auditoría, quién vio qué y cuándo."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 11,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 21,
+    "title": "Un documento reservado"
+   },
+   {
+    "t": 37,
+    "title": "Cuatro niveles"
+   },
+   {
+    "t": 52,
+    "title": "Ahora es Confidencial"
+   },
+   {
+    "t": 63,
+    "title": "Tú decides qué sale"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de clasificar documentos y decidir qué llega a una IA externa."
+   },
+   {
+    "t": 7.4,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 11.4,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 16.4,
+    "text": "Entre sus documentos hay uno delicado: el acuerdo de tarifas confidencial."
+   },
+   {
+    "t": 21.5,
+    "text": "Lo abrimos: el acuerdo de tarifas dos mil veintisiete con Transportes Andinos, con la tarifa por tonelada y el recargo nocturno de cada ruta."
+   },
+   {
+    "t": 30.8,
+    "text": "Al final lo dice: estas tarifas son reservadas."
+   },
+   {
+    "t": 33.8,
+    "text": "Pero arriba, el botón de clasificación marca Interno."
+   },
+   {
+    "t": 37.8,
+    "text": "Al pulsarlo aparecen los niveles: Público, Interno, Confidencial y Restringido."
+   },
+   {
+    "t": 44.1,
+    "text": "La última opción, Heredar, toma el nivel de la base, que aquí es Interno."
+   },
+   {
+    "t": 49.9,
+    "text": "Elegimos Confidencial."
+   },
+   {
+    "t": 52.2,
+    "text": "El botón cambia a Confidencial, resaltado, y abajo aparece el aviso: clasificación actualizada."
+   },
+   {
+    "t": 58.5,
+    "text": "El documento sigue igual; lo que cambió es su nivel de reserva."
+   },
+   {
+    "t": 63.1,
+    "text": "Cada documento lleva el suyo."
+   },
+   {
+    "t": 65.2,
+    "text": "Y en el nivel más alto, lo restringido no se publica, no se exporta, no sale por MCP ni llega a una IA externa: lo impide el servidor, no la buena voluntad."
+   },
+   {
+    "t": 76.8,
+    "text": "Así se decide qué llega a una IA externa: en Doctiling enciendes o apagas la web, MCP y la exportación, y clasificas cada documento según su nivel de reserva."
+   },
+   {
+    "t": 89.2,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "Cada vez que un documento llega a una inteligencia artificial externa, su contenido sale de tu organización. Si nadie decidió antes qué puede salir y qué no, la decisión la toma, sin saberlo, la persona que pega el texto en un chat.",
+  "En esta lección aprendes a clasificar documentos por nivel de reserva, a encender o apagar capacidades por espacio de trabajo y a usar esa clasificación para filtrar, en el servidor y antes de llamar al modelo, qué fragmentos pueden llegar a una IA externa. Lo verás con un caso de Nortera Logística y código en Python."
+ ],
+ "image": {
+  "src": "/img/lecciones/clasificacion-y-ia-externa.webp",
+  "alt": "Documentos en una cinta pasan por una compuerta que deja salir por la ventana los de pestaña clara y desvía a una bóveda interna los de pestaña roja."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 16,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«Resúmeme este contrato»",
+     "text": "Cada documento que entra en un prompt a un proveedor externo sale de tu empresa. Sin una regla, lo decide quien tenga prisa.",
+     "example": "Contratos con tarifas, nóminas, datos de clientes, incidentes de seguridad."
+    }
+   ],
+   "text": [
+    "En Nortera Logística, alguien de finanzas copia el contrato con un proveedor, Transportes Andes, con sus tarifas y penalizaciones, y lo pega en un chat de IA público para pedir un resumen. El resumen sale bien, pero el contrato ya viajó a los servidores de un tercero, y nadie decidió que eso estaba permitido.",
+    "No hubo mala intención: simplemente no existía una regla. Para crearla hacen falta cuatro piezas: niveles de reserva, capacidades definidas por espacio, la regla de que lo confidencial no sale y un filtro que se aplique antes de llamar al modelo."
+   ]
+  },
+  {
+   "title": "Niveles de reserva",
+   "t": 62,
+   "intro": "Una etiqueta por documento: cuánto daño haría si saliera.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Tres niveles en Nortera Logística",
+     "cols": [
+      "Nivel",
+      "Ejemplo",
+      "¿Quién lo ve?",
+      "¿A una IA externa?"
+     ],
+     "rows": [
+      [
+       "Público",
+       "Catálogo de servicios",
+       "Cualquiera",
+       "Sí"
+      ],
+      [
+       "Interno",
+       "Política de vacaciones",
+       "Todo el personal",
+       "Si la política lo permite"
+      ],
+      [
+       "Confidencial",
+       "Contrato Transportes Andes",
+       "Finanzas y legal",
+       "No"
+      ]
+     ],
+     "caption": "Cada nivel define qué se puede hacer con el documento."
+    },
+    {
+     "type": "points",
+     "title": "Clasificar sin fricción",
+     "items": [
+      {
+       "k": "Pocos niveles",
+       "v": "con tres o cuatro la gente acierta; con siete, todo cae en el del medio."
+      },
+      {
+       "k": "Un nivel por defecto",
+       "v": "lo que nadie clasificó se trata como interno, nunca como público."
+      },
+      {
+       "k": "Clasifica quien lo crea",
+       "v": "sabe qué contiene; seguridad revisa los casos dudosos."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "¿Qué nivel le pongo a este documento?",
+     "caption": "Si nadie lo clasifica, cae en interno, nunca en público.",
+     "code": "flowchart TD\nA[\"Documento nuevo\"] --> B{\"¿Ya está publicado o se puede publicar?\"}\nB -->|\"sí\"| P[\"Público\"]\nB -->|\"no\"| C{\"¿Su filtración tendría consecuencias legales o económicas?\"}\nC -->|\"sí\"| F[\"Confidencial\"]\nC -->|\"no\"| I[\"Interno\"]\nB -->|\"nadie lo clasificó\"| I"
+    }
+   ],
+   "text": [
+    "El primer paso es ponerle a cada documento una etiqueta que diga cuánto daño haría si se filtrara. No es burocracia: es lo mínimo que necesita un sistema para aplicar una regla de forma automática.",
+    "La mayoría de las organizaciones arranca con tres niveles. Público es lo que ya está publicado o se puede publicar, como el catálogo de servicios. Interno es lo que cualquier empleado puede ver pero no debe salir, como la política de vacaciones. Confidencial es lo que solo ven algunas personas y cuya filtración tendría consecuencias legales o económicas, como el contrato con Transportes Andes. Cada nivel define qué se puede hacer con el documento.",
+    "Tres consejos ayudan a clasificar sin complicarse. Usa pocos niveles: con tres o cuatro la gente acierta; con siete, todo termina en el del medio. Define un nivel por defecto: lo que nadie clasificó se trata como interno, nunca como público. Y deja que clasifique quien crea el documento, porque es quien sabe qué contiene; alguien de seguridad revisa solo los casos dudosos. Así la etiqueta existe desde el primer minuto, sin cuellos de botella.",
+    "Clasificar con un ejemplo concreto ayuda. Una tabla de tarifas de Transportes Andes: ¿qué pasaría si la viera un competidor? Podría ofrecer un precio apenas menor y quitarle el proveedor a Nortera, y eso es daño económico, así que es confidencial. Un manual de uso de montacargas: su filtración no perjudica a nadie, pero tampoco hay por qué publicarlo, así que es interno. La pregunta útil no es si el documento parece importante, sino qué consecuencia concreta tendría que saliera de la empresa."
+   ]
+  },
+  {
+   "title": "Capacidades por espacio",
+   "t": 129,
+   "intro": "Web, conectores y exportación: cada espacio activa solo lo que su caso necesita.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Capacidades por espacio",
+     "cols": [
+      "Espacio",
+      "Web",
+      "Conectores (MCP)",
+      "Exportar"
+     ],
+     "rows": [
+      [
+       "Marketing",
+       "Encendida",
+       "Encendidos",
+       "Encendida"
+      ],
+      [
+       "Operaciones",
+       "Apagada",
+       "Encendidos",
+       "Encendida"
+      ],
+      [
+       "Finanzas",
+       "Apagada",
+       "Apagados",
+       "Apagada"
+      ]
+     ],
+     "caption": "Cada capacidad encendida es una puerta por donde la información puede salir."
+    },
+    {
+     "type": "points",
+     "title": "El mínimo necesario",
+     "items": [
+      {
+       "k": "Empieza apagado",
+       "v": "enciende cada capacidad cuando un caso concreto la justifique."
+      },
+      {
+       "k": "La pregunta también sale",
+       "v": "una búsqueda web con proveedor y monto ya cuenta algo hacia afuera."
+      },
+      {
+       "k": "Revisa la matriz",
+       "v": "cuando cambia el equipo o el caso, cambia lo encendido."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "¿Enciendo esta capacidad en el espacio?",
+     "caption": "Todo empieza apagado y se enciende solo con un caso concreto.",
+     "code": "flowchart TD\nA[\"Capacidad apagada<br/>web, MCP o exportar\"] --> B{\"¿Hay un caso concreto que la necesite?\"}\nB -->|\"no\"| Z[\"Sigue apagada\"]\nB -->|\"sí\"| C{\"¿El espacio guarda confidencial?\"}\nC -->|\"sí\"| D{\"¿Las preguntas o datos revelarían algo al salir?\"}\nD -->|\"sí\"| Z\nD -->|\"no\"| E[\"Encender y revisar al cambiar el equipo\"]\nC -->|\"no\"| E"
+    }
+   ],
+   "text": [
+    "La etiqueta sola no protege nada: hace falta que algo la lea y actúe. Además, no todos los equipos necesitan lo mismo. Marketing quiere buscar en la web; finanzas, probablemente no. Por eso las capacidades se encienden o se apagan por espacio de trabajo.",
+    "La matriz de Nortera tiene tres capacidades. La búsqueda en la web, que envía tu pregunta a internet. Los conectores, como MCP, que dejan a otras herramientas consultar la base. Y la exportación, que saca copias del documento. Marketing, que trabaja con material público, lo tiene todo encendido. Finanzas, que maneja contratos y nómina, lo tiene todo apagado.",
+    "La regla para decidir es el mínimo necesario: empieza con todo apagado y enciende cada capacidad cuando haya un caso concreto que la justifique. Ten en cuenta que la pregunta también es información: buscar en la web un proveedor junto con un monto ya cuenta algo hacia afuera. Revisa la matriz cada vez que cambie el equipo o el caso.",
+    "La frase de que la pregunta también sale merece un ejemplo. Si en el espacio de finanzas alguien pregunta «¿es razonable pagarle a Transportes Andes este monto por caja?» y la web está encendida, el agente podría buscar en internet una consulta que combina el nombre del proveedor y la cifra. Esa búsqueda ya revela a un tercero la relación comercial y el precio, aunque ningún documento haya salido. Por eso finanzas tiene la web apagada: no por desconfiar del buscador, sino porque la pregunta misma contiene información confidencial."
+   ]
+  },
+  {
+   "title": "Lo confidencial no sale",
+   "t": 183,
+   "intro": "El filtro va entre la búsqueda y el modelo, y se aplica en cada consulta.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "El filtro decide el destino",
+     "caption": "Para lo sensible: un modelo propio, o ninguna IA externa.",
+     "mermaid": "flowchart LR\n  n0([\"Pregunta<br/>«¿Cuánto pagamos a Transportes Andes?»\"])\n  n1[(\"Búsqueda<br/>2 del contrato, 3 de la política\")]\n  n2[\"Filtro por nivel<br/>lee la etiqueta de cada fragmento\"]\n  n3(\"IA externa<br/>solo público e interno\")\n  n4(\"Modelo propio<br/>confidencial, dentro de casa\")\n  n0 --> n1\n  n1 --> n2\n  n2 -->|\"público · interno\"| n3\n  n2 -->|\"confidencial\"| n4",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "«¿Cuánto pagamos a Transportes Andes?»"
+      },
+      {
+       "label": "Búsqueda",
+       "sub": "2 del contrato, 3 de la política"
+      },
+      {
+       "label": "Filtro por nivel",
+       "sub": "lee la etiqueta de cada fragmento"
+      },
+      {
+       "label": "IA externa",
+       "sub": "solo público e interno"
+      },
+      {
+       "label": "Modelo propio",
+       "sub": "confidencial, dentro de casa"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Búsqueda",
+       "label": ""
+      },
+      {
+       "from": "Búsqueda",
+       "to": "Filtro por nivel",
+       "label": ""
+      },
+      {
+       "from": "Filtro por nivel",
+       "to": "IA externa",
+       "label": "público · interno"
+      },
+      {
+       "from": "Filtro por nivel",
+       "to": "Modelo propio",
+       "label": "confidencial"
+      }
+     ]
+    },
+    {
+     "type": "compare",
+     "title": "¿Quién aplica la regla?",
+     "left": {
+      "title": "La persona",
+      "items": [
+       "Una política en un PDF",
+       "Alguien con prisa pega el contrato",
+       "Nadie se entera"
+      ]
+     },
+     "right": {
+      "title": "El servidor",
+      "items": [
+       "La etiqueta viaja con cada fragmento",
+       "El filtro corre en cada consulta",
+       "Nadie puede saltárselo"
+      ]
+     },
+     "win": "right",
+     "verdict": "Una recomendación no es un control."
+    },
+    {
+     "type": "mermaid",
+     "title": "La consulta de la analista, paso a paso",
+     "caption": "El contrato nunca llega a la IA externa y la analista sabe que quedó fuera.",
+     "code": "sequenceDiagram\nparticipant U as Analista\nparticipant S as Servidor\nparticipant B as Búsqueda\nparticipant X as IA externa\nU->>S: cuánto pagamos a Transportes Andes\nS->>B: busca fragmentos relevantes\nB-->>S: 2 del contrato y 3 de la política\nS->>S: filtro por nivel retiene lo confidencial\nS->>X: pregunta más 3 fragmentos internos\nX-->>S: respuesta con citas de la política\nS-->>U: respuesta y aviso de documento no consultado"
+    }
+   ],
+   "text": [
+    "Cuando un asistente de IA responde, busca fragmentos en tus documentos y los manda al modelo junto con la pregunta. Si el modelo es externo, esos fragmentos salen. Por eso la decisión se toma en cada consulta.",
+    "Una analista pregunta cuánto le pagaron a Transportes Andes el último trimestre. La búsqueda trae cinco fragmentos relevantes: dos del contrato, que es confidencial, y tres de la política de compras, que es interna. Antes de llamar a ningún modelo, cada fragmento pasa por un filtro que lee su etiqueta. Lo público y lo interno pueden ir a la IA externa, si tu política lo permite. Lo confidencial tiene dos caminos: un modelo propio, que corre dentro de tu infraestructura, o ninguna IA. En ese caso, el asistente avisa que hay información que no consultó.",
+    "Lo decisivo es dónde vive el filtro. Si depende de que la persona recuerde no pegar el contrato, fallará el día que tenga prisa. Si lo aplica el servidor, nadie puede saltárselo. Una regla que depende de la memoria de la gente es una recomendación; una regla que aplica el sistema es un control.",
+    "Fíjate en el aviso que da el asistente cuando retiene fragmentos. Sin él, la analista recibiría una respuesta basada solo en la política de compras y podría pensar que el contrato no dice nada sobre el monto. Con el aviso sabe que hay información relevante en un documento confidencial que este modelo no consultó, y puede pedirla por el camino correcto o usar un modelo propio. Ser honesto sobre lo que no se usó es parte del control, porque evita decisiones tomadas sobre respuestas incompletas."
+   ]
+  },
+  {
+   "title": "Ejemplo práctico",
+   "t": 250,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "La política como datos",
+     "lang": "python",
+     "file": "politica.py",
+     "code": "# politica.py: la regla como datos, no como un PDF\nPOLITICA = {\n    \"ia_externa\":    {\"publico\", \"interno\"},\n    \"modelo_propio\": {\"publico\", \"interno\", \"confidencial\"},\n}\n\ndef permitido(nivel, destino):\n    # nivel o destino desconocido: no pasa (falla cerrado)\n    return nivel in POLITICA.get(destino, set())",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "El filtro, antes del prompt",
+     "lang": "python",
+     "file": "filtro.py",
+     "code": "from politica import permitido\n\ndef preparar_contexto(fragmentos, destino):\n    enviar, retenidos = [], []\n    for f in fragmentos:\n        if permitido(f[\"nivel\"], destino):\n            enviar.append(f)\n        else:\n            retenidos.append(f[\"doc\"])\n    return enviar, sorted(set(retenidos))",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Probar con el caso de Nortera",
+     "lang": "python",
+     "file": "demo.py",
+     "code": "from filtro import preparar_contexto\n\nfragmentos = [\n    {\"doc\": \"Contrato Transportes Andes\", \"nivel\": \"confidencial\"},\n    {\"doc\": \"Contrato Transportes Andes\", \"nivel\": \"confidencial\"},\n    {\"doc\": \"Política de compras\", \"nivel\": \"interno\"},\n]\nfor destino in (\"ia_externa\", \"modelo_propio\"):\n    enviar, retenidos = preparar_contexto(fragmentos, destino)\n    print(destino, len(enviar), \"al modelo · retenidos:\", retenidos)",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Resultado",
+     "lines": [
+      "$ python3 demo.py",
+      "ia_externa 1 al modelo · retenidos: ['Contrato Transportes Andes']",
+      "modelo_propio 3 al modelo · retenidos: []"
+     ],
+     "caption": "El contrato nunca llega a la IA externa."
+    }
+   ],
+   "text": [
+    "La regla se escribe en Python como datos, no como texto en un PDF. Un diccionario dice qué niveles puede recibir cada destino: la IA externa, público e interno; el modelo propio, también lo confidencial. La función «permitido» responde una sola pregunta, y en su línea nueve, si llega un nivel o un destino que la política no conoce, la respuesta es no. Ante la duda, se cierra la puerta.",
+    "El filtro es otra función. Recibe los fragmentos que trajo la búsqueda, cada uno con su documento y su nivel, y el destino al que se van a mandar. Los que pasan van al contexto del modelo; los que no se apartan, y se guarda de qué documento eran para avisarle a la persona. Se llama siempre justo antes de armar el prompt.",
+    "La prueba usa el caso de Nortera: dos fragmentos del contrato, confidencial, y uno de la política de compras, interna, y se pide el contexto para los dos destinos. Hacia la IA externa sale un solo fragmento, el de la política; el contrato queda retenido, y con esa lista el asistente puede ser honesto: encontró información en un documento confidencial que no puede usar con este modelo. Hacia el modelo propio pasan los tres. La diferencia la decide la política, no la persona.",
+    "El principio de fallar cerrado se ve con un error típico. Alguien crea un documento y lo etiqueta como «reservado», un nivel que la política no conoce. Con una regla que solo bloquea lo confidencial, ese documento pasaría a la IA externa porque no coincide con nada prohibido. Con «permitido», el nivel desconocido no está en ningún conjunto y la respuesta es no. Lo mismo ocurre si alguien escribe mal el destino. El error se nota como un fragmento retenido de más, que es molesto, en lugar de un contrato enviado afuera, que es grave.",
+    "Tener la política como datos también facilita cambiarla. Si mañana Nortera decide que lo interno no debe ir a ninguna IA externa, basta con quitar «interno» del conjunto de «ia_externa». No hay que buscar condiciones repartidas por el código ni actualizar un PDF que nadie relee: el filtro aplica la regla nueva en la siguiente consulta. Y como la política es un archivo, cada cambio queda en el historial con quién lo hizo y cuándo."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 378,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Un nivel de reserva por documento: público, interno, confidencial",
+      "Web, conectores y exportación: encendidos solo donde hacen falta",
+      "El filtro va entre la búsqueda y el modelo, y lo aplica el servidor",
+      "Lo confidencial: un modelo propio o ninguna IA externa"
+     ]
+    }
+   ],
+   "text": [
+    "Cada documento lleva un nivel de reserva: público, interno o confidencial. Cada espacio enciende solo las capacidades que su caso necesita. El servidor filtra por nivel en cada consulta, y lo confidencial va a un modelo propio o no llega a ninguna IA externa."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Política solo en un PDF",
+   "text": "Escribir la regla en un documento y esperar que la gente la recuerde. Una regla que no aplica el servidor es una recomendación."
+  },
+  {
+   "title": "Fallar abierto",
+   "text": "Bloquear solo lo confidencial y dejar pasar todo lo demás. Un nivel mal escrito o desconocido terminaría en la IA externa; lo correcto es permitir solo lo que la política nombra."
+  },
+  {
+   "title": "Demasiados niveles",
+   "text": "Con siete categorías la gente duda y todo cae en el nivel del medio. Tres o cuatro bien definidos funcionan mejor."
+  },
+  {
+   "title": "Olvidar que la pregunta sale",
+   "text": "Apagar la exportación pero dejar la web encendida en finanzas. Una búsqueda con proveedor y monto ya cuenta algo hacia afuera."
+  },
+  {
+   "title": "Retener sin avisar",
+   "text": "Quitar fragmentos confidenciales en silencio produce respuestas incompletas que parecen completas. Di qué documentos no se consultaron."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Ejecuta la demo y cambia la política",
+   "text": "Corre «demo.py» y luego quita «interno» del conjunto de «ia_externa» en «politica.py». Al repetir, hacia la IA externa deberían salir cero fragmentos y la lista de retenidos debería incluir la política de compras."
+  },
+  {
+   "title": "Prueba un nivel desconocido",
+   "text": "Agrega a la lista de fragmentos uno con nivel «reservado» y otro con destino mal escrito, por ejemplo «ia_extrena». Comprueba que en ambos casos el fragmento queda retenido: así se ve el principio de fallar cerrado."
+  },
+  {
+   "title": "Clasifica tus documentos",
+   "text": "Toma diez documentos reales de tu trabajo y clasifícalos con el árbol de decisión en público, interno o confidencial. Para cada confidencial, escribe en una frase qué consecuencia tendría su filtración; si no puedes escribirla, probablemente es interno."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 11,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. Entre sus documentos hay uno delicado: el acuerdo de tarifas confidencial."
+  },
+  {
+   "t": 21,
+   "title": "Un documento reservado",
+   "text": "Lo abrimos: el acuerdo de tarifas dos mil veintisiete con Transportes Andinos, con la tarifa por tonelada y el recargo nocturno de cada ruta. Al final lo dice: estas tarifas son reservadas. Pero arriba, el botón de clasificación marca Interno."
+  },
+  {
+   "t": 37,
+   "title": "Cuatro niveles",
+   "text": "Al pulsarlo aparecen los niveles: Público, Interno, Confidencial y Restringido. La última opción, Heredar, toma el nivel de la base, que aquí es Interno. Elegimos Confidencial."
+  },
+  {
+   "t": 52,
+   "title": "Ahora es Confidencial",
+   "text": "El botón cambia a Confidencial, resaltado, y abajo aparece el aviso: clasificación actualizada. El documento sigue igual; lo que cambió es su nivel de reserva."
+  },
+  {
+   "t": 63,
+   "title": "Tú decides qué sale",
+   "text": "Cada documento lleva el suyo. Y en el nivel más alto, lo restringido no se publica, no se exporta, no sale por MCP ni llega a una IA externa: lo impide el servidor, no la buena voluntad."
+  }
+ ]
+}

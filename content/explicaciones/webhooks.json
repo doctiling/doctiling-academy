@@ -1,0 +1,117 @@
+{
+ "id": "webhooks",
+ "intro": [
+  "Un agente de inteligencia artificial a menudo necesita avisar a otros sistemas cuando pasa algo. Los webhooks son la forma más directa de hacerlo, pero recibirlos exige cuidado: tu dirección es pública y cualquiera en internet puede intentar engañarte.",
+  "En esta lección verás el webhook saliente, la firma que permite saber quién te habla, la idempotencia para procesar cada evento una sola vez y el riesgo de SSRF, con código real en Python para firmar, verificar y procesar eventos."
+ ],
+ "sections": {
+  "El problema": [
+   "En Nortera Logística, un agente revisa el inventario cada lunes y arma el pedido semanal de cajas, pero ese pedido tiene que llegar al sistema de compras. El sistema podría preguntar cada cinco minutos si hay algo nuevo; es mucho más eficiente que el agente le avise justo cuando el pedido está listo. Eso es un webhook.",
+   "Hacerlo bien implica cuatro piezas: el webhook saliente, con el que el agente envía datos; la firma del webhook entrante, para saber quién te habla; la idempotencia, porque los avisos se repiten; y la defensa frente a SSRF, un riesgo poco conocido."
+  ],
+  "Webhook saliente": [
+   "Un webhook saliente es la forma más simple de que un agente actúe fuera de su base de conocimiento: no necesita conocer el sistema de destino por dentro, solo una dirección y el formato del mensaje.",
+   "El recorrido es el siguiente. Una tarea programada despierta al agente el lunes a las seis; el agente lee el inventario, calcula cuántas cajas faltan y arma el pedido. Luego usa una herramienta webhook que hace un POST por HTTPS al sistema de compras con el pedido en JSON. El sistema de compras no sabe nada del agente: solo recibe un mensaje con un formato acordado y responde con un código 200 si lo aceptó.",
+   "El mensaje tiene tres elementos. Un identificador único del evento, que servirá para no procesarlo dos veces. Un tipo, que dice qué pasó. Y los datos: la referencia del pedido y la cantidad de cajas. Un buen evento es pequeño y se explica solo."
+  ],
+  "Firma": [
+   "Este es el paso más importante. Del lado de quien recibe el webhook, la dirección es pública, y cualquiera que la conozca puede enviar un JSON que diga «pago aprobado». Si le crees sin verificar, regalas el servicio.",
+   "La solución es un secreto compartido. El emisor legítimo y tú conocen una clave que nunca viaja en el mensaje. Con ella, el emisor calcula una firma HMAC con SHA256 sobre el contenido. Quien no conoce el secreto no puede producir una firma válida, aunque copie el formato exacto.",
+   "El lado que firma sigue la convención de Standard Webhooks, una especificación abierta. Se firman el identificador, la marca de tiempo y el cuerpo, unidos por puntos, y el resultado va en base64 con el prefijo de versión v1. El lado que recibe primero descarta los mensajes de hace más de cinco minutos, para que nadie reenvíe uno viejo que capturó. Luego recalcula la firma con su copia del secreto y la compara con «compare_digest», que tarda lo mismo acierte o falle, para que no se pueda adivinar la firma midiendo tiempos. Se firma el cuerpo tal como llegó, en bytes, antes de convertirlo a JSON.",
+   "En la prueba, con el mensaje original la verificación da verdadero. Si alguien cambia 40 cajas por 400, da falso. Y si alguien intenta firmar con un secreto adivinado, también da falso. Cuando da falso, respondes con un error y no haces nada más."
+  ],
+  "Idempotencia": [
+   "Las redes fallan. Si el emisor no recibe tu respuesta a tiempo, vuelve a enviar el mismo evento, a veces varias veces. Eso es normal; el problema es que tu sistema cree el pedido dos veces o active dos meses de plan por un solo pago.",
+   "La técnica que lo evita se llama idempotencia y se apoya en el identificador del evento. Guardas cada identificador en una tabla con clave primaria; si el insert no inserta nada, el evento ya se procesó y respondes que todo está bien sin repetir el efecto. Lo clave está en la línea siete del código: registrar el evento y crear el pedido van en la misma transacción, todo o nada.",
+   "Al llamar dos veces con el mismo evento, la primera respuesta dice «procesado» y la segunda «repetido», y en la tabla de pedidos hay exactamente uno. Dos consejos más: responde rápido, con un 200, y deja el trabajo pesado para después. Y si eres tú quien envía, reintenta con esperas cada vez más largas, no en un bucle sin pausa."
+  ],
+  "SSRF": [
+   "Es el riesgo que más se olvida. Cuando dejas que el usuario escriba la URL de un webhook, tu servidor va a llamar a donde el usuario diga, y tu servidor tiene acceso a lugares que el usuario no debería ver.",
+   "Lo esperado es que la URL apunte a un servicio externo. Lo peligroso es que apunte a la red interna: a localhost, a una base de datos privada o a la dirección de metadatos de la nube, 169.254, que en muchos proveedores entrega credenciales. A eso se le llama falsificación de peticiones del lado del servidor, o SSRF.",
+   "La defensa empieza validando. Solo aceptas HTTPS, resuelves el nombre a sus direcciones IP y rechazas cualquiera que no sea pública: loopback, redes privadas, link local. La librería estándar de Python ya sabe clasificarlas con «is_global».",
+   "Pero validar no basta. Un atacante puede hacer que el nombre resuelva a una dirección pública al validar y a una privada al llamar, así que debes conectarte a la misma dirección que validaste. Una redirección puede llevar a la red interna, así que cada salto se vuelve a validar y las cabeceras secretas no viajan al nuevo destino. Y toda llamada tiene un tiempo límite."
+  ],
+  "En resumen": [
+   "Un webhook saliente es un POST con un JSON pequeño a una URL acordada. Quien recibe verifica la firma HMAC antes de creer y descarta lo viejo. Cada evento se procesa una sola vez gracias a su identificador. Y si el usuario elige la URL: solo HTTPS, nada de redes internas, redirecciones con cuidado y tiempo límite."
+  ]
+ },
+ "deepen": {
+  "Webhook saliente": [
+   "Del lado del emisor también hay decisiones de diseño. El evento debe llevar lo justo para que el receptor actúe sin pedir más datos, pero nada que no necesite: si el sistema de compras solo usa la referencia, las cajas y la bodega, no tiene sentido incluir el inventario completo. Un detalle útil es el campo «tipo» con un nombre en forma de sustantivo y verbo, como «pedido.creado». Así, cuando más adelante aparezca «pedido.cancelado», el receptor puede enrutar cada tipo a su manejador sin cambiar la URL ni el formato general del mensaje."
+  ],
+  "Firma": [
+   "Recorre la verificación con el ejemplo de la prueba. Llega un POST con las cabeceras «webhook-id» igual a evt_0193, una marca de tiempo y una firma. El receptor primero mira la hora: si el mensaje tiene más de 5 minutos, lo descarta sin calcular nada. Luego toma el cuerpo en bytes, tal como llegó, y calcula su propia firma uniendo identificador, marca de tiempo y cuerpo. Si alguien cambió 40 por 400, un solo carácter distinto produce un HMAC completamente diferente, y la comparación falla. Solo cuando coincide se convierte el cuerpo a JSON y se procesa.",
+   "El motivo de aceptar varias firmas separadas por espacios es la rotación del secreto. Cuando cambias la clave, durante un tiempo el emisor firma con la vieja y con la nueva, y el receptor acepta cualquiera de las dos. Así puedes reemplazar un secreto filtrado sin cortar el servicio. Por la misma razón, el secreto debe vivir en la configuración del servidor, nunca en el código ni en el repositorio."
+  ],
+  "Idempotencia": [
+   "El orden de las operaciones importa más de lo que parece. Si primero creas el pedido y después registras el evento, una caída entre los dos pasos deja un pedido creado sin registro, y el reintento lo crea otra vez. Si primero registras el evento y luego falla la creación del pedido, el reintento verá el evento como repetido y el pedido nunca existirá. Por eso ambas cosas van en una sola transacción: o quedan las dos, o ninguna, y el reintento encuentra el sistema en un estado coherente.",
+   "Responder rápido tiene una razón concreta: el emisor suele esperar la respuesta pocos segundos y, si no llega, reintenta. Si tu receptor tarda porque genera un informe o llama a otro servicio antes de responder, provocas tú mismo los duplicados. El patrón habitual es verificar la firma, registrar el evento, encolar el trabajo y responder 200; el trabajo pesado corre después, fuera de la petición."
+  ],
+  "SSRF": [
+   "Un ejemplo de por qué no basta mirar el texto de la URL. Un usuario registra como destino https://compras.nortera.example y la validación lo resuelve a una dirección pública. Pero el atacante controla el DNS de su propio dominio: puede responder primero con una IP pública y, segundos después, con 169.254.169.254. Si tu código valida con una resolución y conecta con otra, la segunda llega a la red interna. Por eso la conexión debe hacerse a la dirección exacta que validaste, no al nombre."
+  ]
+ },
+ "diagrams": {
+  "Firma": [
+   {
+    "title": "Qué hace el receptor con cada webhook",
+    "caption": "Mira que el JSON solo se interpreta al final, cuando la hora y la firma ya pasaron.",
+    "mermaid": "flowchart TD\nA[\"Llega un POST a /webhooks/pagos\"] --> B{\"¿Marca de tiempo de hace menos de 5 minutos?\"}\nB -->|\"no\"| X[\"Responder error y no hacer nada\"]\nB -->|\"sí\"| C[\"Calcular HMAC-SHA256 sobre<br/>id.tiempo.cuerpo en bytes\"]\nC --> D{\"¿Coincide con alguna firma recibida?\"}\nD -->|\"no\"| X\nD -->|\"sí\"| E[\"Convertir el cuerpo a JSON\"]\nE --> F[\"Pasar a idempotencia\"]"
+   }
+  ],
+  "Idempotencia": [
+   {
+    "title": "Un reintento sin efectos dobles",
+    "caption": "La segunda llamada llega con el mismo id y no crea un segundo pedido.",
+    "mermaid": "sequenceDiagram\nparticipant E as Emisor\nparticipant R as Receptor\nparticipant D as Base de datos\nE->>R: POST evento evt_0193 con PED-0412\nR->>D: registra evento y crea pedido en una transacción\nR--xE: la respuesta 200 se pierde en la red\nE->>R: reintenta el mismo evento evt_0193\nR->>D: el registro no inserta nada\nR-->>E: 200 repetido, no se hace nada"
+   }
+  ],
+  "SSRF": [
+   {
+    "title": "Validar el destino antes de llamar",
+    "caption": "Cada redirección vuelve a entrar al principio del flujo.",
+    "mermaid": "flowchart TD\nA[\"URL escrita por el usuario\"] --> B{\"¿Es HTTPS con nombre de host?\"}\nB -->|\"no\"| X[\"Rechazar\"]\nB -->|\"sí\"| C[\"Resolver el nombre a sus IP\"]\nC --> D{\"¿Todas son públicas?\"}\nD -->|\"no\"| X\nD -->|\"sí\"| E[\"Conectar a esa misma IP<br/>con tiempo límite\"]\nE --> F{\"¿Responde con redirección?\"}\nF -->|\"sí, sin cabeceras secretas\"| A\nF -->|\"no\"| G[\"Entregar el resultado\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Verificar sobre el JSON reserializado",
+   "text": "Convertir el cuerpo a JSON y volver a serializarlo antes de calcular la firma. Cambian espacios u orden de claves y la firma deja de coincidir; se firma y verifica el cuerpo en bytes, tal como llegó."
+  },
+  {
+   "title": "Comparar firmas con ==",
+   "text": "Una comparación normal se detiene en el primer carácter distinto y su tiempo revela información. Usa «compare_digest», que tarda lo mismo acierte o falle."
+  },
+  {
+   "title": "Ignorar la marca de tiempo",
+   "text": "Sin el límite de cinco minutos, alguien que capturó un mensaje válido puede reenviarlo días después y la firma seguirá siendo correcta."
+  },
+  {
+   "title": "Idempotencia fuera de la transacción",
+   "text": "Registrar el evento y crear el pedido en pasos separados deja huecos: una caída en medio produce pedidos duplicados o perdidos."
+  },
+  {
+   "title": "Validar la URL y conectar por nombre",
+   "text": "Comprobar que el nombre resuelve a una IP pública y luego dejar que la librería lo resuelva de nuevo abre la puerta al DNS rebinding."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Rompe la firma a propósito",
+   "text": "Con «firma.py» y «recibir.py», firma el cuerpo de pedido.json y verifica. Luego cambia un espacio del cuerpo, cambia la marca de tiempo por una de hace diez minutos y prueba con otro secreto. Deberías ver falso en los tres casos, cada uno por un motivo distinto."
+  },
+  {
+   "title": "Rotación de secreto",
+   "text": "Genera dos firmas para el mismo mensaje, una con el secreto viejo y otra con el nuevo, y pásalas en la cabecera separadas por un espacio. Verifica con cualquiera de los dos secretos: ambas verificaciones deben dar verdadero."
+  },
+  {
+   "title": "Prueba el filtro de destinos",
+   "text": "Llama a «url_segura» con http://compras.nortera.example, https://localhost, https://10.0.0.5 y https://169.254.169.254. Todas deben dar falso; anota qué regla rechaza cada una."
+  }
+ ],
+ "image": {
+  "prompt": "A sealed envelope travels along a line between two small buildings; at the receiving door a lens checks its wax seal, a forged envelope is stopped at a gate, and a duplicate slides harmlessly into a tray beside its twin. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un sobre sellado viaja entre dos edificios; en la puerta se revisa el sello, un sobre falso queda detenido y un duplicado cae en una bandeja sin efecto."
+ }
+}

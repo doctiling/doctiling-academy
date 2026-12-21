@@ -1,0 +1,1040 @@
+{
+ "id": "bases-de-datos-para-ia",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 54,
+    "title": "Qué se guarda"
+   },
+   {
+    "t": 97,
+    "title": "Vectores"
+   },
+   {
+    "t": 168,
+    "title": "Índice ANN"
+   },
+   {
+    "t": 247,
+    "title": "Plan B exacto"
+   },
+   {
+    "t": 305,
+    "title": "Una base o dos"
+   },
+   {
+    "t": 368,
+    "title": "Demo"
+   },
+   {
+    "t": 427,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 452,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a mirar debajo de un RAG: la base de datos."
+   },
+   {
+    "t": 4.3,
+    "text": "Vas a ver qué hay que guardar, cómo se guardan los vectores, cómo se buscan rápido entre millones, y por qué tener todo en una sola base te ahorra problemas serios."
+   },
+   {
+    "t": 15,
+    "text": "Empecemos con un caso."
+   },
+   {
+    "t": 16.3,
+    "text": "Nortera Logística termina el contrato con un proveedor y debe retirar todos sus documentos."
+   },
+   {
+    "t": 21.4,
+    "text": "El equipo los borra de la base principal."
+   },
+   {
+    "t": 23.8,
+    "text": "Pero los vectores viven en otro servicio, y nadie se acordó de borrarlos ahí."
+   },
+   {
+    "t": 28.2,
+    "text": "Una semana después, el asistente sigue citando un contrato que ya no existe."
+   },
+   {
+    "t": 33.2,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 34.3,
+    "text": "Primero, qué guarda un RAG."
+   },
+   {
+    "t": 36.3,
+    "text": "Segundo, los vectores como una columna más."
+   },
+   {
+    "t": 39.5,
+    "text": "Tercero, el índice de vecinos aproximados."
+   },
+   {
+    "t": 42.6,
+    "text": "Cuarto, el plan B exacto."
+   },
+   {
+    "t": 44.4,
+    "text": "Quinto, una base o dos."
+   },
+   {
+    "t": 46.1,
+    "text": "Después, una demo con libSQL, la variante de SQLite con vectores."
+   },
+   {
+    "t": 50.9,
+    "text": "Y al final, cómo lo hace Doctiling."
+   },
+   {
+    "t": 54.1,
+    "text": "Primer paso: hacer el inventario."
+   },
+   {
+    "t": 55.9,
+    "text": "Un RAG en producción no guarda solo vectores."
+   },
+   {
+    "t": 58.6,
+    "text": "Guarda cuatro cosas, y cada una tiene que estar sincronizada con las demás."
+   },
+   {
+    "t": 63.7,
+    "text": "Arriba de todo, los documentos, con su título, su tipo y quién puede verlos."
+   },
+   {
+    "t": 68.6,
+    "text": "Cada documento se parte en bloques, como viste en la lección de chunking: el texto, su miga de pan y su posición."
+   },
+   {
+    "t": 75.9,
+    "text": "Los permisos viven arriba, en el documento, y todo lo que cuelga de él los hereda."
+   },
+   {
+    "t": 82.1,
+    "text": "De cada bloque salen dos índices."
+   },
+   {
+    "t": 84.3,
+    "text": "Uno de palabras, para la búsqueda léxica con BM25."
+   },
+   {
+    "t": 87.6,
+    "text": "Y uno de significado: el embedding de cada bloque, con su índice de vecinos aproximados."
+   },
+   {
+    "t": 93.5,
+    "text": "Cuatro piezas que tienen que decir siempre lo mismo."
+   },
+   {
+    "t": 97.9,
+    "text": "Segundo paso: los vectores como columna."
+   },
+   {
+    "t": 100.5,
+    "text": "Un embedding es un arreglo de números, cientos de ellos."
+   },
+   {
+    "t": 104.1,
+    "text": "No necesita una base exótica: puede ser una columna más, en una tabla al lado de los bloques."
+   },
+   {
+    "t": 110.7,
+    "text": "Así se ve en libSQL."
+   },
+   {
+    "t": 112.1,
+    "text": "La tabla embeddings tiene el id del bloque, el modelo y el vector, de tipo F treinta y dos blob con su número de dimensiones."
+   },
+   {
+    "t": 120.6,
+    "text": "Para que la demo se lea, usamos cuatro dimensiones; un modelo real usa cientos."
+   },
+   {
+    "t": 126,
+    "text": "Fíjate en on delete cascade: si se borra el bloque, se borra su vector."
+   },
+   {
+    "t": 131.5,
+    "text": "¿Por qué guardar el modelo?"
+   },
+   {
+    "t": 133,
+    "text": "Porque los vectores de dos modelos distintos no se pueden comparar: cada modelo inventa su propio espacio."
+   },
+   {
+    "t": 139,
+    "text": "Si un día cambias de modelo, tienes que volver a generar todos los embeddings, y la columna modelo te dice exactamente cuáles faltan."
+   },
+   {
+    "t": 147.2,
+    "text": "Haz la cuenta antes de elegir dónde guardarlos."
+   },
+   {
+    "t": 149.9,
+    "text": "Un vector de float treinta y dos ocupa cuatro bytes por dimensión."
+   },
+   {
+    "t": 153.7,
+    "text": "Con setecientas sesenta y ocho dimensiones son unos tres kilobytes por bloque."
+   },
+   {
+    "t": 158.1,
+    "text": "Un millón de bloques son unos tres gigabytes solo de vectores, sin contar el índice."
+   },
+   {
+    "t": 162.9,
+    "text": "Cabe de sobra en un disco, pero ya no es gratis recorrerlo entero en cada consulta."
+   },
+   {
+    "t": 168.3,
+    "text": "Tercer paso: buscar rápido."
+   },
+   {
+    "t": 169.8,
+    "text": "Para encontrar los bloques más parecidos a una pregunta, la forma ingenua es comparar la pregunta con todos los vectores."
+   },
+   {
+    "t": 176.7,
+    "text": "Con mil bloques, va bien."
+   },
+   {
+    "t": 178.2,
+    "text": "Con diez millones, cada consulta recorre diez millones de vectores de cientos de números."
+   },
+   {
+    "t": 184.2,
+    "text": "La solución es un índice ANN, de Approximate Nearest Neighbors: vecinos más cercanos aproximados."
+   },
+   {
+    "t": 190.7,
+    "text": "En vez de recorrer todo, el índice arma un grafo donde cada vector está conectado con sus vecinos, y la búsqueda salta de vecino en vecino hacia la pregunta."
+   },
+   {
+    "t": 201.4,
+    "text": "Los más conocidos son HNSW, un grafo de varias capas, y DiskANN, pensado para vivir en disco."
+   },
+   {
+    "t": 208.4,
+    "text": "En libSQL el índice se crea con una función especial, libsql vector idx."
+   },
+   {
+    "t": 213.4,
+    "text": "Según su documentación, implementa DiskANN y usa distancia coseno por defecto."
+   },
+   {
+    "t": 218.8,
+    "text": "Y se consulta con vector top k, que devuelve el id de las filas más cercanas."
+   },
+   {
+    "t": 224.2,
+    "text": "Lo unimos con las tablas para traer el texto."
+   },
+   {
+    "t": 228.2,
+    "text": "La palabra aproximado importa."
+   },
+   {
+    "t": 230,
+    "text": "Un índice ANN puede, de vez en cuando, dejar fuera a un vecino que una búsqueda exacta sí habría encontrado."
+   },
+   {
+    "t": 236.5,
+    "text": "Para documentos casi nunca se nota, pero conviene medirlo: compara de vez en cuando los resultados del índice con los de la búsqueda exacta sobre las mismas preguntas."
+   },
+   {
+    "t": 247.4,
+    "text": "Cuarto paso: el plan B."
+   },
+   {
+    "t": 248.8,
+    "text": "¿Qué pasa si el índice no existe todavía, se está reconstruyendo o se corrompe?"
+   },
+   {
+    "t": 254.1,
+    "text": "La búsqueda no debe caerse."
+   },
+   {
+    "t": 255.8,
+    "text": "La alternativa es la comparación exacta, la misma idea de antes, pero escrita en SQL."
+   },
+   {
+    "t": 262.8,
+    "text": "Es una consulta normal: calcula la distancia coseno entre cada vector y la pregunta, ordena de menor a mayor y se queda con los primeros."
+   },
+   {
+    "t": 271.1,
+    "text": "No usa el índice, así que recorre todo, pero devuelve exactamente los vecinos correctos."
+   },
+   {
+    "t": 276.5,
+    "text": "Para una base pequeña, incluso es suficiente como estrategia principal."
+   },
+   {
+    "t": 281.9,
+    "text": "Un detalle que muerde en producción: los permisos."
+   },
+   {
+    "t": 285.1,
+    "text": "Si una persona solo puede ver ciertos documentos, el filtro se aplica en la misma consulta, con un join a la tabla de documentos."
+   },
+   {
+    "t": 293.4,
+    "text": "Pero ojo: si pides los cinco vecinos y después filtras, pueden quedar dos."
+   },
+   {
+    "t": 298.1,
+    "text": "Pide más candidatos al índice, por ejemplo cincuenta, filtra, y quédate con los cinco mejores."
+   },
+   {
+    "t": 305.1,
+    "text": "Quinto paso: la decisión de arquitectura."
+   },
+   {
+    "t": 307.6,
+    "text": "Puedes poner los vectores en una base vectorial aparte, o usar una base de siempre con extensiones para vectores y texto completo, como Postgres con pgvector, o SQLite con libSQL."
+   },
+   {
+    "t": 319,
+    "text": "Las dos funcionan."
+   },
+   {
+    "t": 320.1,
+    "text": "La diferencia está en todo lo que pasa alrededor de la búsqueda."
+   },
+   {
+    "t": 324.9,
+    "text": "Con dos sistemas, cada operación se hace dos veces, y tarde o temprano una de las dos falla."
+   },
+   {
+    "t": 330.6,
+    "text": "Con una sola base, filas, texto completo y vectores viven juntos: un borrado es una transacción, una copia de seguridad lo incluye todo, y los permisos se aplican en un solo lugar."
+   },
+   {
+    "t": 342.5,
+    "text": "Y el índice de palabras puede vivir en la misma base."
+   },
+   {
+    "t": 345.9,
+    "text": "En SQLite, una tabla virtual FTS5 indexa la columna texto de los bloques."
+   },
+   {
+    "t": 350.5,
+    "text": "Fíjate en content igual a bloques: el índice no duplica el texto, lo lee de la tabla original."
+   },
+   {
+    "t": 356.4,
+    "text": "Eso sí, hay que mantenerlo al día con disparadores, o triggers, al insertar, cambiar o borrar un bloque."
+   },
+   {
+    "t": 362.9,
+    "text": "Es el mismo problema de sincronía, pero resuelto dentro de una transacción."
+   },
+   {
+    "t": 368.3,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 369.7,
+    "text": "La línea de comandos de Turso levanta un servidor de libSQL en tu máquina con turso dev."
+   },
+   {
+    "t": 375.5,
+    "text": "En otra terminal, abres la consola con turso db shell y la dirección local, y le pasas el archivo con las tablas, tres bloques de ejemplo y las consultas que vimos."
+   },
+   {
+    "t": 387.1,
+    "text": "Insertamos tres bloques: la política de vacaciones, una cláusula del contrato marco y una factura."
+   },
+   {
+    "t": 393,
+    "text": "Cada vector se escribe como texto y la función vector treinta y dos lo convierte al formato binario de la columna."
+   },
+   {
+    "t": 400.5,
+    "text": "Y este es el resultado real."
+   },
+   {
+    "t": 402.4,
+    "text": "El índice y la búsqueda exacta coinciden: primero la política de vacaciones, a una distancia casi cero de la pregunta, y después el contrato."
+   },
+   {
+    "t": 411.6,
+    "text": "Por último, borramos el contrato marco de la tabla de bloques, y su vector desaparece con él."
+   },
+   {
+    "t": 417.7,
+    "text": "Quedan dos vectores, no tres."
+   },
+   {
+    "t": 419.6,
+    "text": "Nada que olvidar en otro sistema."
+   },
+   {
+    "t": 421.7,
+    "text": "Y todo esto vive en un solo archivo, que se copia y se restaura de una vez."
+   },
+   {
+    "t": 427.5,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 429.2,
+    "text": "Doctiling guarda documentos, filas y embeddings en SQLite, con libSQL, en la nube o en tu propio disco si lo instalas tú."
+   },
+   {
+    "t": 436.9,
+    "text": "Los vectores viven en su propia tabla con un índice de vecinos aproximados, y si el índice no está disponible, la búsqueda cae a una comparación exacta."
+   },
+   {
+    "t": 446.7,
+    "text": "En la misma base está el índice de texto completo para buscar por palabras."
+   },
+   {
+    "t": 452.5,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 454.7,
+    "text": "¿Para qué sirve un índice ANN?"
+   },
+   {
+    "t": 456.6,
+    "text": "¿Para cifrar los vectores?"
+   },
+   {
+    "t": 458.2,
+    "text": "¿Para encontrar los vectores más cercanos sin compararlos todos?"
+   },
+   {
+    "t": 462.2,
+    "text": "¿O para generar embeddings?"
+   },
+   {
+    "t": 463.9,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 466,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 467.9,
+    "text": "ANN significa vecinos más cercanos aproximados: cambia un poco de exactitud por mucha velocidad."
+   },
+   {
+    "t": 474.2,
+    "text": "No cifra nada, y los embeddings los genera el modelo, no el índice."
+   },
+   {
+    "t": 479.3,
+    "text": "En resumen."
+   },
+   {
+    "t": 480.2,
+    "text": "Un RAG guarda documentos, bloques, un índice de palabras y vectores, y los cuatro deben estar de acuerdo."
+   },
+   {
+    "t": 488.6,
+    "text": "El vector es una columna más, junto al bloque y al modelo que lo generó."
+   },
+   {
+    "t": 494.3,
+    "text": "El índice ANN busca rápido sin recorrerlo todo, y la comparación exacta es su plan B."
+   },
+   {
+    "t": 501.1,
+    "text": "Y una sola base simplifica borrados, copias y permisos."
+   },
+   {
+    "t": 506.4,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 507.8,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: la búsqueda léxica, cómo se encuentra lo exacto."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 8,
+    "title": "La radiografía del contrato"
+   },
+   {
+    "t": 17,
+    "title": "768 dimensiones"
+   },
+   {
+    "t": 27,
+    "title": "El vector numérico"
+   },
+   {
+    "t": 49,
+    "title": "Coseno, L2 y producto punto"
+   },
+   {
+    "t": 71,
+    "title": "Lo que ocupa guardado"
+   },
+   {
+    "t": 82,
+    "title": "Filas, no solo texto"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de la base de datos detrás de un RAG."
+   },
+   {
+    "t": 4.7,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 8.2,
+    "text": "Abrimos el contrato de transporte de Nortera Logística, una empresa ficticia, y su radiografía: lo que Doctiling guardó de este documento."
+   },
+   {
+    "t": 17.4,
+    "text": "En el resumen, el modelo de representación: 768 dimensiones."
+   },
+   {
+    "t": 22,
+    "text": "Y el origen: el archivo PDF del contrato, de 45 kilobytes."
+   },
+   {
+    "t": 27,
+    "text": "Más abajo, la representación."
+   },
+   {
+    "t": 30,
+    "text": "Dimensionalidad, 768."
+   },
+   {
+    "t": 32.3,
+    "text": "Y el vector numérico, el embedding: una lista de números, menos 0,0051, menos 0,0029, y así hasta completar los 768."
+   },
+   {
+    "t": 44.4,
+    "text": "La barra de colores es su perfil, en 48 tramos."
+   },
+   {
+    "t": 49.9,
+    "text": "Y la relación entre los fragmentos del contrato, medida de tres formas."
+   },
+   {
+    "t": 56.2,
+    "text": "Similitud del coseno: mínima 0,42, media 0,64, máxima 0,80."
+   },
+   {
+    "t": 61.3,
+    "text": "Distancia euclidiana, L2: de 0,63 a 1,08."
+   },
+   {
+    "t": 64.9,
+    "text": "Y el producto punto, que aquí muestra los mismos valores que el coseno."
+   },
+   {
+    "t": 71.6,
+    "text": "En la pestaña Memoria, lo que ocupa guardado: 2.262 caracteres de texto, 11 representaciones guardadas, y 33 kilobytes de espacio para ellas."
+   },
+   {
+    "t": 82.2,
+    "text": "Y en la misma base no solo hay documentos: abrimos la tabla envíos 2026, y aparece como una grilla, con sus columnas guía, fecha, cliente y ciudad destino, y una fila por envío."
+   },
+   {
+    "t": 95.9,
+    "text": "Así se ve la base de datos detrás de un RAG: Doctiling guarda documentos, filas y embeddings en SQLite, en la nube o en tu propio disco si lo instalas tú."
+   },
+   {
+    "t": 106.2,
+    "text": "Los vectores viven en su propia tabla con un índice de vecinos aproximados, y si el índice no está disponible, la búsqueda cae a una comparación exacta."
+   },
+   {
+    "t": 116.4,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "Debajo de todo RAG hay una base de datos, y de cómo la diseñes depende que el asistente cite lo que existe y deje de citar lo que ya no existe. Un descuido en esa capa no produce un error visible: produce respuestas que siguen apoyándose en datos borrados.",
+  "En esta lección ves qué hay que guardar, cómo se guardan los vectores, cómo se buscan rápido entre millones y por qué tener todo en una sola base te ahorra problemas serios. Al final lo pruebas con libSQL, la variante de SQLite con vectores."
+ ],
+ "image": {
+  "src": "/img/lecciones/bases-de-datos-para-ia.webp",
+  "alt": "Un archivador único guarda documentos, fichas y constelaciones de puntos unidos por hilos, mientras una caja suelta se aleja olvidada."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 15,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "Un documento borrado que sigue respondiendo",
+     "text": "Cuando el texto vive en un sistema y los vectores en otro, cada borrado, copia o permiso hay que hacerlo dos veces.",
+     "example": "Retirar el contrato de un proveedor, cambiar quién puede ver un informe, restaurar una copia de ayer."
+    }
+   ],
+   "text": [
+    "Nortera Logística termina el contrato con un proveedor y debe retirar todos sus documentos. El equipo los borra de la base principal, pero los vectores viven en otro servicio y nadie se acordó de borrarlos ahí. Una semana después, el asistente sigue citando un contrato que ya no existe.",
+    "El caso ilustra el recorrido de la lección: qué guarda un RAG, los vectores como una columna más, el índice de vecinos aproximados, la búsqueda exacta como plan B y la decisión de usar una base o dos."
+   ]
+  },
+  {
+   "title": "Qué se guarda",
+   "t": 54,
+   "intro": "Documentos, bloques, un índice de palabras y un índice de vectores, siempre de acuerdo entre sí.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Dos índices sobre los mismos bloques",
+     "caption": "Si un bloque cambia o se borra, cambia en los cuatro lugares.",
+     "mermaid": "flowchart LR\n  n0[\"documentos<br/>título, tipo, permisos\"]\n  n1[\"bloques<br/>texto, miga, posición\"]\n  n2[(\"bloques_fts<br/>índice de palabras (FTS5)\")]\n  n3[\"embeddings<br/>bloque_id, modelo, vector\"]\n  n4[(\"Índice ANN<br/>vecinos aproximados\")]\n  n0 -->|\"1 a N\"| n1\n  n1 -->|\"palabras\"| n2\n  n1 -->|\"significado\"| n3\n  n3 --> n4",
+     "nodes": [
+      {
+       "label": "documentos",
+       "sub": "título, tipo, permisos"
+      },
+      {
+       "label": "bloques",
+       "sub": "texto, miga, posición"
+      },
+      {
+       "label": "bloques_fts",
+       "sub": "índice de palabras (FTS5)"
+      },
+      {
+       "label": "embeddings",
+       "sub": "bloque_id, modelo, vector"
+      },
+      {
+       "label": "Índice ANN",
+       "sub": "vecinos aproximados"
+      }
+     ],
+     "links": [
+      {
+       "from": "documentos",
+       "to": "bloques",
+       "label": "1 a N"
+      },
+      {
+       "from": "bloques",
+       "to": "bloques_fts",
+       "label": "palabras"
+      },
+      {
+       "from": "bloques",
+       "to": "embeddings",
+       "label": "significado"
+      },
+      {
+       "from": "embeddings",
+       "to": "Índice ANN",
+       "label": ""
+      }
+     ]
+    }
+   ],
+   "text": [
+    "Un RAG en producción no guarda solo vectores. Guarda cuatro cosas, y cada una tiene que estar sincronizada con las demás. Arriba de todo están los documentos, con su título, su tipo y quién puede verlos. Cada documento se parte en bloques, como en el chunking: el texto, su miga de pan y su posición. Los permisos viven arriba, en el documento, y todo lo que cuelga de él los hereda.",
+    "De cada bloque salen dos índices. Uno de palabras, para la búsqueda léxica con BM25. Y uno de significado: el embedding de cada bloque, con su índice de vecinos aproximados. Son cuatro piezas que tienen que decir siempre lo mismo.",
+    "Sigue el retiro del proveedor por las cuatro piezas. Borrar el documento debe borrar sus bloques; borrar cada bloque debe sacarlo del índice de palabras, para que «garantía» ya no lo encuentre; y debe borrar su vector, para que la búsqueda por significado tampoco lo devuelva. El índice ANN, a su vez, deja de apuntar a ese vector. Si cualquiera de los cuatro pasos falla, el contrato sigue apareciendo por alguna vía. Por eso la pregunta de diseño no es dónde guardar cada cosa, sino cómo garantizar que las cuatro cambien juntas.",
+    "Poner los permisos en el documento y no en cada bloque tiene una ventaja práctica. Si mañana un informe pasa a ser visible solo para gerencia, se cambia una fila, y todos sus bloques y vectores heredan la regla en la siguiente consulta, porque la búsqueda une con la tabla de documentos para filtrar. Si los permisos estuvieran copiados en cada bloque, el cambio tendría que tocar cientos de filas y, en el intervalo, algunas tendrían el permiso viejo."
+   ]
+  },
+  {
+   "title": "Vectores",
+   "t": 97,
+   "intro": "El embedding se guarda junto al id del bloque y al nombre del modelo que lo generó.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "La tabla de vectores",
+     "lang": "sql",
+     "file": "rag.sql",
+     "code": "PRAGMA foreign_keys = ON;\n\nCREATE TABLE bloques (\n  id INTEGER PRIMARY KEY,\n  documento TEXT NOT NULL,\n  texto TEXT NOT NULL\n);\nCREATE TABLE embeddings (\n  bloque_id INTEGER PRIMARY KEY REFERENCES bloques(id) ON DELETE CASCADE,\n  modelo TEXT NOT NULL,\n  vector F32_BLOB(4) NOT NULL       -- un modelo real: cientos de dimensiones\n);",
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "La columna «modelo» no es decoración",
+     "items": [
+      {
+       "k": "Espacios distintos",
+       "v": "un vector de un modelo no se compara con el de otro."
+      },
+      {
+       "k": "Migraciones seguras",
+       "v": "al cambiar de modelo, sabes qué bloques faltan por regenerar."
+      },
+      {
+       "k": "Consultas coherentes",
+       "v": "la pregunta se convierte en vector con el mismo modelo que los bloques."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "table",
+     "title": "Cuánto ocupan los vectores (float32)",
+     "cols": [
+      "Bloques",
+      "Dimensiones",
+      "Bytes por vector",
+      "Total aprox."
+     ],
+     "rows": [
+      [
+       "10.000",
+       "768",
+       "3.072",
+       "31 MB"
+      ],
+      [
+       "1.000.000",
+       "768",
+       "3.072",
+       "3,1 GB"
+      ],
+      [
+       "10.000.000",
+       "768",
+       "3.072",
+       "31 GB"
+      ]
+     ],
+     "caption": "Cuenta propia: dimensiones × 4 bytes × bloques, sin contar el índice."
+    }
+   ],
+   "text": [
+    "Un embedding es un arreglo de números, cientos de ellos. No necesita una base exótica: puede ser una columna más, en una tabla al lado de los bloques. En libSQL, la tabla de embeddings tiene el id del bloque, el modelo y el vector, de tipo F32_BLOB con su número de dimensiones. Para que la demo se lea se usan 4 dimensiones; un modelo real usa cientos. La cláusula ON DELETE CASCADE hace que, si se borra el bloque, se borre su vector.",
+    "Guardar el modelo tiene una razón: los vectores de dos modelos distintos no se pueden comparar, porque cada modelo inventa su propio espacio. Si un día cambias de modelo, tienes que volver a generar todos los embeddings, y la columna del modelo te dice exactamente cuáles faltan.",
+    "Haz la cuenta antes de elegir dónde guardarlos. Un vector en float32 ocupa 4 bytes por dimensión. Con 768 dimensiones son unos 3 KB por bloque, y un millón de bloques son unos 3 GB solo de vectores, sin contar el índice. Cabe de sobra en un disco, pero ya no es gratis recorrerlo entero en cada consulta.",
+    "Verifica la tabla de tamaños con la cuenta. Cada dimensión en float32 ocupa 4 bytes, así que 768 dimensiones son 768 por 4, es decir 3.072 bytes por vector. Con 10.000 bloques son unos 30,7 millones de bytes, alrededor de 31 MB. Multiplica por 100 para un millón de bloques y por 1.000 para 10 millones. La cuenta sirve para decidir pronto: con decenas de miles de bloques, recorrer todos los vectores es barato; con millones, cada consulta mueve gigabytes y el índice ANN deja de ser opcional."
+   ]
+  },
+  {
+   "title": "Índice ANN",
+   "t": 168,
+   "intro": "Encontrar los vectores más cercanos sin compararlos todos.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "Búsqueda exacta frente a ANN",
+     "left": {
+      "title": "Exacta",
+      "items": [
+       "Compara contra todos los vectores",
+       "Siempre el resultado perfecto",
+       "Lenta cuando hay millones"
+      ]
+     },
+     "right": {
+      "title": "ANN (HNSW, DiskANN)",
+      "items": [
+       "Salta por un grafo de vecinos",
+       "Casi siempre los mismos resultados",
+       "Rápida aunque haya millones"
+      ]
+     },
+     "win": "right",
+     "verdict": "Cambia un poco de exactitud por mucha velocidad."
+    },
+    {
+     "type": "code",
+     "title": "Crear y consultar el índice",
+     "lang": "sql",
+     "file": "rag.sql",
+     "code": "CREATE INDEX embeddings_idx ON embeddings (libsql_vector_idx(vector));\n\nSELECT b.documento\nFROM vector_top_k('embeddings_idx',\n                  vector32('[0.85, 0.2, 0.0, 0.1]'), 2) AS v\nJOIN embeddings e ON e.rowid = v.id\nJOIN bloques b ON b.id = e.bloque_id;",
+     "caption": "Fuente: documentación de libSQL, «AI & Embeddings» (Turso)."
+    },
+    {
+     "type": "points",
+     "title": "Qué significa «aproximado»",
+     "items": [
+      {
+       "k": "Puede fallar un vecino",
+       "v": "a cambio de no recorrerlo todo."
+      },
+      {
+       "k": "Se mide",
+       "v": "mismas preguntas, índice frente a búsqueda exacta, ¿cuántos coinciden?"
+      },
+      {
+       "k": "Se ajusta",
+       "v": "los parámetros del índice cambian velocidad por exactitud."
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "text": [
+    "Para encontrar los bloques más parecidos a una pregunta, la forma ingenua es comparar la pregunta con todos los vectores. Con mil bloques va bien; con 10 millones, cada consulta recorre 10 millones de vectores de cientos de números.",
+    "La solución es un índice ANN, de Approximate Nearest Neighbors: vecinos más cercanos aproximados. En vez de recorrer todo, el índice arma un grafo donde cada vector está conectado con sus vecinos, y la búsqueda salta de vecino en vecino hacia la pregunta. Los más conocidos son HNSW, un grafo de varias capas, y DiskANN, pensado para vivir en disco.",
+    "En libSQL el índice se crea con una función especial, «libsql_vector_idx», que según su documentación implementa DiskANN y usa distancia coseno por defecto. Se consulta con «vector_top_k», que devuelve el id de las filas más cercanas, y el resultado se une con las tablas para traer el texto.",
+    "La palabra aproximado importa. Un índice ANN puede, de vez en cuando, dejar fuera a un vecino que una búsqueda exacta sí habría encontrado. Para documentos casi nunca se nota, pero conviene medirlo: compara de vez en cuando los resultados del índice con los de la búsqueda exacta sobre las mismas preguntas.",
+    "Para entender el salto por el grafo, imagina que cada vector conoce a unos pocos vecinos cercanos. La búsqueda empieza en un punto de entrada, mira a sus vecinos, se mueve al que esté más cerca de la pregunta y repite. Cuando ningún vecino mejora, se detiene y devuelve los más cercanos que encontró. HNSW añade capas: en las capas altas hay pocos nodos con conexiones largas, que acercan rápido a la zona correcta, y en las bajas se afina. Así se visita una fracción pequeña de los vectores en lugar de todos.",
+    "Medir cuánto se equivoca el índice es sencillo con lo que ya tienes. Toma un grupo de preguntas, pide los 10 vecinos al índice y los 10 vecinos con la búsqueda exacta, y cuenta cuántos coinciden. Esa proporción, a veces llamada recall del índice, te dice cuánto estás cediendo por la velocidad. Si baja después de cargar muchos documentos nuevos o de cambiar parámetros, sabes que el problema está en el índice y no en el modelo de embeddings ni en el chunking."
+   ]
+  },
+  {
+   "title": "Plan B exacto",
+   "t": 247,
+   "intro": "Si el índice falta o falla, una comparación exacta por similitud coseno da el mismo resultado, solo que más lento.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Plan B: distancia coseno, sin índice",
+     "lang": "sql",
+     "file": "rag.sql",
+     "code": "SELECT b.documento,\n  vector_distance_cos(e.vector,\n    vector32('[0.85, 0.2, 0.0, 0.1]')) AS distancia\nFROM embeddings e JOIN bloques b ON b.id = e.bloque_id\nORDER BY distancia\nLIMIT 2;",
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "Filtrar por permisos sin perder resultados",
+     "items": [
+      {
+       "k": "Filtro en la consulta",
+       "v": "join con documentos y sus permisos, nunca en la aplicación después."
+      },
+      {
+       "k": "Top-k y luego filtro",
+       "v": "pedir 5 y filtrar puede dejar 2 resultados."
+      },
+      {
+       "k": "Más candidatos",
+       "v": "pide 50 al índice, filtra y quédate con los 5 mejores."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "Búsqueda con índice, plan B y permisos",
+     "caption": "Fíjate en que el filtro de permisos se aplica sobre muchos candidatos antes de quedarse con 5.",
+     "code": "flowchart TD\n  Q[\"Vector de la pregunta\"] --> A{\"¿Índice ANN disponible?\"}\n  A -->|\"sí\"| B[\"vector_top_k pide 50 candidatos\"]\n  A -->|\"no\"| C[\"vector_distance_cos sobre todos\"]\n  B --> D[\"Join con documentos y permisos\"]\n  C --> D\n  D --> E[\"Quedarse con los 5 mejores\"]"
+    }
+   ],
+   "text": [
+    "Si el índice no existe todavía, se está reconstruyendo o se corrompe, la búsqueda no debe caerse. La alternativa es la comparación exacta, escrita en SQL: una consulta normal que calcula la distancia coseno entre cada vector y la pregunta, ordena de menor a mayor y se queda con los primeros. No usa el índice, así que recorre todo, pero devuelve exactamente los vecinos correctos. Para una base pequeña, incluso es suficiente como estrategia principal.",
+    "Un detalle que muerde en producción son los permisos. Si una persona solo puede ver ciertos documentos, el filtro se aplica en la misma consulta, con un join a la tabla de documentos. Pero si pides los 5 vecinos y después filtras, pueden quedar 2. Pide más candidatos al índice, por ejemplo 50, filtra y quédate con los 5 mejores.",
+    "Haz la cuenta de la demo con la pregunta [0.85, 0.2, 0.0, 0.1]. Con la política de vacaciones, el producto punto da 0,805 y las longitudes de los vectores son aproximadamente 0,879 y 0,927, así que el coseno es casi 0,988 y la distancia, que es 1 menos el coseno, queda en 0,0124. Con el contrato marco el coseno baja a unos 0,324 y la distancia sube a 0,676. La factura, que apunta en otra dirección, queda aún más lejos, cerca de 0,94. Ordenar por distancia de menor a mayor da el mismo orden que devolvió el índice."
+   ]
+  },
+  {
+   "title": "Una base o dos",
+   "t": 305,
+   "intro": "Base vectorial aparte, o una base de siempre con extensiones para vectores y texto completo.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "Base vectorial aparte o una sola base",
+     "left": {
+      "title": "Dos sistemas",
+      "items": [
+       "Borrar en dos lugares",
+       "Dos copias de seguridad que no coinciden",
+       "Permisos duplicados"
+      ]
+     },
+     "right": {
+      "title": "Una sola base",
+      "items": [
+       "Un borrado, una transacción",
+       "Una copia lo incluye todo",
+       "Permisos en un solo lugar"
+      ]
+     },
+     "win": "right",
+     "verdict": "La base vectorial aparte tiene sentido a escalas enormes; para la mayoría, una base basta."
+    },
+    {
+     "type": "code",
+     "title": "Texto completo en la misma base",
+     "lang": "sql",
+     "file": "rag.sql",
+     "code": "CREATE VIRTUAL TABLE bloques_fts USING fts5(\n  texto, content = 'bloques', content_rowid = 'id'\n);\nINSERT INTO bloques_fts(bloques_fts) VALUES ('rebuild');\n\nSELECT rowid, bm25(bloques_fts) AS puntaje\nFROM bloques_fts\nWHERE bloques_fts MATCH 'garantia';",
+     "caption": "«garantia» sin tilde encuentra «Garantía»: el tokenizador por defecto quita las tildes."
+    },
+    {
+     "type": "mermaid",
+     "title": "Borrar un documento: dos sistemas frente a una base",
+     "caption": "Con dos sistemas el borrado depende de que nadie olvide el segundo paso; con una base es una sola transacción.",
+     "code": "flowchart TD\n  A[\"Retirar el contrato del proveedor\"] --> B{\"¿Dónde viven los vectores?\"}\n  B -->|\"servicio aparte\"| C[\"Borrar en la base principal\"]\n  C --> D[\"Borrar en el servicio de vectores\"]\n  D -->|\"si se olvida\"| E[\"El asistente sigue citándolo\"]\n  B -->|\"misma base\"| F[\"DELETE en bloques\"]\n  F --> G[\"Cascada borra los vectores<br/>y los disparadores limpian FTS5\"]"
+    }
+   ],
+   "text": [
+    "La decisión de arquitectura es poner los vectores en una base vectorial aparte o usar una base de siempre con extensiones para vectores y texto completo, como Postgres con pgvector o SQLite con libSQL. Las dos funcionan; la diferencia está en todo lo que pasa alrededor de la búsqueda.",
+    "Con dos sistemas, cada operación se hace dos veces, y tarde o temprano una de las dos falla. Con una sola base, filas, texto completo y vectores viven juntos: un borrado es una transacción, una copia de seguridad lo incluye todo y los permisos se aplican en un solo lugar.",
+    "El índice de palabras también puede vivir en la misma base. En SQLite, una tabla virtual FTS5 indexa la columna de texto de los bloques. Con la opción «content = bloques», el índice no duplica el texto, sino que lo lee de la tabla original. Eso sí, hay que mantenerlo al día con disparadores al insertar, cambiar o borrar un bloque. Es el mismo problema de sincronía, pero resuelto dentro de una transacción.",
+    "Los disparadores que mantienen al día el índice FTS5 son pequeños pero no opcionales. Con «content = bloques», el índice no guarda el texto, sino que lo lee de la tabla original; si se inserta un bloque y nadie avisa al índice, la búsqueda léxica no lo encuentra, y si se borra sin avisar, el índice queda apuntando a una fila que ya no existe. Un disparador al insertar, otro al actualizar y otro al borrar hacen que cada cambio en «bloques» se refleje en «bloques_fts» dentro de la misma transacción, así nunca hay un momento en que digan cosas distintas."
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 368,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 6: libSQL en tu máquina",
+     "lang": "bash",
+     "file": "demo.sh",
+     "code": "# terminal 1: servidor libSQL local, guardado en nortera.db\nturso dev --db-file nortera.db\n\n# terminal 2: tablas, datos, índice y consultas\nturso db shell http://127.0.0.1:8080 < rag.sql",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Tres bloques de ejemplo",
+     "lang": "sql",
+     "file": "rag.sql",
+     "code": "INSERT INTO bloques VALUES\n  (1, 'Política de vacaciones', 'Se piden con 15 días.'),\n  (2, 'Contrato marco', 'Garantía: plazo de 30 días.'),\n  (3, 'Factura FE-20931', '12 cajas de repuestos.');\nINSERT INTO embeddings VALUES\n  (1, 'modelo-a', vector32('[0.9, 0.1, 0.0, 0.2]')),\n  (2, 'modelo-a', vector32('[0.1, 0.8, 0.3, 0.0]')),\n  (3, 'modelo-a', vector32('[0.0, 0.2, 0.9, 0.1]'));",
+     "caption": "Vectores de juguete, escritos a mano para que se vea la idea."
+    },
+    {
+     "type": "terminal",
+     "title": "Índice, plan B y borrado en cascada",
+     "lines": [
+      "DOCUMENTO                  (índice ANN)",
+      "Política de vacaciones",
+      "Contrato marco",
+      "DOCUMENTO                  DISTANCIA      (exacta)",
+      "Política de vacaciones     0.0124",
+      "Contrato marco             0.676",
+      "$ DELETE FROM bloques WHERE documento = 'Contrato marco';",
+      "$ SELECT count(*) FROM embeddings;",
+      "2"
+     ],
+     "caption": "Salida de turso db shell contra turso dev, resumida (distancias redondeadas)."
+    },
+    {
+     "type": "mermaid",
+     "title": "La demo paso a paso",
+     "caption": "El último paso es el que resuelve el problema inicial: borrar el bloque borra su vector.",
+     "code": "sequenceDiagram\n  participant U as Usuario\n  participant S as turso db shell\n  participant L as libSQL local\n  U->>S: rag.sql\n  S->>L: crear bloques, embeddings e índice\n  S->>L: insertar 3 bloques con sus vectores\n  S->>L: vector_top_k con la pregunta\n  L-->>S: vacaciones y contrato marco\n  S->>L: vector_distance_cos ordenado\n  L-->>S: mismo orden, 0,0124 y 0,676\n  S->>L: DELETE del contrato marco\n  L-->>S: quedan 2 vectores"
+    }
+   ],
+   "text": [
+    "La línea de comandos de Turso levanta un servidor de libSQL en tu máquina con «turso dev». En otra terminal abres la consola con «turso db shell» y la dirección local, y le pasas el archivo con las tablas, tres bloques de ejemplo y las consultas vistas en la lección.",
+    "Los tres bloques son la política de vacaciones, una cláusula del contrato marco y una factura. Cada vector se escribe como texto y la función «vector32» lo convierte al formato binario de la columna.",
+    "El resultado real muestra que el índice y la búsqueda exacta coinciden: primero la política de vacaciones, a una distancia casi cero de la pregunta, y después el contrato. Por último se borra el contrato marco de la tabla de bloques, y su vector desaparece con él: quedan dos vectores, no tres. No hay nada que olvidar en otro sistema, y todo vive en un solo archivo que se copia y se restaura de una vez."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 479,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Documentos, bloques, índice de palabras y vectores, siempre sincronizados",
+      "El vector es una columna, junto al bloque y al modelo",
+      "Índice ANN para la velocidad; comparación exacta como plan B",
+      "Una sola base: un borrado, una copia, un lugar para los permisos"
+     ]
+    }
+   ],
+   "text": [
+    "Un RAG guarda documentos, bloques, un índice de palabras y vectores, y los cuatro deben estar de acuerdo. El vector es una columna más, junto al bloque y al modelo que lo generó. El índice ANN busca rápido sin recorrerlo todo, y la comparación exacta es su plan B. Una sola base simplifica borrados, copias y permisos."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Borrar solo en la base principal",
+   "text": "Si los vectores viven en otro sistema, el documento borrado sigue apareciendo en las búsquedas. Usa claves foráneas con ON DELETE CASCADE o borra en una sola transacción."
+  },
+  {
+   "title": "Mezclar vectores de modelos distintos",
+   "text": "Cada modelo tiene su propio espacio y las distancias entre modelos no significan nada. Guarda la columna «modelo» y regenera todo al cambiarlo."
+  },
+  {
+   "title": "Filtrar permisos después del top-k",
+   "text": "Pedir 5 vecinos y luego quitar los no permitidos puede dejar 2 o ninguno. Pide más candidatos al índice y filtra en la misma consulta."
+  },
+  {
+   "title": "Olvidar PRAGMA foreign_keys",
+   "text": "En SQLite las claves foráneas no se aplican si no se activan en la conexión. Sin ese PRAGMA, la cascada no borra los vectores."
+  },
+  {
+   "title": "Índice FTS5 sin disparadores",
+   "text": "Con «content = bloques», el índice no se actualiza solo. Sin disparadores al insertar, actualizar y borrar, la búsqueda léxica queda desfasada."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Calcula la distancia de la factura",
+   "text": "Con la pregunta [0.85, 0.2, 0.0, 0.1] y el vector de la factura [0.0, 0.2, 0.9, 0.1], calcula a mano el coseno y la distancia. Deberías obtener una distancia cercana a 0,94, mayor que la del contrato, lo que explica por qué no salió entre los 2 primeros."
+  },
+  {
+   "title": "Prueba la cascada sin el PRAGMA",
+   "text": "Repite la demo en SQLite quitando «PRAGMA foreign_keys = ON» y borra el contrato marco. Cuenta las filas de «embeddings»: verás 3 en lugar de 2. Así compruebas que la cascada depende de esa línea."
+  },
+  {
+   "title": "Estima tu propio almacenamiento",
+   "text": "Cuenta cuántos documentos tiene tu organización, estima cuántos bloques salen de cada uno y multiplica por dimensiones por 4 bytes. Compara el resultado con la tabla de la lección para decidir si una búsqueda exacta te alcanzaría."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 8,
+   "title": "La radiografía del contrato",
+   "text": "Abrimos el contrato de transporte de Nortera Logística, una empresa ficticia, y su radiografía: lo que Doctiling guardó de este documento."
+  },
+  {
+   "t": 17,
+   "title": "768 dimensiones",
+   "text": "En el resumen, el modelo de representación: 768 dimensiones. Y el origen: el archivo PDF del contrato, de 45 kilobytes."
+  },
+  {
+   "t": 27,
+   "title": "El vector numérico",
+   "text": "Más abajo, la representación. Dimensionalidad, 768. Y el vector numérico, el embedding: una lista de números, menos 0,0051, menos 0,0029, y así hasta completar los 768. La barra de colores es su perfil, en 48 tramos."
+  },
+  {
+   "t": 49,
+   "title": "Coseno, L2 y producto punto",
+   "text": "Y la relación entre los fragmentos del contrato, medida de tres formas. Similitud del coseno: mínima 0,42, media 0,64, máxima 0,80. Distancia euclidiana, L2: de 0,63 a 1,08. Y el producto punto, que aquí muestra los mismos valores que el coseno."
+  },
+  {
+   "t": 71,
+   "title": "Lo que ocupa guardado",
+   "text": "En la pestaña Memoria, lo que ocupa guardado: 2.262 caracteres de texto, 11 representaciones guardadas, y 33 kilobytes de espacio para ellas."
+  },
+  {
+   "t": 82,
+   "title": "Filas, no solo texto",
+   "text": "Y en la misma base no solo hay documentos: abrimos la tabla envíos 2026, y aparece como una grilla, con sus columnas guía, fecha, cliente y ciudad destino, y una fila por envío."
+  }
+ ]
+}

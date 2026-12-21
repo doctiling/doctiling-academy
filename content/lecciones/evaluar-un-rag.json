@@ -1,0 +1,1042 @@
+{
+ "id": "evaluar-un-rag",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 55,
+    "title": "Conjunto de evaluación"
+   },
+   {
+    "t": 145,
+    "title": "Qué medir"
+   },
+   {
+    "t": 230,
+    "title": "Regresión"
+   },
+   {
+    "t": 279,
+    "title": "Demo"
+   },
+   {
+    "t": 382,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 406,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vas a aprender a evaluar un sistema RAG: cómo armar un conjunto de preguntas con su respuesta y su fuente, qué medir en cada una, y cómo usarlo para saber, con números, si un cambio mejoró o empeoró tu sistema."
+   },
+   {
+    "t": 15.5,
+    "text": "Empecemos con una situación que seguro te suena."
+   },
+   {
+    "t": 18.3,
+    "text": "El equipo de Nortera Logística cambia el tamaño de los bloques de su base de conocimiento."
+   },
+   {
+    "t": 23.6,
+    "text": "Alguien prueba dos preguntas a mano, las respuestas se ven bien, y el cambio sale."
+   },
+   {
+    "t": 28.4,
+    "text": "Una semana después, nadie encuentra el preaviso de los contratos de transporte."
+   },
+   {
+    "t": 33.1,
+    "text": "Nadie lo midió, así que nadie lo vio venir."
+   },
+   {
+    "t": 36.3,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 37.3,
+    "text": "Primero, cómo construir un conjunto de evaluación."
+   },
+   {
+    "t": 40.4,
+    "text": "Segundo, qué medir: la recuperación, la fidelidad de la respuesta y la cita."
+   },
+   {
+    "t": 45.1,
+    "text": "Tercero, cómo usar ese conjunto como prueba de regresión."
+   },
+   {
+    "t": 48.7,
+    "text": "Después, una demo en Python con Nortera, y al final, cómo lo hace Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 55.6,
+    "text": "Primer paso."
+   },
+   {
+    "t": 56.3,
+    "text": "Un conjunto de evaluación es una lista de preguntas reales, cada una con la respuesta que esperas y el documento de donde sale esa respuesta."
+   },
+   {
+    "t": 64.2,
+    "text": "Es el equivalente a las pruebas automáticas del software: sin ellas, cada cambio es una apuesta."
+   },
+   {
+    "t": 70.7,
+    "text": "Así se ve para Nortera."
+   },
+   {
+    "t": 72.2,
+    "text": "La primera pregunta: cuántos días de vacaciones tiene un empleado al año."
+   },
+   {
+    "t": 76.7,
+    "text": "La respuesta esperada es quince días hábiles, y la fuente es la política de vacaciones."
+   },
+   {
+    "t": 82.2,
+    "text": "La segunda pide el total de la factura FE dos cero nueve tres uno."
+   },
+   {
+    "t": 86.3,
+    "text": "La tercera, el preaviso para terminar el contrato con Transportes Andinos."
+   },
+   {
+    "t": 91,
+    "text": "Fíjate que la fuente no es opcional: sin ella no sabes si el sistema acertó por la razón correcta."
+   },
+   {
+    "t": 98,
+    "text": "¿De dónde salen las preguntas?"
+   },
+   {
+    "t": 99.8,
+    "text": "Lo mejor es tomarlas de lo que la gente ya pregunta: el historial del chat, los correos a recursos humanos, los tiquetes de soporte."
+   },
+   {
+    "t": 107.7,
+    "text": "Incluye también preguntas difíciles a propósito: códigos exactos y preguntas que cruzan dos documentos."
+   },
+   {
+    "t": 113.8,
+    "text": "Y, muy importante, preguntas cuya respuesta no está en la base."
+   },
+   {
+    "t": 117.6,
+    "text": "Ahí lo correcto es decir que no se encontró, en lugar de inventar."
+   },
+   {
+    "t": 122.1,
+    "text": "Sobre el tamaño: no necesitas miles de preguntas para empezar."
+   },
+   {
+    "t": 125.9,
+    "text": "Unas decenas de casos bien escogidos ya detectan los errores graves."
+   },
+   {
+    "t": 130.1,
+    "text": "Lo importante es que el conjunto sea fijo, con las mismas preguntas y respuestas cada vez que midas."
+   },
+   {
+    "t": 136.3,
+    "text": "Y que lo revise alguien que conoce los documentos, porque una respuesta esperada mal escrita te hará perseguir errores que no existen."
+   },
+   {
+    "t": 145.5,
+    "text": "Segundo paso: qué medir."
+   },
+   {
+    "t": 146.9,
+    "text": "Una respuesta de un RAG puede fallar en tres lugares distintos, y conviene medir cada uno por separado, porque cada falla se arregla en una parte diferente del sistema."
+   },
+   {
+    "t": 158.4,
+    "text": "La primera medida es la recuperación."
+   },
+   {
+    "t": 160.6,
+    "text": "Antes de mirar la respuesta, mira si el buscador trajo el pasaje correcto."
+   },
+   {
+    "t": 165.2,
+    "text": "La métrica más simple se llama recall arroba cinco: en cuántas preguntas apareció el documento fuente entre los cinco primeros resultados."
+   },
+   {
+    "t": 173.5,
+    "text": "Si la fuente no llegó, el modelo no tenía cómo responder bien."
+   },
+   {
+    "t": 178.2,
+    "text": "La segunda es la fidelidad: si la respuesta dice lo mismo que los pasajes recuperados, sin agregar nada."
+   },
+   {
+    "t": 184.4,
+    "text": "Una respuesta puede sonar perfecta y contener un dato que no está en ningún documento."
+   },
+   {
+    "t": 189.6,
+    "text": "Eso es una alucinación, y es lo que más daña la confianza."
+   },
+   {
+    "t": 193.1,
+    "text": "Se revisa con una persona, o con otro modelo que actúa como juez, afirmación por afirmación."
+   },
+   {
+    "t": 199.4,
+    "text": "Y la tercera es la cita."
+   },
+   {
+    "t": 200.8,
+    "text": "Aunque la respuesta sea correcta, si la cita apunta al documento equivocado, quien verifica llega a otro lado y deja de confiar."
+   },
+   {
+    "t": 208.1,
+    "text": "Se mide fácil: la cita debe incluir el documento fuente que anotaste en tu conjunto."
+   },
+   {
+    "t": 213.8,
+    "text": "Separar las tres medidas te dice dónde está el problema."
+   },
+   {
+    "t": 217,
+    "text": "Si falla la recuperación, revisa los bloques, la búsqueda o el umbral."
+   },
+   {
+    "t": 221.1,
+    "text": "Si recupera bien pero la respuesta inventa, el problema está en el prompt o en el modelo."
+   },
+   {
+    "t": 226.2,
+    "text": "Y si responde bien pero cita mal, revisa cómo se arman las citas."
+   },
+   {
+    "t": 230.9,
+    "text": "Tercer paso: la regresión."
+   },
+   {
+    "t": 232.4,
+    "text": "Una prueba de regresión responde una sola pregunta: lo que funcionaba ayer, ¿sigue funcionando hoy?"
+   },
+   {
+    "t": 238.4,
+    "text": "Cada cambio, por pequeño que parezca, se corre contra el mismo conjunto antes de salir a producción."
+   },
+   {
+    "t": 245.4,
+    "text": "El flujo es siempre el mismo."
+   },
+   {
+    "t": 247.2,
+    "text": "Propones un cambio, por ejemplo pasar los bloques de trescientas a ochocientas palabras."
+   },
+   {
+    "t": 252.6,
+    "text": "Corres la evaluación con el sistema actual y con el nuevo."
+   },
+   {
+    "t": 256.2,
+    "text": "Comparas las tres medidas, caso por caso."
+   },
+   {
+    "t": 258.8,
+    "text": "Si alguna empeora, el cambio vuelve a la mesa."
+   },
+   {
+    "t": 261.7,
+    "text": "Si todas se mantienen o mejoran, sale."
+   },
+   {
+    "t": 265.1,
+    "text": "Un detalle importante: no te quedes solo con el promedio."
+   },
+   {
+    "t": 268.3,
+    "text": "Un cambio puede subir el promedio y, al mismo tiempo, romper justo la pregunta que tu equipo usa todos los días."
+   },
+   {
+    "t": 274.7,
+    "text": "Por eso el reporte debe listar qué casos pasaron de bien a mal."
+   },
+   {
+    "t": 279.3,
+    "text": "Pasemos a la práctica con Python."
+   },
+   {
+    "t": 281.5,
+    "text": "Medimos la recuperación sobre la base de Nortera indexada con SQLite FTS5, como en la lección de búsqueda léxica."
+   },
+   {
+    "t": 289.1,
+    "text": "El conjunto vive en un archivo eval punto jsonl, una línea por caso, con pregunta, respuesta y fuente."
+   },
+   {
+    "t": 295.9,
+    "text": "La función buscar convierte la pregunta en una consulta de palabras y devuelve los cinco títulos con mejor puntaje BM25."
+   },
+   {
+    "t": 304.7,
+    "text": "Y estas dos líneas son la evaluación."
+   },
+   {
+    "t": 306.9,
+    "text": "Para cada caso, preguntamos si la fuente esperada está entre los resultados, y contamos los aciertos."
+   },
+   {
+    "t": 313.1,
+    "text": "Eso es el recall arroba cinco."
+   },
+   {
+    "t": 314.9,
+    "text": "Nada de magia: un número que puedes repetir mañana, con el mismo archivo, y comparar."
+   },
+   {
+    "t": 320.9,
+    "text": "Ahora sumamos las otras dos medidas."
+   },
+   {
+    "t": 323.2,
+    "text": "Esta función recibe un caso y la salida completa del sistema: el texto, los documentos recuperados y las citas."
+   },
+   {
+    "t": 330.1,
+    "text": "Revisa si recuperó la fuente, si la citó, y hace una aproximación barata a la fidelidad: si el texto contiene la respuesta esperada."
+   },
+   {
+    "t": 338.2,
+    "text": "Para la fidelidad completa necesitas un juez, humano o modelo, pero esta prueba simple ya atrapa muchos errores."
+   },
+   {
+    "t": 345.9,
+    "text": "Mira este ejemplo."
+   },
+   {
+    "t": 347,
+    "text": "La respuesta es correcta y el sistema recuperó la política de vacaciones."
+   },
+   {
+    "t": 351.7,
+    "text": "Pero citó la resolución."
+   },
+   {
+    "t": 353.2,
+    "text": "La revisión lo marca: cita incorrecta."
+   },
+   {
+    "t": 355.6,
+    "text": "A ojo, esa respuesta habría pasado como buena."
+   },
+   {
+    "t": 359.2,
+    "text": "Y así se ve una regresión."
+   },
+   {
+    "t": 360.8,
+    "text": "Primero con bloques de trescientas palabras, luego con bloques de ochocientas."
+   },
+   {
+    "t": 365.4,
+    "text": "Los números son ilustrativos."
+   },
+   {
+    "t": 367.2,
+    "text": "La recuperación y las citas suben, pero la respuesta empeora en un caso, y el reporte lo señala: el preaviso del contrato con Transportes Andinos."
+   },
+   {
+    "t": 375.8,
+    "text": "En un bloque más largo, ese dato quedó enterrado."
+   },
+   {
+    "t": 378.7,
+    "text": "Ahora decides con evidencia, no con intuición."
+   },
+   {
+    "t": 382.1,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 383.6,
+    "text": "Con esta misma disciplina."
+   },
+   {
+    "t": 385.1,
+    "text": "El agente se evalúa con casos fijos antes de cada cambio de comportamiento, y cada cambio de búsqueda o de agente se mide antes y después."
+   },
+   {
+    "t": 393,
+    "text": "El resultado de la certificación del agente se publica en el sitio de Doctiling."
+   },
+   {
+    "t": 397.7,
+    "text": "Y con honestidad: son conjuntos pequeños y propios, que sirven como evidencia de mejora, no como un ranking frente a otros productos."
+   },
+   {
+    "t": 406,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 408.1,
+    "text": "Cambiaste el tamaño de los bloques."
+   },
+   {
+    "t": 410.1,
+    "text": "¿Cómo sabes si mejoró?"
+   },
+   {
+    "t": 411.4,
+    "text": "¿Probando dos o tres preguntas a mano, corriendo el mismo conjunto de evaluación antes y después, o preguntándole al modelo?"
+   },
+   {
+    "t": 418.5,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 420.6,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 422.4,
+    "text": "Solo una medición repetible compara antes y después."
+   },
+   {
+    "t": 425.5,
+    "text": "Dos o tres preguntas a mano te dicen que esas preguntas funcionan, nada más."
+   },
+   {
+    "t": 430.1,
+    "text": "Y el modelo no sabe si tu sistema mejoró: no tiene con qué compararlo."
+   },
+   {
+    "t": 434.9,
+    "text": "En resumen."
+   },
+   {
+    "t": 435.6,
+    "text": "Un conjunto de evaluación son preguntas reales con su respuesta y su fuente esperadas."
+   },
+   {
+    "t": 440.9,
+    "text": "Mide por separado la recuperación, la fidelidad y la cita, porque cada falla se arregla en un lugar distinto."
+   },
+   {
+    "t": 447.6,
+    "text": "Y corre el mismo conjunto antes y después de cada cambio, revisando caso por caso."
+   },
+   {
+    "t": 453.6,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 454.9,
+    "text": "Con esta lección terminas la ruta de búsqueda y RAG en producción."
+   },
+   {
+    "t": 458.5,
+    "text": "Marca la lección como completada en doctiling punto academy, y ve por tu insignia de recuperación."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "La página pública de documentos"
+   },
+   {
+    "t": 13,
+    "title": "Números medidos, no promesas"
+   },
+   {
+    "t": 21,
+    "title": "Búsqueda: el pasaje correcto"
+   },
+   {
+    "t": 39,
+    "title": "Un modelo pequeño, local"
+   },
+   {
+    "t": 53,
+    "title": "Citar, dibujar y editar"
+   },
+   {
+    "t": 71,
+    "title": "Antes y ahora, en barras"
+   },
+   {
+    "t": 80,
+    "title": "Plan de QA funcional: 36/36"
+   },
+   {
+    "t": 91,
+    "title": "Cómo se midió"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de evaluar un RAG."
+   },
+   {
+    "t": 3.3,
+    "text": "Ahora lo vemos en vivo, en el sitio de Doctiling."
+   },
+   {
+    "t": 7.1,
+    "text": "Estamos en la página pública de documentos de Doctiling."
+   },
+   {
+    "t": 10.3,
+    "text": "Bajamos hasta la sección de benchmarks."
+   },
+   {
+    "t": 13,
+    "text": "Su título lo dice: números medidos, no promesas."
+   },
+   {
+    "t": 16.2,
+    "text": "Cada cambio de calidad entra con su medición, antes y después."
+   },
+   {
+    "t": 21,
+    "text": "Primero, la búsqueda: ¿encuentra el pasaje correcto?"
+   },
+   {
+    "t": 25.3,
+    "text": "12 preguntas con respuesta conocida."
+   },
+   {
+    "t": 28.3,
+    "text": "El recall pasó de 0,875 a 1; y la métrica que mide el orden de los resultados, de 0,878 a 0,939."
+   },
+   {
+    "t": 36.2,
+    "text": "La precisión media también sube."
+   },
+   {
+    "t": 39.4,
+    "text": "Después, el agente con un modelo pequeño, un modelo abierto corriendo en una máquina local."
+   },
+   {
+    "t": 45.5,
+    "text": "Las tareas resueltas pasaron del 22 al 60 %, y responder en el idioma de quien pregunta, del 32 al 100 %."
+   },
+   {
+    "t": 53.1,
+    "text": "Luego, el agente: citar, dibujar y editar."
+   },
+   {
+    "t": 56,
+    "text": "Mismo modelo antes y después, y un conjunto propio de preguntas para cada cambio."
+   },
+   {
+    "t": 61.9,
+    "text": "Las respuestas con enlace al bloque correcto pasaron de 0 a 97 %, y las ediciones correctas en el documento, de 5 a 15 de 15."
+   },
+   {
+    "t": 71.3,
+    "text": "Cada fila compara dos barras, antes y ahora."
+   },
+   {
+    "t": 74.3,
+    "text": "Por ejemplo, buscar de nuevo antes de decir que no hay información: de 3 a 10 de 10."
+   },
+   {
+    "t": 80.4,
+    "text": "Y el plan de QA funcional: 12 escenarios conocidos, repetidos en tres rondas para medir la estabilidad."
+   },
+   {
+    "t": 88.1,
+    "text": "Resultado: 36 de 36 ejecuciones aprobadas."
+   },
+   {
+    "t": 91.7,
+    "text": "Debajo, la nota honesta: medido con su harness interno de evaluación."
+   },
+   {
+    "t": 95.7,
+    "text": "Los conjuntos son pequeños y propios; se publican como evidencia de mejora, no como un ranking frente a terceros, y se vuelve a medir con cada cambio de búsqueda o de agente."
+   },
+   {
+    "t": 106.4,
+    "text": "Así se evalúa un RAG en Doctiling: casos fijos, medidos antes de cada cambio de comportamiento, y el resultado publicado en su sitio."
+   },
+   {
+    "t": 114.9,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "Un cambio en un sistema RAG puede mejorar unas respuestas y romper otras sin que nadie lo note. Probar dos preguntas a mano no basta para saberlo.",
+  "En esta lección aprendes a armar un conjunto de preguntas con su respuesta y su fuente, a medir por separado la recuperación, la fidelidad y la cita, y a usar ese conjunto como prueba de regresión para saber, con números, si un cambio mejoró o empeoró tu sistema."
+ ],
+ "image": {
+  "src": "/img/lecciones/evaluar-un-rag.webp",
+  "alt": "Una fila de frascos con notas revisados uno a uno por una lupa, una balanza y un hilo que los une con libros de una estantería."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 15,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "«Se ve bien»",
+     "text": "Dos o tres preguntas a mano no dicen si el sistema mejoró: solo dicen que esas tres funcionan.",
+     "example": "Cambiar el tamaño de los bloques, el modelo de embeddings, el umbral o el prompt."
+    }
+   ],
+   "text": [
+    "El equipo de Nortera Logística cambia el tamaño de los bloques de su base de conocimiento. Alguien prueba dos preguntas a mano, las respuestas se ven bien y el cambio sale. Una semana después, nadie encuentra el preaviso de los contratos de transporte.",
+    "Nadie lo midió, así que nadie lo vio venir. Para evitarlo hace falta un conjunto de evaluación, saber qué medir en cada respuesta y correr ese conjunto como prueba de regresión antes de cada cambio."
+   ]
+  },
+  {
+   "title": "Conjunto de evaluación",
+   "t": 55,
+   "intro": "Preguntas reales, con la respuesta esperada y el documento de origen.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Tres casos del conjunto de Nortera",
+     "cols": [
+      "Pregunta",
+      "Respuesta esperada",
+      "Fuente"
+     ],
+     "rows": [
+      [
+       "¿Días de vacaciones al año?",
+       "15 días hábiles",
+       "Política de vacaciones"
+      ],
+      [
+       "¿Total de la factura FE-20931?",
+       "$ 4.210.000",
+       "Factura FE-20931"
+      ],
+      [
+       "¿Preaviso con Transportes Andinos?",
+       "30 días",
+       "Contrato TA-2025-08"
+      ]
+     ],
+     "caption": "Datos ficticios de Nortera Logística."
+    },
+    {
+     "type": "points",
+     "title": "Qué preguntas incluir",
+     "items": [
+      {
+       "k": "Las que la gente ya hace",
+       "v": "historial del chat, correos a recursos humanos, tiquetes de soporte."
+      },
+      {
+       "k": "Las difíciles",
+       "v": "códigos exactos, sinónimos, preguntas que cruzan dos documentos."
+      },
+      {
+       "k": "Las que no tienen respuesta",
+       "v": "lo correcto es decir «no lo encontré», no inventar."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "points",
+     "title": "Reglas del conjunto",
+     "items": [
+      {
+       "k": "",
+       "v": "Empieza con decenas de casos, no con miles"
+      },
+      {
+       "k": "",
+       "v": "Fijo: las mismas preguntas y respuestas cada vez"
+      },
+      {
+       "k": "",
+       "v": "Revisado por alguien que conoce los documentos"
+      },
+      {
+       "k": "",
+       "v": "Guardado en un archivo versionado, junto al código"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "De dónde salen los casos del conjunto",
+     "caption": "Las fuentes reales y los casos difíciles se mezclan, y alguien que conoce los documentos los revisa antes de fijarlos.",
+     "code": "flowchart LR\n  A[\"Historial del chat\"] --> D[\"Casos candidatos\"]\n  B[\"Correos a recursos humanos\"] --> D\n  C[\"Tiquetes de soporte\"] --> D\n  E[\"Casos difíciles a propósito<br/>códigos, sinónimos, sin respuesta\"] --> D\n  D --> F[\"Revisión por alguien<br/>que conoce los documentos\"]\n  F --> G[(\"eval.jsonl versionado\")]"
+    }
+   ],
+   "text": [
+    "Un conjunto de evaluación es una lista de preguntas reales, cada una con la respuesta que esperas y el documento de donde sale esa respuesta. Es el equivalente a las pruebas automáticas del software: sin ellas, cada cambio es una apuesta.",
+    "En Nortera, la primera pregunta es cuántos días de vacaciones tiene un empleado al año; la respuesta esperada es 15 días hábiles y la fuente es la política de vacaciones. La segunda pide el total de la factura FE-20931. La tercera, el preaviso para terminar el contrato con Transportes Andinos. La fuente no es opcional: sin ella no sabes si el sistema acertó por la razón correcta.",
+    "Las mejores preguntas salen de lo que la gente ya pregunta: el historial del chat, los correos a recursos humanos, los tiquetes de soporte. Incluye también preguntas difíciles a propósito, como códigos exactos o preguntas que cruzan dos documentos. Y, muy importante, preguntas cuya respuesta no está en la base: ahí lo correcto es decir que no se encontró, en lugar de inventar.",
+    "No necesitas miles de preguntas para empezar: unas decenas de casos bien escogidos ya detectan los errores graves. Lo importante es que el conjunto sea fijo, con las mismas preguntas y respuestas cada vez que midas, y que lo revise alguien que conoce los documentos, porque una respuesta esperada mal escrita te hará perseguir errores que no existen.",
+    "Mira por qué cada caso de la tabla prueba algo distinto. «¿Días de vacaciones al año?» es una pregunta en lenguaje natural que pone a prueba la búsqueda por significado. «¿Total de la factura FE-20931?» depende de un código exacto y castiga cualquier confusión con facturas de número parecido. «¿Preaviso con Transportes Andinos?» exige encontrar una cláusula concreta dentro de un contrato largo. Un conjunto que solo tuviera preguntas del primer tipo diría que el sistema funciona bien, y no avisaría cuando se rompen las otras dos.",
+    "Un formato práctico es una línea por caso en «eval.jsonl», con los campos pregunta, respuesta y fuente, y opcionalmente una etiqueta de tipo: exacta, sinónimo, cruza documentos, sin respuesta. La etiqueta permite ver los resultados por grupo. Si un cambio sube el total pero baja todas las preguntas sin respuesta, el sistema empezó a inventar, y eso se ve en el grupo aunque no se note en el promedio. Guardar el archivo junto al código hace que cada versión del sistema tenga su conjunto asociado."
+   ]
+  },
+  {
+   "title": "Qué medir",
+   "t": 145,
+   "intro": "Recuperación, fidelidad y cita: cada falla se arregla en un lugar distinto.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "3 · ¿La cita apunta bien?",
+     "caption": "",
+     "mermaid": "flowchart LR\n  n0([\"Pregunta<br/>del conjunto de evaluación\"])\n  n1[(\"Recuperar<br/>los 5 mejores pasajes\")]\n  n2(\"Generar<br/>responde con esos pasajes\")\n  n3[\"Respuesta<br/>texto + citas\"]\n  n4[\"1 · Recuperación<br/>¿está la fuente en el top 5?\"]\n  n5[\"2 · Fidelidad<br/>¿dice solo lo que dicen los pasajes?\"]\n  n6[\"3 · Cita<br/>¿apunta al documento correcto?\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3\n  n1 --> n4\n  n2 --> n5\n  n3 --> n6",
+     "nodes": [
+      {
+       "label": "Pregunta",
+       "sub": "del conjunto de evaluación"
+      },
+      {
+       "label": "Recuperar",
+       "sub": "los 5 mejores pasajes"
+      },
+      {
+       "label": "Generar",
+       "sub": "responde con esos pasajes"
+      },
+      {
+       "label": "Respuesta",
+       "sub": "texto + citas"
+      },
+      {
+       "label": "1 · Recuperación",
+       "sub": "¿está la fuente en el top 5?"
+      },
+      {
+       "label": "2 · Fidelidad",
+       "sub": "¿dice solo lo que dicen los pasajes?"
+      },
+      {
+       "label": "3 · Cita",
+       "sub": "¿apunta al documento correcto?"
+      }
+     ],
+     "links": [
+      {
+       "from": "Pregunta",
+       "to": "Recuperar",
+       "label": ""
+      },
+      {
+       "from": "Recuperar",
+       "to": "Generar",
+       "label": ""
+      },
+      {
+       "from": "Generar",
+       "to": "Respuesta",
+       "label": ""
+      },
+      {
+       "from": "Recuperar",
+       "to": "1 · Recuperación",
+       "label": ""
+      },
+      {
+       "from": "Generar",
+       "to": "2 · Fidelidad",
+       "label": ""
+      },
+      {
+       "from": "Respuesta",
+       "to": "3 · Cita",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Cada falla, un lugar distinto",
+     "cols": [
+      "Falla",
+      "Síntoma",
+      "Dónde mirar"
+     ],
+     "rows": [
+      [
+       "Recuperación",
+       "La fuente no está en el top 5",
+       "Bloques, búsqueda, umbral"
+      ],
+      [
+       "Fidelidad",
+       "Un dato que no está en los pasajes",
+       "Prompt, modelo"
+      ],
+      [
+       "Cita",
+       "Apunta a otro documento",
+       "Cómo se arman las citas"
+      ]
+     ],
+     "caption": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "Diagnóstico según la medida que falla",
+     "caption": "Sigue el árbol desde arriba: la primera medida que falla indica dónde arreglar.",
+     "code": "flowchart TD\n  A[\"Caso que falla\"] --> B{\"¿La fuente está<br/>en el top 5?\"}\n  B -->|\"no\"| C[\"Revisar bloques, búsqueda o umbral\"]\n  B -->|\"sí\"| D{\"¿La respuesta dice solo<br/>lo que dicen los pasajes?\"}\n  D -->|\"no\"| E[\"Revisar prompt o modelo\"]\n  D -->|\"sí\"| F{\"¿La cita apunta<br/>a la fuente?\"}\n  F -->|\"no\"| G[\"Revisar cómo se arman las citas\"]\n  F -->|\"sí\"| H[\"Revisar la respuesta esperada\"]"
+    }
+   ],
+   "text": [
+    "Una respuesta de un RAG puede fallar en tres lugares distintos, y conviene medir cada uno por separado, porque cada falla se arregla en una parte diferente del sistema. La primera medida es la recuperación: antes de mirar la respuesta, mira si el buscador trajo el pasaje correcto. La métrica más simple es recall@5, en cuántas preguntas apareció el documento fuente entre los cinco primeros resultados. Si la fuente no llegó, el modelo no tenía cómo responder bien.",
+    "La segunda es la fidelidad: si la respuesta dice lo mismo que los pasajes recuperados, sin agregar nada. Una respuesta puede sonar perfecta y contener un dato que no está en ningún documento; eso es una alucinación, y es lo que más daña la confianza. Se revisa con una persona o con otro modelo que actúa como juez, afirmación por afirmación. La tercera es la cita: aunque la respuesta sea correcta, si la cita apunta al documento equivocado, quien verifica llega a otro lado y deja de confiar. Se mide fácil, porque la cita debe incluir el documento fuente anotado en el conjunto.",
+    "Separar las tres medidas te dice dónde está el problema. Si falla la recuperación, revisa los bloques, la búsqueda o el umbral. Si recupera bien pero la respuesta inventa, el problema está en el prompt o en el modelo. Y si responde bien pero cita mal, revisa cómo se arman las citas.",
+    "Recorre las tres medidas con el caso de las vacaciones. Recuperación: ¿la política de vacaciones está entre los 5 pasajes recuperados? Si no, el modelo solo puede adivinar. Fidelidad: si la respuesta dice 15 días hábiles y además agrega que se pueden acumular, ¿alguno de los pasajes dice eso? Si ninguno lo dice, es una alucinación aunque suene razonable. Cita: ¿la cita lleva a la política de vacaciones o a otro documento? Cada pregunta del conjunto produce tres respuestas de sí o no, y eso es lo que se cuenta.",
+    "Para la fidelidad, un juez puede ser una persona o un modelo, y conviene saber qué hace cada uno bien. Una persona que conoce los documentos es el juez más confiable, pero revisar decenas de respuestas en cada cambio cansa. Un modelo como juez escala mejor: recibe los pasajes y la respuesta, separa la respuesta en afirmaciones y marca cuáles están respaldadas. A cambio, también se equivoca. Una práctica razonable es revisar a mano una muestra de los veredictos del juez para saber cuánto confiar en él."
+   ]
+  },
+  {
+   "title": "Regresión",
+   "t": 230,
+   "intro": "Mismo conjunto, antes y después. Si algo empeora, el cambio no sale.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Compara caso por caso",
+     "caption": "El promedio esconde los casos que se rompieron.",
+     "mermaid": "flowchart LR\n  n0[\"Cambio propuesto<br/>bloques de 300 → 800 palabras\"]\n  n1[\"Evaluar<br/>mismo conjunto, antes y después\"]\n  n2[\"Comparar<br/>caso por caso\"]\n  n3[\"Sale a producción<br/>nada empeoró\"]\n  n4[\"Vuelve a la mesa<br/>algún caso empeoró\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3\n  n2 --> n4",
+     "nodes": [
+      {
+       "label": "Cambio propuesto",
+       "sub": "bloques de 300 → 800 palabras"
+      },
+      {
+       "label": "Evaluar",
+       "sub": "mismo conjunto, antes y después"
+      },
+      {
+       "label": "Comparar",
+       "sub": "caso por caso"
+      },
+      {
+       "label": "Sale a producción",
+       "sub": "nada empeoró"
+      },
+      {
+       "label": "Vuelve a la mesa",
+       "sub": "algún caso empeoró"
+      }
+     ],
+     "links": [
+      {
+       "from": "Cambio propuesto",
+       "to": "Evaluar",
+       "label": ""
+      },
+      {
+       "from": "Evaluar",
+       "to": "Comparar",
+       "label": ""
+      },
+      {
+       "from": "Comparar",
+       "to": "Sale a producción",
+       "label": ""
+      },
+      {
+       "from": "Comparar",
+       "to": "Vuelve a la mesa",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "mermaid",
+     "title": "Una regresión en secuencia",
+     "caption": "El cambio solo sale si el reporte caso por caso no muestra nada que empeoró.",
+     "code": "sequenceDiagram\n  participant D as Equipo\n  participant E as Evaluación\n  participant A as Sistema actual\n  participant N as Sistema nuevo\n  D->>E: propone bloques de 800 palabras\n  E->>A: correr eval.jsonl\n  E->>N: correr eval.jsonl\n  A-->>E: resultados por caso\n  N-->>E: resultados por caso\n  E-->>D: preaviso pasó de bien a mal\n  D->>D: el cambio vuelve a la mesa"
+    }
+   ],
+   "text": [
+    "Una prueba de regresión responde una sola pregunta: lo que funcionaba ayer, ¿sigue funcionando hoy? Cada cambio, por pequeño que parezca, se corre contra el mismo conjunto antes de salir a producción.",
+    "El flujo es siempre el mismo. Propones un cambio, por ejemplo pasar los bloques de 300 a 800 palabras. Corres la evaluación con el sistema actual y con el nuevo, y comparas las tres medidas caso por caso. Si alguna empeora, el cambio vuelve a la mesa; si todas se mantienen o mejoran, sale.",
+    "No te quedes solo con el promedio. Un cambio puede subir el promedio y, al mismo tiempo, romper justo la pregunta que tu equipo usa todos los días. Por eso el reporte debe listar qué casos pasaron de bien a mal.",
+    "El caso de los bloques muestra por qué se compara caso por caso. Con bloques de 800 palabras, el contrato con Transportes Andinos queda en menos pedazos, así que es más fácil recuperarlo y la cita acierta más. Pero la cláusula del preaviso ahora comparte bloque con muchas otras cláusulas, y el modelo, al leer un bloque tan largo, ya no menciona los 30 días. El promedio sube y una respuesta que la gente usa empeora. El reporte que lista los casos que pasaron de bien a mal convierte esa contradicción en algo visible."
+   ]
+  },
+  {
+   "title": "Demo",
+   "t": 279,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Paso 4: medir la recuperación",
+     "lang": "python",
+     "file": "evaluar.py",
+     "code": "import json, re, sqlite3\n\ndb = sqlite3.connect(\"nortera.db\")  # tabla FTS5 docs(titulo, cuerpo)\ncasos = [json.loads(l) for l in open(\"eval.jsonl\", encoding=\"utf-8\")]\n\ndef buscar(pregunta, k=5):\n    q = \" OR \".join(f'\"{w}\"' for w in re.findall(r\"\\w+\", pregunta))\n    sql = \"SELECT titulo FROM docs WHERE docs MATCH ? ORDER BY bm25(docs) LIMIT ?\"\n    return [fila[0] for fila in db.execute(sql, (q, k))]\n\naciertos = sum(c[\"fuente\"] in buscar(c[\"pregunta\"]) for c in casos)\nprint(f\"recall@5: {aciertos}/{len(casos)} = {aciertos / len(casos):.0%}\")",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Contar aciertos",
+     "lang": "python",
+     "file": "evaluar.py",
+     "code": "import json, re, sqlite3\n\ndb = sqlite3.connect(\"nortera.db\")  # tabla FTS5 docs(titulo, cuerpo)\ncasos = [json.loads(l) for l in open(\"eval.jsonl\", encoding=\"utf-8\")]\n\ndef buscar(pregunta, k=5):\n    q = \" OR \".join(f'\"{w}\"' for w in re.findall(r\"\\w+\", pregunta))\n    sql = \"SELECT titulo FROM docs WHERE docs MATCH ? ORDER BY bm25(docs) LIMIT ?\"\n    return [fila[0] for fila in db.execute(sql, (q, k))]\n\naciertos = sum(c[\"fuente\"] in buscar(c[\"pregunta\"]) for c in casos)\nprint(f\"recall@5: {aciertos}/{len(casos)} = {aciertos / len(casos):.0%}\")",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Revisar las tres medidas",
+     "lang": "python",
+     "file": "revisar.py",
+     "code": "def revisar(caso, salida):\n    # salida = {\"texto\": \"...\", \"recuperados\": [...], \"citas\": [...]}\n    return {\n        \"recupero\": caso[\"fuente\"] in salida[\"recuperados\"],\n        \"cita_ok\": caso[\"fuente\"] in salida[\"citas\"],\n        \"menciona\": caso[\"respuesta\"].lower() in salida[\"texto\"].lower(),\n    }\n\ncaso = {\"respuesta\": \"15 días hábiles\", \"fuente\": \"Política de vacaciones\"}\nsalida = {\"texto\": \"Tienes 15 días hábiles al año.\",\n          \"recuperados\": [\"Política de vacaciones\", \"Resolución 2024-117\"],\n          \"citas\": [\"Resolución 2024-117\"]}\nprint(revisar(caso, salida))\n# {'recupero': True, 'cita_ok': False, 'menciona': True}",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Correcta, pero mal citada",
+     "lang": "python",
+     "file": "revisar.py",
+     "code": "def revisar(caso, salida):\n    # salida = {\"texto\": \"...\", \"recuperados\": [...], \"citas\": [...]}\n    return {\n        \"recupero\": caso[\"fuente\"] in salida[\"recuperados\"],\n        \"cita_ok\": caso[\"fuente\"] in salida[\"citas\"],\n        \"menciona\": caso[\"respuesta\"].lower() in salida[\"texto\"].lower(),\n    }\n\ncaso = {\"respuesta\": \"15 días hábiles\", \"fuente\": \"Política de vacaciones\"}\nsalida = {\"texto\": \"Tienes 15 días hábiles al año.\",\n          \"recuperados\": [\"Política de vacaciones\", \"Resolución 2024-117\"],\n          \"citas\": [\"Resolución 2024-117\"]}\nprint(revisar(caso, salida))\n# {'recupero': True, 'cita_ok': False, 'menciona': True}",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "Antes y después del cambio",
+     "lines": [
+      "$ python3 evaluar.py   # bloques de 300 palabras",
+      "recall@5 83%   cita 79%   menciona 75%",
+      "$ python3 evaluar.py   # bloques de 800 palabras",
+      "recall@5 92%   cita 88%   menciona 71%",
+      "",
+      "pasó de bien a mal: «¿Preaviso con Transportes Andinos?»"
+     ],
+     "caption": "Valores ilustrativos: lo que importa es comparar caso por caso."
+    }
+   ],
+   "text": [
+    "La demo mide la recuperación sobre la base de Nortera indexada con SQLite FTS5. El conjunto vive en un archivo «eval.jsonl», una línea por caso, con pregunta, respuesta y fuente. La función «buscar» convierte la pregunta en una consulta de palabras y devuelve los cinco títulos con mejor puntaje BM25. La evaluación son dos líneas: para cada caso se comprueba si la fuente esperada está entre los resultados y se cuentan los aciertos. Eso es el recall@5, un número que puedes repetir mañana con el mismo archivo y comparar.",
+    "Una segunda función suma las otras dos medidas. Recibe un caso y la salida completa del sistema, con el texto, los documentos recuperados y las citas. Revisa si recuperó la fuente, si la citó, y hace una aproximación barata a la fidelidad: si el texto contiene la respuesta esperada. Para la fidelidad completa necesitas un juez, humano o modelo, pero esta prueba simple ya atrapa muchos errores.",
+    "En el ejemplo, la respuesta es correcta y el sistema recuperó la política de vacaciones, pero citó la resolución. La revisión lo marca como cita incorrecta; a ojo, esa respuesta habría pasado como buena.",
+    "La regresión compara bloques de 300 palabras con bloques de 800, con números ilustrativos. La recuperación y las citas suben, pero la respuesta empeora en un caso, y el reporte lo señala: el preaviso del contrato con Transportes Andinos, que en un bloque más largo quedó enterrado. Con eso decides con evidencia, no con intuición.",
+    "Lee «revisar» como un ejemplo de por qué medir por separado. En el caso de ejemplo, «recupero» es verdadero y «menciona» también: el sistema trajo la política de vacaciones y el texto dice 15 días hábiles. Solo «cita_ok» es falso, porque la cita apunta a la Resolución 2024-117. Si se hubiera evaluado solo si la respuesta es correcta, este caso habría pasado. Con las tres medidas, el problema queda localizado: no es la búsqueda ni el modelo, es la forma en que se arman las citas.",
+    "La medida «menciona» tiene límites que conviene conocer. Busca la respuesta esperada como texto dentro de la respuesta del sistema, así que «15 días hábiles» no coincide con «quince días hábiles» ni con «15 días laborables», aunque sean correctas. Y a la inversa, una respuesta que diga «no son 15 días hábiles» la pasaría. Por eso es una aproximación barata, útil para detectar caídas grandes, que se complementa con un juez cuando la decisión importa."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 434,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Conjunto de evaluación: preguntas reales con respuesta y fuente esperadas",
+      "Mide recuperación, fidelidad y cita por separado",
+      "Regresión: el mismo conjunto antes y después de cada cambio",
+      "Mira caso por caso, no solo el promedio"
+     ]
+    }
+   ],
+   "text": [
+    "Un conjunto de evaluación son preguntas reales con su respuesta y su fuente esperadas. Mide por separado la recuperación, la fidelidad y la cita, porque cada falla se arregla en un lugar distinto. Y corre el mismo conjunto antes y después de cada cambio, revisando caso por caso."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Probar a mano dos preguntas",
+   "text": "Que dos respuestas se vean bien no dice nada del resto. Sin un conjunto fijo, los errores aparecen cuando alguien los sufre."
+  },
+  {
+   "title": "Omitir la fuente esperada",
+   "text": "Sin la fuente anotada no se puede medir recuperación ni cita, y no sabes si el sistema acertó por la razón correcta."
+  },
+  {
+   "title": "Olvidar las preguntas sin respuesta",
+   "text": "Si todas las preguntas tienen respuesta, nunca se mide si el sistema inventa. Incluye casos donde lo correcto es decir que no se encontró."
+  },
+  {
+   "title": "Mirar solo el promedio",
+   "text": "Un promedio que sube puede esconder una pregunta clave que se rompió. Lista siempre los casos que pasaron de bien a mal."
+  },
+  {
+   "title": "Cambiar el conjunto entre mediciones",
+   "text": "Si las preguntas cambian entre el antes y el después, la diferencia ya no se debe al cambio del sistema. El conjunto se mantiene fijo y versionado."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Escribe diez casos",
+   "text": "Crea un «eval.jsonl» con 10 preguntas sobre documentos que conozcas: 3 con códigos exactos, 3 con sinónimos, 2 que crucen dos documentos y 2 sin respuesta. Para cada una anota respuesta y fuente. Notarás que escribir la respuesta esperada te obliga a releer el documento."
+  },
+  {
+   "title": "Rompe la cita a propósito",
+   "text": "Con la función «revisar», cambia la lista «citas» a la fuente correcta y vuelve a ejecutar. Luego quita la política de vacaciones de «recuperados». Observa qué campo cambia en cada caso y qué parte del sistema señalaría."
+  },
+  {
+   "title": "Compara dos configuraciones",
+   "text": "Ejecuta «evaluar.py» con k = 3 y con k = 10 en la función «buscar». Anota qué casos entran o salen entre una y otra. Verás que el recall sube con k mayor, y piensa qué costo tiene mandar más pasajes al modelo."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "La página pública de documentos",
+   "text": "Estamos en la página pública de documentos de Doctiling. Bajamos hasta la sección de benchmarks."
+  },
+  {
+   "t": 13,
+   "title": "Números medidos, no promesas",
+   "text": "Su título lo dice: números medidos, no promesas. Cada cambio de calidad entra con su medición, antes y después."
+  },
+  {
+   "t": 21,
+   "title": "Búsqueda: el pasaje correcto",
+   "text": "Primero, la búsqueda: ¿encuentra el pasaje correcto? 12 preguntas con respuesta conocida. El recall pasó de 0,875 a 1; y la métrica que mide el orden de los resultados, de 0,878 a 0,939. La precisión media también sube."
+  },
+  {
+   "t": 39,
+   "title": "Un modelo pequeño, local",
+   "text": "Después, el agente con un modelo pequeño, un modelo abierto corriendo en una máquina local. Las tareas resueltas pasaron del 22 al 60 %, y responder en el idioma de quien pregunta, del 32 al 100 %."
+  },
+  {
+   "t": 53,
+   "title": "Citar, dibujar y editar",
+   "text": "Luego, el agente: citar, dibujar y editar. Mismo modelo antes y después, y un conjunto propio de preguntas para cada cambio. Las respuestas con enlace al bloque correcto pasaron de 0 a 97 %, y las ediciones correctas en el documento, de 5 a 15 de 15."
+  },
+  {
+   "t": 71,
+   "title": "Antes y ahora, en barras",
+   "text": "Cada fila compara dos barras, antes y ahora. Por ejemplo, buscar de nuevo antes de decir que no hay información: de 3 a 10 de 10."
+  },
+  {
+   "t": 80,
+   "title": "Plan de QA funcional: 36/36",
+   "text": "Y el plan de QA funcional: 12 escenarios conocidos, repetidos en tres rondas para medir la estabilidad. Resultado: 36 de 36 ejecuciones aprobadas."
+  },
+  {
+   "t": 91,
+   "title": "Cómo se midió",
+   "text": "Debajo, la nota honesta: medido con su harness interno de evaluación. Los conjuntos son pequeños y propios; se publican como evidencia de mejora, no como un ranking frente a terceros, y se vuelve a medir con cada cambio de búsqueda o de agente."
+  }
+ ]
+}

@@ -55,10 +55,20 @@ interface ProgressApi {
   /** Would marking this lesson open the sign-in dialog? */
   isLocked: (id: string) => boolean;
   toggle: (id: string) => void;
+  /** Marks a lesson as done (never unmarks): used when its video ends. */
+  markDone: (id: string) => void;
   ready: boolean;
+  /** The last save that failed (the screen already went back to what is stored). */
+  saveError: { id: string; done: boolean } | null;
+  retry: () => void;
+  dismissError: () => void;
 }
 
-const Ctx = createContext<ProgressApi>({ done: new Set(), isDone: () => false, isLocked: () => false, toggle: () => {}, ready: false });
+const noop = () => {};
+const Ctx = createContext<ProgressApi>({
+  done: new Set(), isDone: () => false, isLocked: () => false, toggle: noop, markDone: noop, ready: false,
+  saveError: null, retry: noop, dismissError: noop,
+});
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const { user, signInRequest, requestSignIn } = useAuth();
@@ -98,8 +108,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // The dialog closed without signing in: forget the lesson that was waiting.
   useEffect(() => { if (!signInRequest && !userId) pending.current = null; }, [signInRequest, userId]);
 
-  const toggle = useCallback((id: string) => {
-    const marking = !done.has(id);
+  const [saveError, setSaveError] = useState<{ id: string; done: boolean } | null>(null);
+
+  const setLesson = useCallback((id: string, marking: boolean) => {
+    if (marking === done.has(id)) return;
     if (marking && needsSignIn(id, done, !!userId)) {
       pending.current = id;
       requestSignIn({ lessonId: id });
@@ -108,15 +120,28 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     const next = new Set(done);
     if (marking) next.add(id); else next.delete(id);
     setDone(next);
+    setSaveError(null);
     if (!userId) { writeDone(next); return; }
     api<{ done: string[] }>("/api/progress", { method: "PUT", body: JSON.stringify({ id, done: marking }) })
       .then((r) => setDone(new Set(r.done)))
-      .catch(() => setDone(done)); // revert what the screen showed
+      .catch((e) => {
+        console.error("[academy] no se pudo guardar el avance", e);
+        setDone(done); // back to what is stored…
+        setSaveError({ id, done: marking }); // …and say so
+      });
   }, [done, userId, requestSignIn]);
 
+  const toggle = useCallback((id: string) => setLesson(id, !done.has(id)), [setLesson, done]);
+  const markDone = useCallback((id: string) => setLesson(id, true), [setLesson]);
+  const retry = useCallback(() => { if (saveError) setLesson(saveError.id, saveError.done); }, [saveError, setLesson]);
+  const dismissError = useCallback(() => setSaveError(null), []);
+
   const api_ = useMemo(
-    () => ({ done, isDone: (id: string) => done.has(id), isLocked: (id: string) => needsSignIn(id, done, !!userId), toggle, ready }),
-    [done, toggle, ready, userId],
+    () => ({
+      done, isDone: (id: string) => done.has(id), isLocked: (id: string) => needsSignIn(id, done, !!userId),
+      toggle, markDone, ready, saveError, retry, dismissError,
+    }),
+    [done, toggle, markDone, ready, userId, saveError, retry, dismissError],
   );
   return <Ctx.Provider value={api_}>{children}</Ctx.Provider>;
 }

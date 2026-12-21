@@ -30,6 +30,7 @@ export function validate(c) {
     str(l.summary, `${w}.summary`);
     if (!Number.isInteger(l.minutes) || l.minutes < 1 || l.minutes > 120) e.push(`${w}.minutes: entero 1–120`);
     if (l.videoId !== null && !VIDEO.test(l.videoId ?? "")) e.push(`${w}.videoId: null o un id de YouTube de 11 caracteres`);
+    if (l.demoVideoId != null && !VIDEO.test(l.demoVideoId)) e.push(`${w}.demoVideoId: null o un id de YouTube de 11 caracteres`);
     if (!Array.isArray(l.concepts) || !l.concepts.length) e.push(`${w}.concepts: al menos uno`);
     else l.concepts.forEach((k, j) => { str(k.term, `${w}.concepts[${j}].term`); str(k.text, `${w}.concepts[${j}].text`); });
     str(l.doctiling?.text, `${w}.doctiling.text`);

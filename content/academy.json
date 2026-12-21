@@ -30,7 +30,9 @@
       "accent": "sand",
       "badge": { "name": "Recuperación", "description": "Sabes diseñar y medir la búsqueda que alimenta a un modelo." },
       "modules": [
-        { "id": "recuperar", "title": "Recuperar mejor", "lessons": ["busqueda-hibrida", "umbrales-y-reranking"] },
+        { "id": "preparar", "title": "Preparar los datos", "lessons": ["chunking-en-produccion", "bases-de-datos-para-ia"] },
+        { "id": "recuperar", "title": "Recuperar mejor", "lessons": ["busqueda-lexica", "busqueda-hibrida", "umbrales-y-reranking"] },
+        { "id": "conocimiento", "title": "Conocimiento estructurado", "lessons": ["ontologias"] },
         { "id": "web", "title": "Investigar en la web", "lessons": ["investigacion-web"] },
         { "id": "medir", "title": "Medir", "lessons": ["evaluar-un-rag"] }
       ]
@@ -43,9 +45,10 @@
       "accent": "navy",
       "badge": { "name": "Agentes", "description": "Entiendes cómo un agente usa herramientas sin perder el control." },
       "modules": [
-        { "id": "herramientas", "title": "Herramientas", "lessons": ["agentes-y-herramientas", "agente-que-edita"] },
+        { "id": "herramientas", "title": "Herramientas", "lessons": ["agentes-y-herramientas", "disenar-herramientas", "agente-que-edita"] },
+        { "id": "construir", "title": "Construir agentes", "lessons": ["ingenieria-de-loops", "skills-de-agente"] },
         { "id": "autonomia", "title": "Trabajo en segundo plano", "lessons": ["tareas-programadas"] },
-        { "id": "protocolos", "title": "Conectar con otros", "lessons": ["mcp"] }
+        { "id": "protocolos", "title": "Conectar con otros", "lessons": ["mcp", "webhooks"] }
       ]
     },
     {
@@ -56,7 +59,7 @@
       "accent": "alert",
       "badge": { "name": "Control", "description": "Sabes qué preguntar antes de dejar entrar una IA a los documentos de tu empresa." },
       "modules": [
-        { "id": "riesgos", "title": "Riesgos", "lessons": ["prompt-injection"] },
+        { "id": "riesgos", "title": "Riesgos", "lessons": ["prompt-injection", "guardrails"] },
         { "id": "gobierno", "title": "Gobierno", "lessons": ["permisos-y-roles", "clasificacion-y-ia-externa", "auditoria"] },
         { "id": "soberania", "title": "Soberanía", "lessons": ["modelos-locales"] }
       ]
@@ -68,7 +71,8 @@
       "title": "Qué es un LLM (y qué no es)",
       "summary": "Un modelo de lenguaje predice la siguiente palabra a partir de todo lo que leyó en su entrenamiento. Eso lo hace fluido, pero no lo convierte en una base de datos de hechos.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "Xvq5jGApCE4",
+      "demoVideoId": "mJIdeg_1Emk",
       "concepts": [
         { "term": "Predicción del siguiente token", "text": "El modelo genera texto pieza a pieza, eligiendo la continuación más probable según el contexto." },
         { "term": "Conocimiento congelado", "text": "Lo que sabe viene de su entrenamiento, con una fecha de corte. No conoce tus documentos ni lo que pasó después." },
@@ -94,7 +98,8 @@
       "title": "Tokens y ventana de contexto",
       "summary": "Los modelos no leen palabras sino tokens, y solo pueden atender una cantidad limitada a la vez. Eso define el costo y qué tanto documento cabe en una pregunta.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "ArZw82uCgsM",
+      "demoVideoId": "zHa0EZa8KbY",
       "concepts": [
         { "term": "Token", "text": "Un fragmento de texto (una palabra, parte de una palabra o un signo). El uso de un modelo se mide y se cobra en tokens." },
         { "term": "Ventana de contexto", "text": "El máximo de tokens que el modelo puede considerar en una sola llamada: la pregunta, las instrucciones y los documentos." },
@@ -121,7 +126,8 @@
       "title": "Por qué alucina un modelo",
       "summary": "Una alucinación es una respuesta plausible pero falsa. No es un error raro: es lo que pasa cuando el modelo completa sin fuente.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "TYIS-eKLe70",
+      "demoVideoId": "YX2GzZiak_c",
       "concepts": [
         { "term": "Alucinación", "text": "Contenido inventado presentado con seguridad: una cifra, una cita o una norma que no existe." },
         { "term": "Anclaje (grounding)", "text": "Obligar al modelo a responder desde un texto dado reduce las invenciones y permite verificarlas." },
@@ -147,7 +153,8 @@
       "title": "Embeddings: el significado como coordenadas",
       "summary": "Un embedding convierte un texto en una lista de números que representa su significado. Textos que dicen lo mismo con otras palabras quedan cerca.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "3Sp70yRx__I",
+      "demoVideoId": "eTbVwxQDKaA",
       "concepts": [
         { "term": "Vector", "text": "Una lista de cientos de números. Cada texto ocupa un punto en ese espacio." },
         { "term": "Cercanía semántica", "text": "«Fecha de vencimiento» y «cuándo expira» quedan cerca aunque no compartan palabras." },
@@ -173,7 +180,8 @@
       "title": "Búsqueda vectorial y similitud",
       "summary": "Buscar por significado es encontrar los vectores más cercanos al de la pregunta. La medida más común es la similitud coseno.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "TMQSiAhioms",
+      "demoVideoId": "cos2Acccz4c",
       "concepts": [
         { "term": "Similitud coseno", "text": "Mide el ángulo entre dos vectores: 1 es idéntico en dirección, 0 no tiene relación." },
         { "term": "Top-k", "text": "Se toman los k pasajes más parecidos a la pregunta, no todos." },
@@ -199,7 +207,8 @@
       "title": "Partir documentos: chunking",
       "summary": "Antes de buscar hay que partir el documento en bloques. Bloques muy grandes diluyen el significado; muy pequeños pierden el contexto.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "vggXoGwv4QE",
+      "demoVideoId": "LcrUtST8KPc",
       "concepts": [
         { "term": "Bloque (chunk)", "text": "Unidad que se indexa y se recupera: un párrafo, una sección o una fila de tabla." },
         { "term": "Respetar la estructura", "text": "Partir por títulos, párrafos y tablas da mejores bloques que cortar cada N caracteres." },
@@ -223,7 +232,8 @@
       "title": "RAG en una lección",
       "summary": "Retrieval-Augmented Generation: primero se recuperan los pasajes relevantes, después el modelo responde usando solo esos pasajes.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "wrpQiCoZBaE",
+      "demoVideoId": "UZETPpkPkYo",
       "concepts": [
         { "term": "Recuperar", "text": "Buscar en tu base los bloques que responden la pregunta." },
         { "term": "Aumentar", "text": "Poner esos bloques en el contexto del modelo junto con las instrucciones." },
@@ -249,7 +259,8 @@
       "title": "Citas verificables",
       "summary": "Una cita sirve si te lleva al lugar exacto y si el sistema comprueba que el modelo de verdad leyó lo que cita.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "VOpYisBsOZY",
+      "demoVideoId": "4SpGISMWiLc",
       "concepts": [
         { "term": "Identificador de pasaje", "text": "Cada pasaje que se le da al modelo lleva un id; la respuesta cita ids, no frases sueltas." },
         { "term": "Verificación de la cita", "text": "Si el modelo cita un id que no estaba en su contexto, la cita se descarta." },
@@ -273,7 +284,8 @@
       "title": "OCR y extracción de documentos escaneados",
       "summary": "Un PDF escaneado es una imagen. Para buscar en él hay que reconocer el texto (OCR) sin perder líneas, tablas ni el orden de lectura.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "ec9pQPAMD40",
+      "demoVideoId": "kYZxN_s4eXA",
       "concepts": [
         { "term": "OCR", "text": "Reconocimiento óptico de caracteres: convierte la imagen de una página en texto." },
         { "term": "Estructura", "text": "Además del texto importa la forma: qué es tabla, qué es encabezado, qué valor va con qué campo." },
@@ -299,7 +311,8 @@
       "title": "Preguntarle a una tabla: del lenguaje a SQL",
       "summary": "Para sumar, filtrar o agrupar, el modelo no debe leer la tabla entera: debe escribir una consulta y dejar que la base calcule.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "1R4ukfQiWLs",
+      "demoVideoId": "3sftRIeVLVQ",
       "concepts": [
         { "term": "Texto a SQL", "text": "El modelo traduce la pregunta a una consulta estructurada sobre el esquema de la tabla." },
         { "term": "Esquema primero", "text": "Con los nombres y tipos de columna, el modelo escribe la consulta sin ver todas las filas." },
@@ -323,7 +336,8 @@
       "title": "Búsqueda híbrida: palabras clave + significado",
       "summary": "La búsqueda vectorial entiende sinónimos pero falla con códigos, nombres y números exactos. BM25 hace lo contrario. Juntas se cubren.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "0-StfkiUOQ0",
+      "demoVideoId": "TP0e9tbqyQc",
       "concepts": [
         { "term": "BM25", "text": "Algoritmo clásico de búsqueda por palabras que premia los términos raros y frecuentes en el documento." },
         { "term": "Fusión de resultados", "text": "Se combinan los rankings de ambas búsquedas en uno solo." },
@@ -342,14 +356,15 @@
         "answer": 1,
         "explanation": "Los códigos exactos no tienen «significado»: los encuentra la coincidencia de términos."
       },
-      "requires": ["rag-en-una-leccion"]
+      "requires": ["rag-en-una-leccion", "busqueda-lexica"]
     },
     {
       "id": "umbrales-y-reranking",
       "title": "Umbrales y reranking",
       "summary": "Recuperar 20 pasajes y mandar los 5 mejores. Un reranker reordena con un modelo más fino; un umbral evita mandar lo que no sirve.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "XDG6KPsp1nA",
+      "demoVideoId": "tQzE4wPepBg",
       "concepts": [
         { "term": "Reranker", "text": "Modelo que lee pregunta y pasaje juntos y da una puntuación más precisa que la similitud de vectores." },
         { "term": "Costo vs. calidad", "text": "El reranking mejora el orden pero agrega latencia y costo: se mide antes de activarlo." },
@@ -373,7 +388,8 @@
       "title": "Investigar en la web sin perder la fuente",
       "summary": "Cuando la respuesta no está en tus documentos, el agente puede buscar en la web. El reto es leer la página, quedarse con lo relevante y citarla.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "iJBwU1BkGqQ",
+      "demoVideoId": "cpuCCF9PKTU",
       "concepts": [
         { "term": "Buscar", "text": "Un metabuscador devuelve páginas candidatas." },
         { "term": "Leer", "text": "Un lector abre la página (aunque dependa de JavaScript) y la convierte en texto limpio." },
@@ -400,7 +416,8 @@
       "title": "Evaluar un RAG",
       "summary": "Si no se mide, no se sabe si un cambio mejoró o empeoró. Una evaluación es un conjunto de preguntas con la respuesta y la fuente esperadas.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "iepBmartbHc",
+      "demoVideoId": "4bmJIQUIu2k",
       "concepts": [
         { "term": "Conjunto de evaluación", "text": "Preguntas reales con respuesta esperada y documento de origen." },
         { "term": "Qué se mide", "text": "Si recuperó el pasaje correcto, si la respuesta es fiel a él y si la cita apunta bien." },
@@ -424,7 +441,8 @@
       "title": "Agentes y herramientas",
       "summary": "Un agente es un modelo que, además de responder, decide qué herramienta usar (buscar, consultar una tabla, editar) y repite hasta terminar.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "fYCs1YHfP_8",
+      "demoVideoId": "fb9GJaHV4X4",
       "concepts": [
         { "term": "Herramienta", "text": "Una función con nombre, descripción y parámetros que el modelo puede pedir ejecutar." },
         { "term": "Bucle razonar-actuar", "text": "El modelo pide una herramienta, ve el resultado y decide el siguiente paso." },
@@ -450,14 +468,15 @@
       "title": "El agente que edita: confirmar y deshacer",
       "summary": "Cuando un agente cambia datos, el diseño importa más que el modelo: mostrar el cambio, pedir confirmación y poder deshacer.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "iPFbFjLwDrE",
+      "demoVideoId": "U1kxAvADdMc",
       "concepts": [
         { "term": "Cambio visible", "text": "El usuario ve qué se va a cambiar antes de que pase." },
         { "term": "Mantener o deshacer", "text": "Todo cambio del agente es reversible desde la misma pantalla." },
         { "term": "Escrituras verificadas", "text": "Después de escribir, el agente comprueba que el cambio quedó como dijo." }
       ],
       "doctiling": {
-        "text": "Pídele a Doctiling que corrija un dato: el agente lo busca en tu documento, lo corrige ahí mismo y te deja decidir entre mantener o deshacer.",
+        "text": "Pídele a Doctiling que corrija un dato: el agente lo busca en tu documento, lo corrige ahí mismo y, en el modo Edición del documento, te deja decidir entre mantener o deshacer; cada cambio queda en el historial del bloque para restaurarlo.",
         "path": ""
       },
       "resources": [],
@@ -474,7 +493,8 @@
       "title": "Tareas programadas: el agente que trabaja solo",
       "summary": "Un agente también puede trabajar sin que le preguntes: revisar documentos cada mañana y avisarte solo si hay algo.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "oRq0sFWtHEQ",
+      "demoVideoId": "5axxhy0VOL4",
       "concepts": [
         { "term": "Disparador", "text": "Una hora o una frecuencia que inicia la tarea." },
         { "term": "Instrucción fija", "text": "La tarea describe qué revisar y cuándo vale la pena avisar." },
@@ -498,7 +518,8 @@
       "title": "MCP: conectar tu conocimiento a cualquier asistente",
       "summary": "Model Context Protocol es un estándar abierto para que un asistente de IA use herramientas y datos de otros sistemas.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "5zYBZw-imf0",
+      "demoVideoId": "F2h3_kDglZQ",
       "concepts": [
         { "term": "Servidor MCP", "text": "Expone herramientas y recursos (buscar, leer) con un contrato común." },
         { "term": "Cliente MCP", "text": "El asistente (de escritorio o de código) que se conecta y las usa." },
@@ -524,7 +545,8 @@
       "title": "Prompt injection: cuando el documento da órdenes",
       "summary": "Un texto que el agente lee (una página web, un correo, un PDF) puede contener instrucciones. Si el agente las obedece, quien escribió el texto lo controla.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "5hXv73MgvRA",
+      "demoVideoId": "eLvXjaV9kEU",
       "concepts": [
         { "term": "Inyección indirecta", "text": "Las instrucciones no las escribe el usuario: vienen escondidas en el contenido que se lee." },
         { "term": "Datos, no órdenes", "text": "Lo leído se trata como información; las acciones solo las pide el usuario." },
@@ -550,7 +572,8 @@
       "title": "Permisos y roles: cada quien ve lo suyo",
       "summary": "Un asistente con acceso a todo responde a cualquiera con todo. Los permisos tienen que aplicarse antes de recuperar, no después de responder.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "aTeSBJqkAhA",
+      "demoVideoId": "lmJY4YPM27g",
       "concepts": [
         { "term": "Filtrar al recuperar", "text": "La búsqueda solo considera documentos que el usuario puede ver." },
         { "term": "Roles", "text": "Lectura, edición y administración separadas; un responsable de la gobernanza." },
@@ -574,7 +597,8 @@
       "title": "Clasificar documentos y decidir qué llega a una IA externa",
       "summary": "No todo documento puede viajar a un proveedor de IA. Clasificar por nivel de reserva permite decidir qué sale y qué no.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "aBfDRTd1784",
+      "demoVideoId": "vBTRTRNZz0o",
       "concepts": [
         { "term": "Nivel de reserva", "text": "Público, interno, confidencial: cada nivel define qué se puede hacer con el documento." },
         { "term": "Capacidades por espacio", "text": "Web, conectores y exportación se encienden o apagan según el caso." },
@@ -598,7 +622,8 @@
       "title": "Auditoría: quién vio qué y cuándo",
       "summary": "Sin registro no hay control. Una auditoría útil es completa, no se puede editar y se puede llevar a tus sistemas de seguridad.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "viGnfaRbyj8",
+      "demoVideoId": "QAVsXHgHLqM",
       "concepts": [
         { "term": "Registro inmutable", "text": "Nadie, ni un administrador, puede editar o borrar lo registrado." },
         { "term": "SIEM", "text": "El sistema donde seguridad centraliza eventos para detectar anomalías." },
@@ -624,7 +649,8 @@
       "title": "Modelos locales vs. modelos por API",
       "summary": "Un modelo por API es potente y sin infraestructura; uno local mantiene los datos en casa. La elección depende del dato, no de la moda.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "8nTQRFm-zBo",
+      "demoVideoId": "RGJbdKIy5jU",
       "concepts": [
         { "term": "Modelo abierto", "text": "Pesos descargables que corren en tus servidores o en tu nube." },
         { "term": "Soberanía", "text": "Los documentos y las preguntas nunca salen de tu infraestructura." },
@@ -645,6 +671,263 @@
         "explanation": "La decisión la manda la sensibilidad del dato, verificada con una evaluación."
       },
       "requires": ["clasificacion-y-ia-externa"]
+    },
+    {
+      "videoId": "5AsnBHzrFXE",
+      "demoVideoId": "Q-3sWmMpkvE",
+      "requires": ["chunking"],
+      "id": "chunking-en-produccion",
+      "title": "Chunking en producción: estructura, tamaño y tablas",
+      "summary": "Partir por caracteres es fácil y rompe el sentido. En producción se parte por la estructura del documento, con un tamaño objetivo, algo de solapamiento y reglas especiales para tablas y código.",
+      "minutes": 9,
+      "concepts": [
+        { "term": "Chunking estructural", "text": "Corta en los límites naturales del documento —títulos, párrafos, tablas, bloques de código— en vez de cada N caracteres." },
+        { "term": "Tamaño y solapamiento", "text": "Un tamaño objetivo con mínimo y máximo, y un pequeño solapamiento entre bloques para que una idea partida en dos no se pierda." },
+        { "term": "Migas de pan", "text": "Cada bloque lleva el título de su sección; así «Plazo: 30 días» sigue sabiendo que habla de la garantía." },
+        { "term": "Tablas enteras", "text": "Una tabla cortada a la mitad pierde su encabezado; si es enorme se divide por filas repitiendo el encabezado en cada parte." }
+      ],
+      "doctiling": {
+        "text": "Doctiling parte cada documento por su estructura (títulos, párrafos, tablas y código), con un poco de solapamiento entre bloques. Las tablas no se cortan por la mitad: si son muy grandes se dividen por filas repitiendo el encabezado, y cada bloque lleva el título más cercano para no perder de qué habla.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Chunking strategies for LLM applications (Pinecone)", "url": "https://www.pinecone.io/learn/chunking-strategies/" }
+      ],
+      "quiz": {
+        "question": "Una tabla de 2.000 filas no cabe en un bloque. ¿Qué haces?",
+        "options": ["La cortas cada 500 caracteres", "La divides por filas y repites el encabezado en cada parte", "La dejas fuera del índice"],
+        "answer": 1,
+        "explanation": "Sin encabezado, una fila es una lista de números sin significado; repetirlo mantiene cada parte entendible."
+      }
+    },
+    {
+      "videoId": "YZqjy_JfFcc",
+      "demoVideoId": "rGYAS5y2qZg",
+      "requires": ["busqueda-vectorial"],
+      "id": "bases-de-datos-para-ia",
+      "title": "La base de datos detrás de un RAG",
+      "summary": "Texto, metadatos, índice de palabras y vectores tienen que vivir en algún lado. Puede ser una base vectorial aparte o una base de siempre con extensiones para vectores y texto completo.",
+      "minutes": 9,
+      "concepts": [
+        { "term": "Vectores como columna", "text": "El embedding de cada bloque se guarda como un arreglo de números junto al id del bloque y del modelo que lo generó." },
+        { "term": "Índice ANN", "text": "Comparar contra millones de vectores es lento; un índice de vecinos aproximados (HNSW, DiskANN) encuentra los más cercanos sin recorrerlos todos." },
+        { "term": "Plan B exacto", "text": "Si el índice falta o falla, una comparación exacta por similitud coseno da el mismo resultado, solo que más lento." },
+        { "term": "Una sola base", "text": "Tener filas, texto completo y vectores en la misma base simplifica copias de seguridad, permisos y borrados." }
+      ],
+      "doctiling": {
+        "text": "Doctiling guarda documentos, filas y embeddings en SQLite (libSQL), en la nube o en tu propio disco si lo instalas tú. Los vectores viven en su propia tabla con un índice de vecinos aproximados, y si el índice no está disponible la búsqueda cae a una comparación exacta.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "AI & Embeddings en libSQL (Turso)", "url": "https://docs.turso.tech/features/ai-and-embeddings" },
+        { "title": "SQLite FTS5", "url": "https://www.sqlite.org/fts5.html" }
+      ],
+      "quiz": {
+        "question": "¿Para qué sirve un índice ANN?",
+        "options": ["Para cifrar los vectores", "Para encontrar los vectores más cercanos sin compararlos todos", "Para generar embeddings"],
+        "answer": 1,
+        "explanation": "ANN = Approximate Nearest Neighbors: cambia un poco de exactitud por mucha velocidad."
+      }
+    },
+    {
+      "videoId": "CXVzdB9rSVI",
+      "demoVideoId": "WojYd5Qa7Y8",
+      "requires": ["rag-en-una-leccion"],
+      "id": "busqueda-lexica",
+      "title": "Búsqueda léxica: BM25 y texto completo",
+      "summary": "Antes de los embeddings, buscar era contar palabras. Sigue siendo imbatible para códigos, nombres propios y números exactos.",
+      "minutes": 8,
+      "concepts": [
+        { "term": "Índice invertido", "text": "Para cada palabra, la lista de documentos donde aparece. Buscar es cruzar listas, no leer documentos." },
+        { "term": "BM25", "text": "Puntúa más alto un documento que repite un término raro, y deja de premiar repeticiones a partir de cierto punto y en documentos muy largos." },
+        { "term": "Normalización", "text": "Minúsculas, quitar tildes y separar bien las palabras: «Resolución» y «resolucion» deben coincidir." }
+      ],
+      "doctiling": {
+        "text": "La búsqueda por palabras de Doctiling usa el índice de texto completo de SQLite (FTS5) con BM25 e ignora las tildes: «resolucion» encuentra «resolución».",
+        "path": ""
+      },
+      "resources": [
+        { "title": "The Probabilistic Relevance Framework: BM25 and Beyond (Robertson y Zaragoza)", "url": "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf" },
+        { "title": "SQLite FTS5", "url": "https://www.sqlite.org/fts5.html" }
+      ],
+      "quiz": {
+        "question": "¿Por qué BM25 da poco peso a la palabra «de»?",
+        "options": ["Porque es corta", "Porque aparece en casi todos los documentos", "Porque está en español"],
+        "answer": 1,
+        "explanation": "Un término que está en todas partes no distingue un documento de otro: su peso (IDF) es bajo."
+      }
+    },
+    {
+      "videoId": "V0inOo4HKOA",
+      "demoVideoId": "LYWZTAn_JyU",
+      "requires": ["busqueda-hibrida"],
+      "id": "ontologias",
+      "title": "Ontologías: un vocabulario común para la IA",
+      "summary": "Si un documento dice «proveedor», otro «vendedor» y otro «contratista», el agente cree que son tres cosas. Una ontología fija los tipos, sus sinónimos y cómo se relacionan.",
+      "minutes": 9,
+      "concepts": [
+        { "term": "Clase", "text": "Un tipo de cosa del dominio (Contrato, Proveedor, Factura) con un nombre canónico y una definición." },
+        { "term": "Sinónimos", "text": "Las otras formas de nombrar la misma clase; se usan para normalizar lo que el agente escribe y para ampliar búsquedas." },
+        { "term": "Jerarquía", "text": "Relaciones «es un»: una Orden de compra es un Documento comercial. Buscar la clase general encuentra las subclases." }
+      ],
+      "doctiling": {
+        "text": "Doctiling puede usar una ontología por base de conocimiento: clases con nombre, sinónimos y definición. Cuando la base la tiene, el agente la recibe en su contexto, nombra las entidades del grafo con ese vocabulario y la búsqueda por palabras se amplía a sinónimos y subclases.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "SKOS: Simple Knowledge Organization System (W3C)", "url": "https://www.w3.org/2004/02/skos/" },
+        { "title": "OWL Web Ontology Language (W3C)", "url": "https://www.w3.org/OWL/" }
+      ],
+      "quiz": {
+        "question": "¿Qué problema resuelve primero una ontología en un grafo creado por IA?",
+        "options": ["La velocidad de búsqueda", "Que la misma cosa aparezca con muchos nombres distintos", "El costo de los embeddings"],
+        "answer": 1,
+        "explanation": "Sin vocabulario común, cada documento inventa sus tipos y el grafo se fragmenta."
+      }
+    },
+    {
+      "videoId": "DwS12JoGF8E",
+      "demoVideoId": "ivdpxXddspk",
+      "requires": ["agentes-y-herramientas"],
+      "id": "disenar-herramientas",
+      "title": "Diseñar herramientas para un agente",
+      "summary": "Un agente solo es tan bueno como sus herramientas: nombre claro, parámetros con esquema, resultados cortos y citables, y permisos mínimos.",
+      "minutes": 9,
+      "concepts": [
+        { "term": "Contrato de la herramienta", "text": "Nombre, descripción y parámetros con JSON Schema. El modelo decide con eso: si la descripción es ambigua, la usa mal." },
+        { "term": "Resultados acotados", "text": "Devolver 20 filas y el SQL que se corrió es mejor que devolver 10.000: el contexto es caro y lo que no se ve no se puede citar." },
+        { "term": "Mínimo privilegio", "text": "Cada espacio activa solo las herramientas que necesita; las de solo lectura no deberían poder escribir." },
+        { "term": "Secretos fuera del modelo", "text": "Las credenciales las guarda el sistema y las pone al llamar; el modelo nunca las ve." }
+      ],
+      "doctiling": {
+        "text": "El agente de Doctiling trabaja con las 28 herramientas MCP del producto, y puedes crear las tuyas (un prompt, un webhook, otra base o páginas públicas). Las que necesitan credenciales se configuran en la página de Herramientas para que un secreto nunca pase por el modelo, y cada base puede apagar las que no quiere.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Tool use (Anthropic)", "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview" },
+        { "title": "Tools en Model Context Protocol", "url": "https://modelcontextprotocol.io/docs/concepts/tools" },
+        { "title": "JSON Schema", "url": "https://json-schema.org/" }
+      ],
+      "quiz": {
+        "question": "Tu herramienta necesita una API key. ¿Dónde va?",
+        "options": ["En la descripción de la herramienta", "En el prompt del sistema", "Guardada por el sistema, que la pone al llamar; el modelo no la ve"],
+        "answer": 2,
+        "explanation": "Todo lo que ve el modelo puede terminar en una respuesta o en manos de una inyección."
+      }
+    },
+    {
+      "videoId": "HrIYg1FSDX4",
+      "demoVideoId": "5AlDOBv-EOI",
+      "requires": ["agentes-y-herramientas"],
+      "id": "ingenieria-de-loops",
+      "title": "Ingeniería del bucle del agente",
+      "summary": "Un agente es un bucle: pensar, usar una herramienta, mirar el resultado, repetir. Hacerlo confiable es decidir cuándo para, qué hace si falla y qué recuerda.",
+      "minutes": 10,
+      "concepts": [
+        { "term": "Presupuesto de pasos", "text": "Un tope de iteraciones por turno. En el último paso se cierran las herramientas para obligar a responder con lo que hay." },
+        { "term": "Recordatorios correctivos", "text": "Si el agente promete algo que no hizo o responde sin fuentes, el sistema lo detecta y le da una oportunidad de corregir, con un límite." },
+        { "term": "Reintentos con espera", "text": "En tareas en segundo plano, un fallo se reintenta esperando cada vez más, con tope de tiempo y de escrituras por ejecución." },
+        { "term": "Memoria de la conversación", "text": "Los últimos turnos completos más un resumen de los anteriores: recuerda lo importante sin pagar por todo el historial." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling cada turno del agente tiene un límite de pasos y en el último se le cierran las herramientas para que responda. Si promete un cambio que no hizo, o leyó la web y no cita, recibe un recordatorio (máximo dos por turno). Las tareas programadas tienen sus propios topes de pasos, tiempo, escrituras y reintentos.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "ReAct: Synergizing Reasoning and Acting in Language Models", "url": "https://arxiv.org/abs/2210.03629" },
+        { "title": "Building effective agents (Anthropic)", "url": "https://www.anthropic.com/engineering/building-effective-agents" }
+      ],
+      "quiz": {
+        "question": "¿Por qué cerrar las herramientas en el último paso?",
+        "options": ["Para ahorrar dinero en la API", "Para que el agente responda con lo que tiene en vez de cortarse a mitad de una acción", "Porque las herramientas fallan al final"],
+        "answer": 1,
+        "explanation": "Sin ese cierre, el turno puede acabar en una llamada a herramienta y la persona se queda sin respuesta."
+      }
+    },
+    {
+      "videoId": "l6muMSXv-vc",
+      "demoVideoId": "JDA3IcUXwO8",
+      "requires": ["disenar-herramientas"],
+      "id": "skills-de-agente",
+      "title": "Skills: enseñarle a un agente cómo trabajar",
+      "summary": "Una skill empaqueta instrucciones (y a veces archivos o scripts) para un tipo de tarea. El agente la carga cuando la necesita, en vez de llevar todo en un prompt gigante.",
+      "minutes": 8,
+      "concepts": [
+        { "term": "Skill", "text": "Un paquete con nombre, descripción e instrucciones para una tarea concreta: revisar contratos, redactar un acta, publicar un informe." },
+        { "term": "Carga bajo demanda", "text": "El agente ve solo el nombre y la descripción; las instrucciones completas entran al contexto cuando la tarea lo pide." },
+        { "term": "Skill vs. herramienta", "text": "La herramienta hace algo (buscar, escribir); la skill dice cómo y en qué orden usar las herramientas." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling una habilidad es una forma de trabajar guardada (persona e instrucciones) que eliges para la conversación, con un catálogo para empezar. Si conectas Claude Code u otro cliente por MCP, Doctiling genera su SKILL.md con las herramientas que esa conexión de verdad puede usar.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Equipping agents for the real world with Agent Skills (Anthropic)", "url": "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills" }
+      ],
+      "quiz": {
+        "question": "¿Qué diferencia una skill de una herramienta?",
+        "options": ["Ninguna, son sinónimos", "La herramienta ejecuta una acción; la skill describe cómo hacer una tarea con ellas", "La skill solo funciona sin internet"],
+        "answer": 1,
+        "explanation": "Herramientas = manos; skills = el procedimiento que sigue el agente."
+      }
+    },
+    {
+      "videoId": "9Z0NHRBJseQ",
+      "demoVideoId": "pITs_VUXmEc",
+      "requires": ["disenar-herramientas"],
+      "id": "webhooks",
+      "title": "Webhooks: cuando la IA avisa a otros sistemas",
+      "summary": "Un webhook es una llamada HTTP que un sistema hace a otro cuando pasa algo. Con agentes sirve en las dos direcciones: el agente avisa a tu sistema, o tu sistema le avisa al producto.",
+      "minutes": 8,
+      "concepts": [
+        { "term": "Saliente", "text": "El agente envía datos (JSON) a una URL tuya: crear un pedido, abrir un ticket, avisar a un canal." },
+        { "term": "Entrante y firma", "text": "Quien recibe un webhook verifica la firma antes de creerle: cualquiera puede llamar a una URL pública." },
+        { "term": "Idempotencia", "text": "Los webhooks se reintentan; procesar dos veces el mismo evento no debe cobrar dos veces." },
+        { "term": "SSRF", "text": "Si el usuario elige la URL, hay que impedir que apunte a la red interna del servidor." }
+      ],
+      "doctiling": {
+        "text": "En Doctiling puedes crear una herramienta webhook que envía datos a tu propio servicio HTTPS, por ejemplo desde una tarea programada. Las llamadas solo van por HTTPS, se bloquean direcciones de redes privadas, las redirecciones no arrastran cabeceras secretas y hay tiempo límite. Los avisos de pago que recibe Doctiling se aceptan solo con la firma verificada y sin procesar dos veces el mismo evento.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "Standard Webhooks", "url": "https://www.standardwebhooks.com/" },
+        { "title": "SSRF Prevention Cheat Sheet (OWASP)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" }
+      ],
+      "quiz": {
+        "question": "Llega dos veces el mismo webhook de «pago aprobado». ¿Qué debe pasar?",
+        "options": ["Activar dos meses de plan", "Reconocer el evento repetido y procesarlo una sola vez", "Rechazar ambos"],
+        "answer": 1,
+        "explanation": "Los reintentos son normales; la idempotencia (id de evento) evita efectos dobles."
+      }
+    },
+    {
+      "videoId": "8cg0ln-ew_w",
+      "demoVideoId": "LYtVw63DESk",
+      "requires": ["prompt-injection"],
+      "id": "guardrails",
+      "title": "Guardrails: capas que mantienen al agente en su carril",
+      "summary": "No hay un solo filtro mágico. Un agente confiable combina reglas en el prompt, permisos en las herramientas, aprobaciones humanas y controles que impone el servidor.",
+      "minutes": 10,
+      "concepts": [
+        { "term": "Reglas de respuesta", "text": "Buscar antes de responder, citar cada afirmación y decir «no tengo esa información» en vez de rellenar." },
+        { "term": "Humano en el bucle", "text": "Las acciones irreversibles (borrar, enviar) las aprueba una persona sobre una vista previa." },
+        { "term": "Herramientas que no pueden", "text": "Una herramienta SQL que solo acepta lecturas no necesita que el modelo «se porte bien»." },
+        { "term": "Controles del servidor", "text": "Lo que no debe salir (documentos confidenciales) se bloquea en el servidor, no en el prompt." }
+      ],
+      "doctiling": {
+        "text": "Doctiling combina varias capas: el agente debe buscar antes de responder y citar cada afirmación; lo que lee es dato, no orden; borrar siempre lo aprueba una persona; las herramientas SQL propias solo leen; y los documentos confidenciales no se publican, no se exportan ni van a una IA externa, porque lo impide el servidor.",
+        "path": ""
+      },
+      "resources": [
+        { "title": "OWASP Top 10 para aplicaciones con LLM", "url": "https://genai.owasp.org/llm-top-10/" },
+        { "title": "AI Risk Management Framework (NIST)", "url": "https://www.nist.gov/itl/ai-risk-management-framework" }
+      ],
+      "quiz": {
+        "question": "¿Cuál es el guardrail más fuerte para que un documento confidencial no salga?",
+        "options": ["Pedirle al modelo en el prompt que no lo comparta", "Bloquearlo en el servidor, haga lo que haga el modelo", "Revisar las respuestas una vez al mes"],
+        "answer": 1,
+        "explanation": "Un prompt se puede saltar; un control del servidor no depende de lo que el modelo decida."
+      }
     }
   ]
 }

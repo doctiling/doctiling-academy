@@ -1,0 +1,947 @@
+{
+ "id": "skills-de-agente",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 62,
+    "title": "Qué es una skill"
+   },
+   {
+    "t": 127,
+    "title": "Carga bajo demanda"
+   },
+   {
+    "t": 211,
+    "title": "Skill vs. herramienta"
+   },
+   {
+    "t": 266,
+    "title": "Ejemplo práctico"
+   },
+   {
+    "t": 372,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 394,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a ver las skills: paquetes de instrucciones que le enseñan a un agente cómo hacer un tipo de tarea."
+   },
+   {
+    "t": 7.8,
+    "text": "Vas a ver qué contiene una skill, cómo el agente la carga solo cuando la necesita, en qué se diferencia de una herramienta, y vamos a escribir una completa, paso a paso."
+   },
+   {
+    "t": 18.8,
+    "text": "Empecemos con un problema real."
+   },
+   {
+    "t": 20.7,
+    "text": "El equipo legal de Nortera Logística quiere que su agente revise contratos de transporte, redacte actas y prepare informes mensuales."
+   },
+   {
+    "t": 29,
+    "text": "La primera idea es meter todos esos procedimientos en un solo prompt."
+   },
+   {
+    "t": 33.2,
+    "text": "Pronto son cuarenta páginas de instrucciones."
+   },
+   {
+    "t": 36,
+    "text": "El agente se vuelve lento, caro, y mezcla los pasos del acta con los del contrato."
+   },
+   {
+    "t": 41.6,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 42.7,
+    "text": "Primero, qué es una skill y cómo se ve por dentro."
+   },
+   {
+    "t": 45.8,
+    "text": "Segundo, la carga bajo demanda, que es la idea que la hace funcionar."
+   },
+   {
+    "t": 50.2,
+    "text": "Tercero, la diferencia entre una skill y una herramienta."
+   },
+   {
+    "t": 53.8,
+    "text": "Cuarto, un ejemplo práctico completo para revisar contratos."
+   },
+   {
+    "t": 57.6,
+    "text": "Y al final, cómo lo hace Doctiling y una pregunta de repaso."
+   },
+   {
+    "t": 62,
+    "text": "Primer paso."
+   },
+   {
+    "t": 62.9,
+    "text": "Una skill es una carpeta."
+   },
+   {
+    "t": 64.7,
+    "text": "Adentro hay un archivo principal, SKILL punto md, con un nombre, una descripción y las instrucciones para una tarea concreta."
+   },
+   {
+    "t": 73.6,
+    "text": "Opcionalmente, la carpeta trae otros archivos: plantillas, ejemplos o scripts que la tarea necesita."
+   },
+   {
+    "t": 81.5,
+    "text": "Así se ve en disco la skill que vamos a construir."
+   },
+   {
+    "t": 84.8,
+    "text": "Una carpeta llamada revisar contrato transporte."
+   },
+   {
+    "t": 88,
+    "text": "Adentro, el SKILL punto md, una plantilla del memo que entrega el agente, y un pequeño script en Python que calcula fechas de preaviso."
+   },
+   {
+    "t": 96.8,
+    "text": "En un asistente de código, por ejemplo, estas carpetas viven dentro de una carpeta skills del proyecto."
+   },
+   {
+    "t": 104.2,
+    "text": "Y este es el corazón: el encabezado del SKILL punto md."
+   },
+   {
+    "t": 108,
+    "text": "Entre las dos líneas de guiones va un bloque YAML con dos campos obligatorios."
+   },
+   {
+    "t": 113.4,
+    "text": "El nombre, en minúsculas y con guiones."
+   },
+   {
+    "t": 116.1,
+    "text": "Y la descripción, que dice qué hace la skill y, muy importante, cuándo usarla."
+   },
+   {
+    "t": 121.5,
+    "text": "Fíjate en las líneas cuatro y cinco: esa frase es la que el agente lee para decidir."
+   },
+   {
+    "t": 127.8,
+    "text": "Segundo paso, la idea clave."
+   },
+   {
+    "t": 129.6,
+    "text": "Si el agente cargara todas las skills completas al empezar, volveríamos al prompt gigante."
+   },
+   {
+    "t": 135.4,
+    "text": "En cambio, la información se revela por niveles."
+   },
+   {
+    "t": 138.5,
+    "text": "A esto se le llama divulgación progresiva: el agente sabe que la skill existe, pero solo la lee cuando la tarea la pide."
+   },
+   {
+    "t": 146.8,
+    "text": "Nivel uno."
+   },
+   {
+    "t": 147.4,
+    "text": "Al iniciar, el agente recibe solo el nombre y la descripción de cada skill disponible."
+   },
+   {
+    "t": 152.6,
+    "text": "Son unas pocas líneas por skill, así que puedes tener decenas instaladas sin llenar el contexto."
+   },
+   {
+    "t": 158.5,
+    "text": "Para el agente, es como el índice de un manual: sabe qué capítulos existen, aunque todavía no haya leído ninguno."
+   },
+   {
+    "t": 166,
+    "text": "Nivel dos."
+   },
+   {
+    "t": 166.6,
+    "text": "Llega la tarea: revisa el contrato con Transportes Andes."
+   },
+   {
+    "t": 170.1,
+    "text": "La descripción de nuestra skill coincide, así que el agente lee el cuerpo completo del SKILL punto md."
+   },
+   {
+    "t": 176.4,
+    "text": "Ahora sí tiene los pasos detallados."
+   },
+   {
+    "t": 179.5,
+    "text": "Nivel tres."
+   },
+   {
+    "t": 180.2,
+    "text": "Si las instrucciones dicen usa la plantilla del memo, el agente abre ese archivo."
+   },
+   {
+    "t": 185.4,
+    "text": "Y si dicen calcula el preaviso con el script, lo ejecuta."
+   },
+   {
+    "t": 189.1,
+    "text": "El código del script no necesita entrar al contexto: solo entra su resultado."
+   },
+   {
+    "t": 194.7,
+    "text": "Por eso la descripción es lo más importante de una skill."
+   },
+   {
+    "t": 198.3,
+    "text": "Si es vaga, como ayuda con documentos, el agente no sabe cuándo usarla, o la usa para todo."
+   },
+   {
+    "t": 203.9,
+    "text": "Una buena descripción dice qué hace, sobre qué tipo de documento, y con qué palabras suele pedirlo la gente."
+   },
+   {
+    "t": 211.5,
+    "text": "Tercer paso: no confundir skills con herramientas."
+   },
+   {
+    "t": 214.6,
+    "text": "Las dos ayudan al agente, pero hacen cosas muy distintas, y diseñar bien un agente es saber qué va en cada lado."
+   },
+   {
+    "t": 222.6,
+    "text": "Una herramienta ejecuta una acción: buscar documentos, leer un archivo, escribir una fila."
+   },
+   {
+    "t": 228.4,
+    "text": "Tiene un esquema de entrada y devuelve un resultado."
+   },
+   {
+    "t": 231.8,
+    "text": "Una skill no ejecuta nada por sí misma."
+   },
+   {
+    "t": 234.3,
+    "text": "Es el procedimiento: qué herramientas usar, en qué orden, qué revisar y cómo entregar."
+   },
+   {
+    "t": 239.9,
+    "text": "Si las herramientas son las manos del agente, la skill es la receta que siguen."
+   },
+   {
+    "t": 245.8,
+    "text": "Una regla práctica."
+   },
+   {
+    "t": 247,
+    "text": "Si algo debe pasar siempre igual, con datos exactos, como calcular una fecha, conviértelo en herramienta o en script."
+   },
+   {
+    "t": 254.5,
+    "text": "Si es criterio, orden de pasos o formato de entrega, escríbelo en una skill."
+   },
+   {
+    "t": 259.3,
+    "text": "Y si una instrucción aplica a todas las conversaciones, va en el prompt del sistema, no en una skill."
+   },
+   {
+    "t": 266.3,
+    "text": "Pasemos a la práctica."
+   },
+   {
+    "t": 267.8,
+    "text": "Este es el cuerpo del SKILL punto md, debajo del encabezado."
+   },
+   {
+    "t": 271.8,
+    "text": "Son instrucciones en lenguaje natural, numeradas."
+   },
+   {
+    "t": 275.1,
+    "text": "Fíjate que nombran herramientas concretas, como buscar documentos, y que la regla de la línea siete evita lo más peligroso: suponer una cláusula que no está."
+   },
+   {
+    "t": 286.4,
+    "text": "Este es el script que la skill usa en el paso tres."
+   },
+   {
+    "t": 289.5,
+    "text": "Recibe la fecha de fin del contrato y los días de preaviso, y devuelve el último día para avisar."
+   },
+   {
+    "t": 295.5,
+    "text": "Es un cálculo exacto, por eso no se lo dejamos al modelo: un script nunca se equivoca restando sesenta días."
+   },
+   {
+    "t": 303,
+    "text": "Probémoslo."
+   },
+   {
+    "t": 303.7,
+    "text": "El contrato con Transportes Andes termina el treinta y uno de marzo de dos mil veintisiete y exige sesenta días de preaviso."
+   },
+   {
+    "t": 311,
+    "text": "El script responde treinta de enero de dos mil veintisiete."
+   },
+   {
+    "t": 314.6,
+    "text": "Ese dato exacto es el que el agente pone en el memo, junto con la cita de la cláusula."
+   },
+   {
+    "t": 320.3,
+    "text": "Falta la plantilla del memo, el otro archivo de la carpeta."
+   },
+   {
+    "t": 323.8,
+    "text": "Es markdown simple: un título, una tabla con tres columnas y una sección para lo que no se encontró."
+   },
+   {
+    "t": 329.6,
+    "text": "Al darle un formato fijo, cada revisión de contrato sale igual, y el equipo legal sabe exactamente dónde mirar, sin importar qué persona lo pidió."
+   },
+   {
+    "t": 338.7,
+    "text": "Y este es el resultado que entrega el agente al seguir la skill."
+   },
+   {
+    "t": 342.4,
+    "text": "Cada fila es un hallazgo, con su cláusula."
+   },
+   {
+    "t": 344.8,
+    "text": "La renovación automática no aparece en el contrato, y el agente lo dice en vez de inventarla."
+   },
+   {
+    "t": 350.1,
+    "text": "Ese es el valor de una skill: el mismo procedimiento, igual de riguroso, cada vez."
+   },
+   {
+    "t": 355.5,
+    "text": "Tres consejos para escribir buenas skills."
+   },
+   {
+    "t": 358,
+    "text": "Una skill, una tarea: si empieza a cubrir contratos y actas, pártela en dos."
+   },
+   {
+    "t": 362.5,
+    "text": "Mantén el SKILL punto md corto y manda el detalle a archivos aparte."
+   },
+   {
+    "t": 366.6,
+    "text": "Y pruébala con casos reales, mirando si el agente la activa cuando debe, y solo cuando debe."
+   },
+   {
+    "t": 372.8,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 374.4,
+    "text": "En Doctiling, una habilidad es una forma de trabajar guardada, con una persona y sus instrucciones, que eliges para la conversación."
+   },
+   {
+    "t": 382.3,
+    "text": "Hay un catálogo para empezar."
+   },
+   {
+    "t": 384,
+    "text": "Y si conectas un asistente de código u otro cliente por MCP, Doctiling genera su SKILL punto md con las herramientas que esa conexión de verdad puede usar."
+   },
+   {
+    "t": 394.3,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 396.5,
+    "text": "¿Qué diferencia una skill de una herramienta?"
+   },
+   {
+    "t": 399.2,
+    "text": "¿Ninguna, son sinónimos?"
+   },
+   {
+    "t": 400.7,
+    "text": "¿La herramienta ejecuta una acción y la skill describe cómo hacer una tarea con ellas?"
+   },
+   {
+    "t": 405.8,
+    "text": "¿O la skill solo funciona sin internet?"
+   },
+   {
+    "t": 408.2,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 410.2,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 412,
+    "text": "Las herramientas son las manos del agente: buscan, leen, escriben."
+   },
+   {
+    "t": 415.8,
+    "text": "La skill es el procedimiento que sigue para usarlas bien, en orden y con criterio."
+   },
+   {
+    "t": 421.2,
+    "text": "En resumen."
+   },
+   {
+    "t": 421.8,
+    "text": "Una skill es una carpeta con un SKILL punto md: nombre, descripción e instrucciones."
+   },
+   {
+    "t": 426.9,
+    "text": "El agente ve solo el nombre y la descripción, y carga el resto cuando la tarea lo pide."
+   },
+   {
+    "t": 432.2,
+    "text": "La herramienta hace, la skill dice cómo."
+   },
+   {
+    "t": 434.6,
+    "text": "Y los cálculos exactos van en scripts, no en la cabeza del modelo."
+   },
+   {
+    "t": 439.4,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 440.9,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: tareas programadas, el agente que trabaja solo, mientras tú haces otra cosa."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 9,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 16,
+    "title": "Invocar una herramienta"
+   },
+   {
+    "t": 32,
+    "title": "El objetivo del agente"
+   },
+   {
+    "t": 44,
+    "title": "Skill por defecto"
+   },
+   {
+    "t": 56,
+    "title": "Herramientas y skills"
+   },
+   {
+    "t": 69,
+    "title": "Dónde se crean"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de skills: enseñarle a un agente cómo trabajar."
+   },
+   {
+    "t": 5.5,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 9.1,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia, con su agente listo para conversar."
+   },
+   {
+    "t": 16.4,
+    "text": "En el compositor del chat, el botón Invocar una herramienta abre la lista de lo que el agente sabe hacer: diagrama, tabla, extraer datos, calcular, búsqueda web."
+   },
+   {
+    "t": 28.2,
+    "text": "Arriba, Sin herramienta: el agente decide solo."
+   },
+   {
+    "t": 32,
+    "text": "Las skills se configuran en la base."
+   },
+   {
+    "t": 34.3,
+    "text": "En la pestaña General está el objetivo del agente: eres el asistente de operaciones de Nortera Logística, responde en español y cita la fuente de cada dato."
+   },
+   {
+    "t": 44.3,
+    "text": "Justo debajo, Skill por defecto: se aplica cuando quien chatea no eligió una skill propia."
+   },
+   {
+    "t": 50,
+    "text": "Al abrir el selector, esta base todavía no tiene ninguna asignada: solo aparece Sin skill por defecto."
+   },
+   {
+    "t": 56.9,
+    "text": "En la pestaña Herramientas, Doctiling explica qué puedes agregar: webhooks hacia APIs externas, prompts y skills, que son personas reutilizables, y fuentes de otras bases de conocimiento."
+   },
+   {
+    "t": 69.4,
+    "text": "El enlace Crear o gestionar herramientas y skills lleva a donde se crean."
+   },
+   {
+    "t": 73.9,
+    "text": "Esta base aún no tiene herramientas personalizadas."
+   },
+   {
+    "t": 77.1,
+    "text": "Y si activas Elegir herramientas, el agente escoge entre las skills seleccionadas por su descripción."
+   },
+   {
+    "t": 83.8,
+    "text": "Así se ve una skill en Doctiling: una forma de trabajar guardada, persona e instrucciones, que eliges para la conversación."
+   },
+   {
+    "t": 91.6,
+    "text": "Y si conectas un cliente por MCP, Doctiling genera su SKILL punto md con las herramientas que esa conexión de verdad puede usar."
+   },
+   {
+    "t": 99.8,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "Cuando un agente debe hacer muchos tipos de tarea, meter todos los procedimientos en un único prompt lo vuelve lento, caro y confuso. Las skills resuelven ese problema: son paquetes de instrucciones que le enseñan al agente cómo hacer un tipo de tarea concreto.",
+  "En esta lección verás qué contiene una skill, cómo el agente la carga solo cuando la necesita, en qué se diferencia de una herramienta y cómo escribir una completa, paso a paso, para revisar contratos de transporte."
+ ],
+ "image": {
+  "src": "/img/lecciones/skills-de-agente.webp",
+  "alt": "Una estantería de carpetas cerradas de la que se abre solo una, con hojas de instrucciones, una plantilla y un pequeño engranaje, mientras una mano robótica la toma."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 18,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "El prompt gigante",
+     "text": "Todos los procedimientos en un solo prompt: cada pregunta paga por instrucciones que no usa, y las reglas se mezclan entre sí.",
+     "example": "Contratos, actas e informes de Nortera en un único prompt de cuarenta páginas."
+    },
+    {
+     "type": "mermaid",
+     "title": "Antes y después de las skills",
+     "caption": "Compara qué entra al contexto en cada pregunta: todo el manual o solo el índice y el capítulo que toca.",
+     "code": "flowchart LR\nQ[\"Pregunta: revisa el contrato\"] --> A1[\"Antes: prompt gigante<br/>contratos + actas + informes\"]\nA1 --> A2[\"Todo entra al contexto\"]\nQ --> B1[\"Después: índice de skills<br/>solo nombre y descripción\"]\nB1 --> B2{\"¿Qué pide la tarea?\"}\nB2 -->|\"contrato\"| B3[\"Entra solo la skill de contratos\"]"
+    }
+   ],
+   "text": [
+    "El equipo legal de Nortera Logística quiere que su agente revise contratos de transporte, redacte actas y prepare informes mensuales. La primera idea es meter todos esos procedimientos en un solo prompt. Pronto son 40 páginas de instrucciones: el agente se vuelve lento, caro y mezcla los pasos del acta con los del contrato.",
+    "Para resolverlo hay que entender qué es una skill y cómo se ve por dentro, la carga bajo demanda que la hace funcionar y la diferencia entre una skill y una herramienta. Con eso se puede construir un ejemplo completo para revisar contratos."
+   ]
+  },
+  {
+   "title": "Qué es una skill",
+   "t": 62,
+   "intro": "Una carpeta con un SKILL.md: nombre, descripción e instrucciones para una tarea concreta.",
+   "blocks": [
+    {
+     "type": "terminal",
+     "title": "La skill en disco",
+     "lines": [
+      "$ tree .claude/skills/revisar-contrato-transporte",
+      "revisar-contrato-transporte/",
+      "├── SKILL.md            nombre, descripción e instrucciones",
+      "├── plantilla-memo.md   formato del memo que se entrega",
+      "└── scripts/",
+      "    └── preaviso.py     calcula el último día para avisar"
+     ],
+     "caption": "Un archivo obligatorio; el resto solo si la tarea lo necesita."
+    },
+    {
+     "type": "code",
+     "title": "El encabezado del SKILL.md",
+     "lang": "yaml",
+     "file": "SKILL.md",
+     "code": "---\nname: revisar-contrato-transporte\ndescription: Revisa un contrato de transporte de Nortera y lista\n  plazos, penalidades y renovación. Úsala cuando pidan revisar\n  un contrato con un transportista.\n---",
+     "caption": ""
+    }
+   ],
+   "text": [
+    "Una skill es una carpeta. Dentro hay un archivo principal, SKILL.md, con un nombre, una descripción y las instrucciones para una tarea concreta. Opcionalmente, la carpeta incluye otros archivos que la tarea necesita: plantillas, ejemplos o scripts.",
+    "La skill del ejemplo se ve así en disco: una carpeta llamada «revisar-contrato-transporte» que contiene el SKILL.md, una plantilla del memo que entrega el agente y un pequeño script en Python que calcula fechas de preaviso. En un asistente de código, por ejemplo, estas carpetas viven dentro de una carpeta «skills» del proyecto.",
+    "El corazón de la skill es el encabezado del SKILL.md. Entre dos líneas de guiones va un bloque YAML con dos campos obligatorios: el nombre, en minúsculas y con guiones, y la descripción, que dice qué hace la skill y, muy importante, cuándo usarla. Esa frase de la descripción, en las líneas cuatro y cinco del ejemplo, es la que el agente lee para decidir si la usa.",
+    "Piensa en la carpeta como en un kit de trabajo para un puesto concreto. El SKILL.md es la hoja de instrucciones que se lee primero; la plantilla y el script son herramientas del kit que solo se sacan cuando el paso lo pide. Esa separación tiene una consecuencia práctica: puedes versionar la carpeta completa, revisarla como cualquier otro archivo y compartirla con otro equipo sin tocar el prompt del sistema. Si mañana cambia el formato del memo, editas «plantilla-memo.md» y nada más; el agente seguirá el procedimiento nuevo la próxima vez que cargue la skill."
+   ]
+  },
+  {
+   "title": "Carga bajo demanda",
+   "t": 127,
+   "intro": "Divulgación progresiva: saber que existe es barato; leerla, solo cuando hace falta.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Nivel 3: archivos y scripts",
+     "caption": "Del script entra el resultado, no el código.",
+     "mermaid": "flowchart LR\n  n0[\"Agente<br/>contexto de la conversación\"]\n  n1[\"Nivel 1: nombre y descripción<br/>siempre visibles, de todas las skills\"]\n  n2[\"Nivel 2: cuerpo del SKILL.md<br/>entra cuando la tarea lo pide\"]\n  n3[\"Nivel 3: archivos y scripts<br/>se leen o ejecutan solo si hacen falta\"]\n  n4([\"Tarea<br/>«Revisa el contrato con Transportes Andes»\"])\n  n1 --> n0\n  n2 --> n0\n  n3 --> n0\n  n4 -->|\"coincide\"| n2",
+     "nodes": [
+      {
+       "label": "Agente",
+       "sub": "contexto de la conversación"
+      },
+      {
+       "label": "Nivel 1: nombre y descripción",
+       "sub": "siempre visibles, de todas las skills"
+      },
+      {
+       "label": "Nivel 2: cuerpo del SKILL.md",
+       "sub": "entra cuando la tarea lo pide"
+      },
+      {
+       "label": "Nivel 3: archivos y scripts",
+       "sub": "se leen o ejecutan solo si hacen falta"
+      },
+      {
+       "label": "Tarea",
+       "sub": "«Revisa el contrato con Transportes Andes»"
+      }
+     ],
+     "links": [
+      {
+       "from": "Nivel 1: nombre y descripción",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Nivel 2: cuerpo del SKILL.md",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Nivel 3: archivos y scripts",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Tarea",
+       "to": "Nivel 2: cuerpo del SKILL.md",
+       "label": "coincide"
+      }
+     ]
+    },
+    {
+     "type": "compare",
+     "title": "La descripción decide",
+     "left": {
+      "title": "Vaga",
+      "items": [
+       "«Ayuda con documentos»",
+       "No dice cuándo usarla",
+       "Se activa de más, o nunca"
+      ]
+     },
+     "right": {
+      "title": "Precisa",
+      "items": [
+       "Qué hace: plazos, penalidades, renovación",
+       "Sobre qué: contratos con transportistas",
+       "Cuándo: «revisar un contrato»"
+      ]
+     },
+     "win": "right",
+     "verdict": "El agente elige la skill leyendo solo su descripción."
+    },
+    {
+     "type": "mermaid",
+     "title": "La revisión del contrato, paso a paso",
+     "caption": "Fíjate en que el cuerpo de la skill y el script solo aparecen después de que llega la tarea.",
+     "code": "sequenceDiagram\nparticipant U as Usuario\nparticipant A as Agente\nparticipant K as Skill revisar contrato\nparticipant P as Script preaviso\nA->>K: lee solo nombre y descripción al iniciar\nU->>A: revisa el contrato con Transportes Andes\nA->>K: la descripción coincide, carga el cuerpo\nK-->>A: pasos detallados del procedimiento\nA->>P: ejecuta con 2027-03-31 y 60\nP-->>A: último día para avisar 2027-01-30\nA-->>U: memo con hallazgos y cláusulas"
+    }
+   ],
+   "text": [
+    "Si el agente cargara todas las skills completas al empezar, se volvería al prompt gigante. En cambio, la información se revela por niveles, lo que se conoce como divulgación progresiva: el agente sabe que la skill existe, pero solo la lee cuando la tarea lo pide.",
+    "En el nivel uno, al iniciar, el agente recibe solo el nombre y la descripción de cada skill disponible. Son unas pocas líneas por skill, así que puedes tener decenas instaladas sin llenar el contexto. Para el agente es como el índice de un manual: sabe qué capítulos existen aunque todavía no haya leído ninguno.",
+    "En el nivel dos llega la tarea, por ejemplo «revisa el contrato con Transportes Andes». La descripción de la skill coincide, así que el agente lee el cuerpo completo del SKILL.md y obtiene los pasos detallados. En el nivel tres, si las instrucciones dicen «usa la plantilla del memo», el agente abre ese archivo, y si dicen «calcula el preaviso con el script», lo ejecuta. El código del script no necesita entrar al contexto: solo entra su resultado.",
+    "Por eso la descripción es lo más importante de una skill. Si es vaga, como «ayuda con documentos», el agente no sabe cuándo usarla o la usa para todo. Una buena descripción dice qué hace, sobre qué tipo de documento y con qué palabras suele pedirlo la gente.",
+    "Recorre el caso con los tres niveles. Imagina que el agente de Nortera tiene instaladas tres skills: revisar contratos, redactar actas e informe mensual. Al empezar la conversación solo conoce tres nombres y tres descripciones. Cuando llega «revisa el contrato con Transportes Andes», compara la petición con esas descripciones y solo la de contratos coincide; las otras dos siguen sin ocupar espacio. Al leer el cuerpo, encuentra el paso que pide el script de preaviso y lo ejecuta, y recibe una sola línea de resultado. En ningún momento entraron al contexto las instrucciones de actas ni el código del script.",
+    "Hay un caso límite que conviene prever: dos skills con descripciones parecidas. Si «revisar contrato de transporte» y «revisar contrato laboral» dicen ambas solo «revisa contratos», el agente puede elegir la equivocada. La solución está en la descripción, no en el cuerpo: nombra el tipo de documento, la contraparte típica y las palabras con que la gente lo pide. Una descripción que distingue bien es la mejor protección contra activaciones erróneas."
+   ]
+  },
+  {
+   "title": "Skill vs. herramienta",
+   "t": 211,
+   "intro": "La herramienta hace; la skill dice cómo y en qué orden.",
+   "blocks": [
+    {
+     "type": "table",
+     "title": "Dos piezas distintas",
+     "cols": [
+      "",
+      "Herramienta",
+      "Skill"
+     ],
+     "rows": [
+      [
+       "Qué es",
+       "Una acción con esquema",
+       "Un procedimiento escrito"
+      ],
+      [
+       "Ejemplo",
+       "buscar_documentos(consulta)",
+       "revisar-contrato-transporte"
+      ],
+      [
+       "Quién la ejecuta",
+       "Tu código",
+       "El agente la sigue"
+      ],
+      [
+       "Cuándo entra",
+       "Siempre disponible",
+       "Cuando la tarea la pide"
+      ]
+     ],
+     "caption": ""
+    },
+    {
+     "type": "points",
+     "title": "Dónde va cada cosa",
+     "items": [
+      {
+       "k": "Cálculo exacto y repetible",
+       "v": "herramienta o script (fechas, sumas, consultas)."
+      },
+      {
+       "k": "Criterio, pasos y formato",
+       "v": "skill (cómo revisar, qué entregar)."
+      },
+      {
+       "k": "Regla para toda conversación",
+       "v": "prompt del sistema (citar siempre, idioma)."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "¿Dónde va esta instrucción?",
+     "caption": "Sigue las preguntas en orden: la primera respuesta afirmativa te dice el lugar.",
+     "code": "flowchart TD\nA[\"Una instrucción nueva para el agente\"] --> B{\"¿Aplica a todas las conversaciones?\"}\nB -->|\"sí\"| C[\"Prompt del sistema<br/>citar siempre, idioma\"]\nB -->|\"no\"| D{\"¿Es un cálculo exacto y repetible?\"}\nD -->|\"sí\"| E[\"Herramienta o script<br/>fechas, sumas, consultas\"]\nD -->|\"no\"| F{\"¿Es criterio, orden de pasos o formato?\"}\nF -->|\"sí\"| G[\"Skill<br/>cómo revisar, qué entregar\"]\nF -->|\"no\"| H[\"Probablemente no hace falta escribirla\"]"
+    }
+   ],
+   "text": [
+    "Skills y herramientas ayudan al agente, pero hacen cosas muy distintas, y diseñar bien un agente consiste en saber qué va en cada lado. Una herramienta ejecuta una acción: buscar documentos, leer un archivo, escribir una fila. Tiene un esquema de entrada y devuelve un resultado. Una skill no ejecuta nada por sí misma: es el procedimiento, es decir, qué herramientas usar, en qué orden, qué revisar y cómo entregar. Si las herramientas son las manos del agente, la skill es la receta que siguen.",
+    "Una regla práctica ayuda a decidir. Si algo debe pasar siempre igual y con datos exactos, como calcular una fecha, conviértelo en herramienta o en script. Si es criterio, orden de pasos o formato de entrega, escríbelo en una skill. Y si una instrucción aplica a todas las conversaciones, va en el prompt del sistema, no en una skill.",
+    "Un ejemplo ayuda a ver la frontera. Restar 60 días a una fecha es exacto y repetible: si lo hace el modelo, puede equivocarse con meses de distinta longitud, mientras que un script nunca falla en eso. En cambio, decidir si una penalidad del 2 % mensual es razonable o qué hallazgos van primero en el memo es criterio, y ese criterio cabe en lenguaje natural dentro de la skill. Una forma rápida de clasificar una instrucción es preguntarte: si dos personas la ejecutan, ¿deben obtener exactamente el mismo resultado? Si la respuesta es sí, probablemente es una herramienta o un script."
+   ]
+  },
+  {
+   "title": "Ejemplo práctico",
+   "t": 266,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "El cuerpo: el procedimiento",
+     "lang": "markdown",
+     "file": "SKILL.md",
+     "code": "# Revisar contrato de transporte\n\n1. Busca el contrato con buscar_documentos y léelo completo.\n2. Extrae partes, vigencia, preaviso, penalidades y renovación.\n3. Calcula el último día de preaviso con scripts/preaviso.py.\n4. Entrega el memo con el formato de plantilla-memo.md.\n5. Si falta una cláusula, dilo: nunca la supongas.\n6. Cita la cláusula exacta de cada hallazgo.",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "El script de la skill",
+     "lang": "python",
+     "file": "scripts/preaviso.py",
+     "code": "import sys\nfrom datetime import date, timedelta\n\nfin = date.fromisoformat(sys.argv[1])\ndias = int(sys.argv[2])\nprint(\"Último día para avisar:\", fin - timedelta(days=dias))",
+     "caption": ""
+    },
+    {
+     "type": "terminal",
+     "title": "El script en acción",
+     "lines": [
+      "$ python scripts/preaviso.py 2027-03-31 60",
+      "Último día para avisar: 2027-01-30"
+     ],
+     "caption": "Fin 31 de marzo, 60 días de preaviso: avisar a más tardar el 30 de enero."
+    },
+    {
+     "type": "code",
+     "title": "La plantilla del memo",
+     "lang": "markdown",
+     "file": "plantilla-memo.md",
+     "code": "# Memo: contrato con {transportista}\n\n| Punto | Hallazgo | Cláusula |\n|-------|----------|----------|\n| Vigencia | ... | ... |\n| Preaviso | ... | ... |\n\n## No encontrado en el contrato\n- ...",
+     "caption": ""
+    },
+    {
+     "type": "table",
+     "title": "Memo: contrato con Transportes Andes",
+     "cols": [
+      "Punto",
+      "Hallazgo",
+      "Cláusula"
+     ],
+     "rows": [
+      [
+       "Vigencia",
+       "Hasta el 31-03-2027",
+       "Cláusula 4"
+      ],
+      [
+       "Preaviso",
+       "60 días: avisar antes del 30-01-2027",
+       "Cláusula 9"
+      ],
+      [
+       "Penalidad",
+       "2 % mensual por entrega tardía",
+       "Cláusula 12"
+      ],
+      [
+       "Renovación",
+       "No aparece en el contrato",
+       "—"
+      ]
+     ],
+     "caption": "Datos ficticios de ejemplo."
+    },
+    {
+     "type": "points",
+     "title": "Buenas prácticas",
+     "items": [
+      {
+       "k": "Una skill, una tarea",
+       "v": "si cubre contratos y actas, pártela en dos."
+      },
+      {
+       "k": "Corta y con referencias",
+       "v": "el detalle va en archivos que se leen solo si hacen falta."
+      },
+      {
+       "k": "Pruébala con casos reales",
+       "v": "¿se activa cuando debe, y solo cuando debe?"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "text": [
+    "Debajo del encabezado, el cuerpo del SKILL.md son instrucciones en lenguaje natural, numeradas. Nombran herramientas concretas, como «buscar documentos», y la regla de la línea siete evita lo más peligroso: suponer una cláusula que no está en el contrato.",
+    "En el paso tres, la skill usa un script que recibe la fecha de fin del contrato y los días de preaviso, y devuelve el último día para avisar. Es un cálculo exacto, por eso no se deja en manos del modelo: un script nunca se equivoca restando 60 días. En la prueba, el contrato con Transportes Andes termina el 31 de marzo de 2027 y exige 60 días de preaviso; el script responde 30 de enero de 2027. Ese dato exacto es el que el agente pone en el memo, junto con la cita de la cláusula.",
+    "El otro archivo de la carpeta es la plantilla del memo, en markdown simple: un título, una tabla con tres columnas y una sección para lo que no se encontró. Con un formato fijo, cada revisión sale igual y el equipo legal sabe exactamente dónde mirar, sin importar quién la pidió. En el resultado que entrega el agente, cada fila es un hallazgo con su cláusula. La renovación automática no aparece en el contrato, y el agente lo dice en vez de inventarla. Ese es el valor de una skill: el mismo procedimiento, igual de riguroso, cada vez.",
+    "Tres consejos para escribir buenas skills. Una skill, una tarea: si empieza a cubrir contratos y actas, pártela en dos. Mantén el SKILL.md corto y manda el detalle a archivos aparte. Y pruébala con casos reales, comprobando que el agente la activa cuando debe, y solo cuando debe.",
+    "Sigue la ejecución completa. El agente recibe la petición, carga la skill y en el paso uno usa «buscar_documentos» para traer el contrato con Transportes Andes. En el paso 2 extrae vigencia, preaviso, penalidades y renovación. En el paso 3 llama al script con 2027-03-31 y 60, y obtiene 2027-01-30. En el paso 4 rellena la plantilla: cada fila con su hallazgo y su cláusula. Al llegar a la renovación no encuentra nada, y la regla del paso 5 lo obliga a escribirlo en la sección de lo no encontrado en lugar de suponer una renovación automática.",
+    "Para probar una skill antes de confiar en ella, prepara dos listas de peticiones. La primera, frases que sí deberían activarla, dichas de varias formas: revisar, analizar, mirar el contrato del transportista. La segunda, frases parecidas que no deberían: redactar un contrato nuevo o revisar un acta. Si la skill se activa en la segunda lista, ajusta la descripción. Si se activa bien pero el memo sale incompleto, el problema está en el cuerpo o en la plantilla."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 421,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Skill = carpeta con SKILL.md: nombre, descripción, instrucciones",
+      "Carga bajo demanda: primero la descripción, luego el cuerpo y los archivos",
+      "La herramienta hace; la skill dice cómo y en qué orden",
+      "Lo exacto va en scripts; el criterio, en la skill"
+     ]
+    }
+   ],
+   "text": [
+    "Una skill es una carpeta con un SKILL.md que contiene nombre, descripción e instrucciones. El agente ve solo el nombre y la descripción, y carga el resto cuando la tarea lo pide. La herramienta hace; la skill dice cómo. Y los cálculos exactos van en scripts, no en la cabeza del modelo."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Descripción que no dice cuándo",
+   "text": "Escribir solo qué hace la skill y olvidar cuándo usarla. El agente decide con la descripción, así que sin las palabras típicas de la petición la skill se activa de más o nunca."
+  },
+  {
+   "title": "Una skill que lo hace todo",
+   "text": "Meter contratos, actas e informes en la misma skill reproduce el prompt gigante en pequeño. Si el cuerpo empieza a tener ramas del tipo «si es un acta, entonces», pártela en dos."
+  },
+  {
+   "title": "Dejar cálculos al modelo",
+   "text": "Pedirle al agente que reste días o sume importes de memoria. Lo exacto va en un script o una herramienta, y el agente solo usa su resultado."
+  },
+  {
+   "title": "No prohibir suponer",
+   "text": "Omitir una regla como «si falta una cláusula, dilo». Sin ella, el agente tiende a completar el memo con lo que parece razonable, y una renovación inventada es peor que un hueco declarado."
+  },
+  {
+   "title": "No probar la activación",
+   "text": "Probar solo que el memo sale bien con la petición exacta. Hay que probar también frases parecidas que no deberían activarla."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Cambia el preaviso",
+   "text": "Copia «preaviso.py» y ejecútalo con 2027-03-31 y 90 días, y luego con 2028-03-31 y 60. Comprueba que el resultado cambia correctamente aunque el segundo año tenga un 29 de febrero: es justo el tipo de detalle que un script resuelve sin pensar."
+  },
+  {
+   "title": "Reescribe una descripción vaga",
+   "text": "Toma la descripción «Ayuda con documentos» y reescríbela para una skill que redacte actas de reunión de Nortera. Debe decir qué hace, sobre qué documento y con qué palabras se pide. Luego escribe tres peticiones que deberían activarla y dos que no, y revisa si tu descripción las separa."
+  },
+  {
+   "title": "Clasifica instrucciones",
+   "text": "Haz una lista de diez instrucciones que le darías a un agente de tu trabajo y clasifícalas en prompt del sistema, herramienta o script, y skill, usando el árbol de decisión. Deberías notar que casi todo el criterio termina en skills y casi todo lo numérico en scripts."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 9,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia, con su agente listo para conversar."
+  },
+  {
+   "t": 16,
+   "title": "Invocar una herramienta",
+   "text": "En el compositor del chat, el botón Invocar una herramienta abre la lista de lo que el agente sabe hacer: diagrama, tabla, extraer datos, calcular, búsqueda web. Arriba, Sin herramienta: el agente decide solo."
+  },
+  {
+   "t": 32,
+   "title": "El objetivo del agente",
+   "text": "Las skills se configuran en la base. En la pestaña General está el objetivo del agente: eres el asistente de operaciones de Nortera Logística, responde en español y cita la fuente de cada dato."
+  },
+  {
+   "t": 44,
+   "title": "Skill por defecto",
+   "text": "Justo debajo, Skill por defecto: se aplica cuando quien chatea no eligió una skill propia. Al abrir el selector, esta base todavía no tiene ninguna asignada: solo aparece Sin skill por defecto."
+  },
+  {
+   "t": 56,
+   "title": "Herramientas y skills",
+   "text": "En la pestaña Herramientas, Doctiling explica qué puedes agregar: webhooks hacia APIs externas, prompts y skills, que son personas reutilizables, y fuentes de otras bases de conocimiento."
+  },
+  {
+   "t": 69,
+   "title": "Dónde se crean",
+   "text": "El enlace Crear o gestionar herramientas y skills lleva a donde se crean. Esta base aún no tiene herramientas personalizadas. Y si activas Elegir herramientas, el agente escoge entre las skills seleccionadas por su descripción."
+  }
+ ]
+}

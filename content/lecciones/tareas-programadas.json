@@ -1,0 +1,937 @@
+{
+ "id": "tareas-programadas",
+ "tutorial": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 54,
+    "title": "El disparador"
+   },
+   {
+    "t": 111,
+    "title": "La instrucción fija"
+   },
+   {
+    "t": 164,
+    "title": "El aviso"
+   },
+   {
+    "t": 238,
+    "title": "Ejemplo práctico"
+   },
+   {
+    "t": 317,
+    "title": "Así lo hace Doctiling"
+   },
+   {
+    "t": 337,
+    "title": "Repaso"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Hola."
+   },
+   {
+    "t": 0.3,
+    "text": "En este tutorial vamos a ver las tareas programadas: un agente que trabaja sin que le preguntes."
+   },
+   {
+    "t": 7.2,
+    "text": "Vas a ver sus tres piezas, el disparador, la instrucción fija y el aviso, y cómo evitar que se conviertan en ruido que nadie lee."
+   },
+   {
+    "t": 17.4,
+    "text": "Empecemos con un problema real."
+   },
+   {
+    "t": 19.3,
+    "text": "En Nortera Logística, un contrato con un transportista se renovó solo, con una tarifa más alta, porque nadie avisó a tiempo."
+   },
+   {
+    "t": 26.9,
+    "text": "Para que no se repita, alguien propone un reporte diario de todos los contratos."
+   },
+   {
+    "t": 31.8,
+    "text": "A la segunda semana, nadie lo abre."
+   },
+   {
+    "t": 34.7,
+    "text": "Este es el plan."
+   },
+   {
+    "t": 35.8,
+    "text": "Primero, el disparador: cuándo corre la tarea."
+   },
+   {
+    "t": 38.9,
+    "text": "Segundo, la instrucción fija: qué revisar y cuándo vale la pena avisar."
+   },
+   {
+    "t": 43.8,
+    "text": "Tercero, el aviso: qué debe llevar para que sirva."
+   },
+   {
+    "t": 47.3,
+    "text": "Luego, un ejemplo práctico de punta a punta, los topes de seguridad, y cómo lo hace Doctiling."
+   },
+   {
+    "t": 54.5,
+    "text": "Primer paso."
+   },
+   {
+    "t": 55.3,
+    "text": "Toda tarea programada empieza con un disparador: una hora o una frecuencia."
+   },
+   {
+    "t": 59.7,
+    "text": "No hay una persona escribiendo una pregunta."
+   },
+   {
+    "t": 62.3,
+    "text": "Es el reloj el que inicia el trabajo, aunque sea domingo o todo el equipo esté de vacaciones."
+   },
+   {
+    "t": 68.7,
+    "text": "El formato más usado para expresar esa frecuencia es cron, que viene de los sistemas Unix."
+   },
+   {
+    "t": 74.8,
+    "text": "Son cinco campos: minuto, hora, día del mes, mes y día de la semana."
+   },
+   {
+    "t": 79.5,
+    "text": "Este ejemplo significa minuto cero, hora siete, cualquier día del mes, cualquier mes, de lunes a viernes."
+   },
+   {
+    "t": 86.6,
+    "text": "Es decir, las siete de la mañana en días hábiles."
+   },
+   {
+    "t": 90.7,
+    "text": "Algunas frecuencias típicas."
+   },
+   {
+    "t": 92.5,
+    "text": "Cada día hábil a las siete, para revisar lo que vence."
+   },
+   {
+    "t": 95.8,
+    "text": "Cada lunes a las seis, para un resumen semanal."
+   },
+   {
+    "t": 98.8,
+    "text": "El primer día de cada mes, para un cierre."
+   },
+   {
+    "t": 101.4,
+    "text": "Elige la frecuencia por el ritmo del negocio, no por la tecnología: revisar cada minuto algo que cambia una vez al día solo produce ruido."
+   },
+   {
+    "t": 111,
+    "text": "Segundo paso, el más importante."
+   },
+   {
+    "t": 113,
+    "text": "Como nadie va a escribir una pregunta, la tarea lleva una instrucción fija."
+   },
+   {
+    "t": 117.7,
+    "text": "Esa instrucción dice dos cosas: qué revisar, y cuándo vale la pena avisar."
+   },
+   {
+    "t": 122.2,
+    "text": "La segunda parte es la que casi todos olvidan."
+   },
+   {
+    "t": 125.8,
+    "text": "Compara estas dos instrucciones."
+   },
+   {
+    "t": 127.8,
+    "text": "La primera, revisa los contratos y mándame un resumen, produce un mensaje cada mañana, haya o no algo importante."
+   },
+   {
+    "t": 134.8,
+    "text": "La segunda define un criterio: contratos que vencen en los próximos treinta días y que tienen renovación automática."
+   },
+   {
+    "t": 141.9,
+    "text": "Si no hay ninguno, no se avisa."
+   },
+   {
+    "t": 144.5,
+    "text": "Así queda la instrucción completa para el agente de Nortera."
+   },
+   {
+    "t": 148.4,
+    "text": "Fíjate en tres cosas."
+   },
+   {
+    "t": 149.8,
+    "text": "Define el alcance: contratos de transporte."
+   },
+   {
+    "t": 152.5,
+    "text": "Define el criterio exacto: treinta días y renovación automática."
+   },
+   {
+    "t": 156.7,
+    "text": "Y define qué hacer si no hay nada: no enviar aviso."
+   },
+   {
+    "t": 159.9,
+    "text": "Esa última línea es la que separa una alerta útil del ruido."
+   },
+   {
+    "t": 164.6,
+    "text": "Tercer paso: el aviso."
+   },
+   {
+    "t": 166,
+    "text": "Cuando la tarea encuentra algo, el resultado llega como una notificación."
+   },
+   {
+    "t": 170.6,
+    "text": "Y un aviso sirve solo si quien lo recibe puede actuar sin investigar de nuevo."
+   },
+   {
+    "t": 176.3,
+    "text": "Así se ve el recorrido completo."
+   },
+   {
+    "t": 178.2,
+    "text": "A las siete, el disparador despierta al agente."
+   },
+   {
+    "t": 180.9,
+    "text": "El agente sigue la instrucción y busca en los contratos con sus herramientas."
+   },
+   {
+    "t": 185.3,
+    "text": "Luego aplica el criterio escrito."
+   },
+   {
+    "t": 187.9,
+    "text": "Si encuentra algo, envía el aviso con el enlace al documento."
+   },
+   {
+    "t": 191.4,
+    "text": "Si no, guarda silencio."
+   },
+   {
+    "t": 192.7,
+    "text": "Pero el silencio también queda registrado, para que puedas comprobar que la tarea sí corrió y no encontró nada, en vez de preguntarte si se rompió."
+   },
+   {
+    "t": 202,
+    "text": "Un buen aviso tiene cuatro partes."
+   },
+   {
+    "t": 203.9,
+    "text": "Qué pasó, en una línea: el contrato con Transportes Andes vence el cinco de enero y se renueva solo."
+   },
+   {
+    "t": 209.8,
+    "text": "Por qué importa."
+   },
+   {
+    "t": 210.7,
+    "text": "Qué hacer y antes de cuándo."
+   },
+   {
+    "t": 212.3,
+    "text": "Y el enlace al documento, para comprobar la fuente con un clic, sin buscar de nuevo."
+   },
+   {
+    "t": 218,
+    "text": "Un último cuidado con los avisos: no repetir el mismo todos los días."
+   },
+   {
+    "t": 221.8,
+    "text": "Si el contrato sigue pendiente mañana, la tarea lo volverá a encontrar."
+   },
+   {
+    "t": 225.8,
+    "text": "Decide en la instrucción qué hacer: avisar una sola vez, o recordar solo cuando cambie algo o se acerque la fecha límite."
+   },
+   {
+    "t": 232.5,
+    "text": "Si cada mañana llega lo mismo, la gente deja de leer, y volvimos al reporte diario."
+   },
+   {
+    "t": 238.2,
+    "text": "Pasemos a la práctica, primero sin inteligencia artificial, para ver las piezas desnudas."
+   },
+   {
+    "t": 243.3,
+    "text": "Este script en Python consulta una tabla de contratos en SQLite y lista los que vencen en los próximos treinta días sin renovar."
+   },
+   {
+    "t": 250.7,
+    "text": "La clave está en la línea once: si no hay filas, termina sin imprimir nada."
+   },
+   {
+    "t": 255.9,
+    "text": "Ahora lo programamos con cron."
+   },
+   {
+    "t": 257.6,
+    "text": "Hay un truco clásico: cron envía por correo la salida de la tarea, pero solo si hubo salida."
+   },
+   {
+    "t": 262.9,
+    "text": "Como nuestro script no imprime nada cuando no hay novedades, compras recibe un correo únicamente cuando hay contratos por vencer."
+   },
+   {
+    "t": 270.3,
+    "text": "Es la regla de avisar poco, aplicada con herramientas de hace décadas."
+   },
+   {
+    "t": 275.3,
+    "text": "Este es el resultado de una mañana con novedades."
+   },
+   {
+    "t": 278,
+    "text": "Dos contratos vencen pronto: Transportes Andes y Bodegas del Norte."
+   },
+   {
+    "t": 281.7,
+    "text": "Pero fíjate en el límite de este enfoque: el script solo sabe lo que está en columnas."
+   },
+   {
+    "t": 286.4,
+    "text": "No puede leer la cláusula de renovación dentro del P D F del contrato."
+   },
+   {
+    "t": 290.3,
+    "text": "Para eso necesitas un agente."
+   },
+   {
+    "t": 292.5,
+    "text": "Con un agente, la tarea cambia de naturaleza."
+   },
+   {
+    "t": 295.5,
+    "text": "La instrucción fija reemplaza a la consulta, y el agente puede leer cada contrato, encontrar la cláusula de renovación y citarla."
+   },
+   {
+    "t": 304,
+    "text": "Pero un agente sin supervisión necesita topes, como vimos en la lección del bucle: pasos, tiempo, escrituras y reintentos por ejecución."
+   },
+   {
+    "t": 313,
+    "text": "Y si escribe algo, reintentar no debe duplicarlo."
+   },
+   {
+    "t": 317.2,
+    "text": "¿Y cómo lo hace Doctiling?"
+   },
+   {
+    "t": 318.8,
+    "text": "En Doctiling programas una tarea: el agente revisa tus documentos a la hora que elijas y te avisa cuando hay algo pendiente."
+   },
+   {
+    "t": 326.5,
+    "text": "Desde el aviso abres el documento."
+   },
+   {
+    "t": 328.7,
+    "text": "Cada tarea tiene topes de pasos, tiempo, escrituras y reintentos."
+   },
+   {
+    "t": 332.8,
+    "text": "Y si lo necesitas, puede llamar a tu propio servicio por webhook."
+   },
+   {
+    "t": 337.8,
+    "text": "Hora de comprobar lo que aprendiste."
+   },
+   {
+    "t": 340,
+    "text": "¿Qué evita que una tarea programada se vuelva ruido?"
+   },
+   {
+    "t": 343.3,
+    "text": "¿Que avise siempre?"
+   },
+   {
+    "t": 344.5,
+    "text": "¿Que la instrucción diga cuándo vale la pena avisar?"
+   },
+   {
+    "t": 347.8,
+    "text": "¿O que corra cada minuto?"
+   },
+   {
+    "t": 349.3,
+    "text": "Piénsalo un segundo."
+   },
+   {
+    "t": 351.3,
+    "text": "La respuesta correcta es la B."
+   },
+   {
+    "t": 353.1,
+    "text": "Un aviso útil es la excepción, no el reporte diario."
+   },
+   {
+    "t": 356.3,
+    "text": "Si la instrucción define el criterio, cada aviso que llega pide una acción, y la gente vuelve a confiar en ellos."
+   },
+   {
+    "t": 363.7,
+    "text": "En resumen."
+   },
+   {
+    "t": 364.4,
+    "text": "El disparador decide cuándo corre la tarea, y su frecuencia sigue el ritmo del negocio."
+   },
+   {
+    "t": 370.2,
+    "text": "La instrucción fija dice qué revisar y cuándo avisar."
+   },
+   {
+    "t": 373.8,
+    "text": "El aviso lleva lo necesario para actuar y el enlace al documento."
+   },
+   {
+    "t": 378.2,
+    "text": "Y como nadie está mirando, los topes de pasos, tiempo, escrituras y reintentos son la supervisión."
+   },
+   {
+    "t": 385.8,
+    "text": "Gracias por acompañarme."
+   },
+   {
+    "t": 387.3,
+    "text": "Marca esta lección como completada en doctiling punto academy, y nos vemos en la siguiente: MCP, cómo conectar tu conocimiento a cualquier asistente."
+   }
+  ]
+ },
+ "demo": {
+  "chapters": [
+   {
+    "t": 0,
+    "title": "Introducción"
+   },
+   {
+    "t": 7,
+    "title": "Una base de ejemplo"
+   },
+   {
+    "t": 17,
+    "title": "Automatizaciones"
+   },
+   {
+    "t": 31,
+    "title": "Nombre y prompt"
+   },
+   {
+    "t": 50,
+    "title": "Objetivo y frecuencia"
+   },
+   {
+    "t": 62,
+    "title": "Las herramientas permitidas"
+   },
+   {
+    "t": 80,
+    "title": "El trabajo, activo"
+   }
+  ],
+  "transcript": [
+   {
+    "t": 0,
+    "text": "Este es el anexo de la lección de tareas programadas."
+   },
+   {
+    "t": 3.9,
+    "text": "Ahora lo vemos en vivo, dentro de Doctiling."
+   },
+   {
+    "t": 7.7,
+    "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia."
+   },
+   {
+    "t": 12.9,
+    "text": "En su configuración abrimos la pestaña Automatizaciones."
+   },
+   {
+    "t": 17,
+    "text": "Son trabajos programados: el agente de esta base ejecuta un prompt según una frecuencia, dentro de un contrato que tú defines."
+   },
+   {
+    "t": 25.4,
+    "text": "Nadie confirma durante una ejecución: el contrato es el límite."
+   },
+   {
+    "t": 29.5,
+    "text": "Creamos un nuevo trabajo."
+   },
+   {
+    "t": 31.7,
+    "text": "Le ponemos nombre: Retrasos de Transportes Andinos."
+   },
+   {
+    "t": 35,
+    "text": "Y el prompt: revisa la tabla de envíos del día; si hay envíos de Transportes Andinos con estado retrasado, avísame con la lista de guías y ciudades."
+   },
+   {
+    "t": 44.9,
+    "text": "La marca date, entre llaves, se reemplaza por la fecha de cada ejecución."
+   },
+   {
+    "t": 50.3,
+    "text": "La frecuencia: cada día, a las siete de la mañana, hora de Bogotá."
+   },
+   {
+    "t": 54.6,
+    "text": "Y en el contrato va el objetivo: avisar de los envíos retrasados de Transportes Andinos sin cambiar ningún documento."
+   },
+   {
+    "t": 62.9,
+    "text": "El contrato también dice qué herramientas puede usar."
+   },
+   {
+    "t": 66.5,
+    "text": "Buscar en la base ya venía marcada."
+   },
+   {
+    "t": 69,
+    "text": "Sumamos filtrar filas de una tabla, consulta SQL sobre tablas y avisar al dueño."
+   },
+   {
+    "t": 74.5,
+    "text": "Las demás quedan sin marcar, y el sistema aplica el contrato en cada acción."
+   },
+   {
+    "t": 80.2,
+    "text": "Guardamos el trabajo, y aparece su tarjeta, con la etiqueta Activo, la zona horaria de Bogotá y la fecha y la hora de su próxima ejecución."
+   },
+   {
+    "t": 90,
+    "text": "Todavía dice nunca ejecutado: desde ahora corre solo, cada día."
+   },
+   {
+    "t": 94.9,
+    "text": "Así se programa una tarea en Doctiling: el agente revisa tus documentos a la hora que elijas y te avisa cuando hay algo pendiente; desde el aviso abres el documento."
+   },
+   {
+    "t": 105.3,
+    "text": "Pruébalo con tus propios documentos en doctiling punto app."
+   }
+  ]
+ },
+ "intro": [
+  "No todo el trabajo de un agente empieza con una pregunta. Una tarea programada hace que el agente trabaje solo, a una hora fija, y avise cuando encuentra algo que importa. El riesgo es que esos avisos se conviertan en ruido que nadie lee.",
+  "En esta lección verás las tres piezas de una tarea programada, el disparador, la instrucción fija y el aviso, cómo diseñarlas para que los avisos sean útiles y qué topes necesita un agente que trabaja sin supervisión."
+ ],
+ "image": {
+  "src": "/img/lecciones/tareas-programadas.webp",
+  "alt": "Un reloj junto a una pila de carpetas de la que sale un único sobre hacia quien debe actuar, con un amanecer de fondo."
+ },
+ "article": [
+  {
+   "title": "El problema",
+   "t": 17,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "definition",
+     "kicker": "El problema",
+     "term": "Lo que nadie revisa a tiempo",
+     "text": "Revisar a mano se olvida; un reporte diario de todo se ignora. Hace falta revisar siempre y avisar poco.",
+     "example": "Un contrato con un transportista se renueva solo porque nadie miró el plazo de preaviso."
+    }
+   ],
+   "text": [
+    "En Nortera Logística, un contrato con un transportista se renovó solo, con una tarifa más alta, porque nadie avisó a tiempo. Para que no se repita, alguien propone un reporte diario de todos los contratos. A la segunda semana, nadie lo abre.",
+    "El problema no es la falta de información, sino el diseño. Para que una tarea programada sirva hay que decidir bien tres cosas: cuándo corre, qué revisa y cuándo vale la pena avisar, y qué debe llevar el aviso para que alguien pueda actuar."
+   ]
+  },
+  {
+   "title": "El disparador",
+   "t": 54,
+   "intro": "Una hora o una frecuencia que inicia la tarea, sin que nadie pregunte.",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Una expresión cron",
+     "lang": "bash",
+     "file": "crontab",
+     "code": "# minuto  hora  día-mes  mes  día-semana\n  0       7     *        *    1-5\n\n# 0 7 * * 1-5   → 7:00, de lunes a viernes",
+     "caption": ""
+    },
+    {
+     "type": "table",
+     "title": "Frecuencias típicas",
+     "cols": [
+      "Expresión",
+      "Cuándo corre",
+      "Para qué"
+     ],
+     "rows": [
+      [
+       "0 7 * * 1-5",
+       "7:00, días hábiles",
+       "Contratos por vencer"
+      ],
+      [
+       "0 6 * * 1",
+       "Lunes, 6:00",
+       "Resumen semanal"
+      ],
+      [
+       "0 8 1 * *",
+       "Día 1 de cada mes, 8:00",
+       "Cierre de facturas"
+      ]
+     ],
+     "caption": ""
+    }
+   ],
+   "text": [
+    "Toda tarea programada empieza con un disparador: una hora o una frecuencia. No hay una persona escribiendo una pregunta; es el reloj el que inicia el trabajo, aunque sea domingo o todo el equipo esté de vacaciones.",
+    "El formato más usado para expresar esa frecuencia es cron, que viene de los sistemas Unix. Tiene cinco campos: minuto, hora, día del mes, mes y día de la semana. La expresión «0 7 * * 1-5» significa minuto cero, hora siete, cualquier día del mes, cualquier mes, de lunes a viernes; es decir, las siete de la mañana en días hábiles.",
+    "Algunas frecuencias típicas son cada día hábil a las siete, para revisar lo que vence; cada lunes a las seis, para un resumen semanal; y el primer día de cada mes, para un cierre. La frecuencia se elige por el ritmo del negocio, no por la tecnología: revisar cada minuto algo que cambia una vez al día solo produce ruido.",
+    "Lee la tabla de frecuencias campo por campo para fijar el formato. En «0 6 * * 1», el minuto es 0, la hora es 6, el día del mes y el mes quedan libres y el día de la semana es 1, lunes: las 6:00 de cada lunes. En «0 8 1 * *», el día del mes es 1 y el día de la semana queda libre: las 8:00 del primer día de cada mes, caiga en lo que caiga. Una sutileza clásica de cron: si restringes a la vez el día del mes y el día de la semana, la tarea corre cuando se cumple cualquiera de los dos, no ambos.",
+    "Hay dos detalles del reloj que conviene decidir de antemano. El primero es la zona horaria: cron usa la hora del servidor, y si ese servidor está en otra zona, «a las siete» puede ser de madrugada para el equipo de compras. El segundo es qué pasa si la máquina estaba apagada a la hora indicada: el cron clásico no recupera las ejecuciones perdidas, simplemente espera a la siguiente. Para una revisión diaria casi nunca importa; para un cierre mensual, perder la ejecución sí importa, y conviene un mecanismo que detecte que no corrió."
+   ]
+  },
+  {
+   "title": "La instrucción fija",
+   "t": 111,
+   "intro": "Qué revisar, y cuándo vale la pena avisar.",
+   "blocks": [
+    {
+     "type": "compare",
+     "title": "Reporte vs. alerta",
+     "left": {
+      "title": "Reporte diario",
+      "items": [
+       "«Revisa los contratos y mándame un resumen»",
+       "Un mensaje cada mañana",
+       "A la semana nadie lo lee"
+      ]
+     },
+     "right": {
+      "title": "Alerta con criterio",
+      "items": [
+       "Vence en 30 días y se renueva solo",
+       "Avisa solo si se cumple",
+       "Cada aviso pide una acción"
+      ]
+     },
+     "win": "right",
+     "verdict": "Un aviso útil es la excepción, no el reporte diario."
+    },
+    {
+     "type": "code",
+     "title": "La instrucción de la tarea",
+     "lang": "text",
+     "file": "instruccion.txt",
+     "code": "Revisa los contratos de transporte vigentes.\nAvisa solo si alguno vence en los próximos 30 días\ny tiene renovación automática.\nPara cada uno: proveedor, fecha de fin, último día de preaviso\ny la cláusula citada.\nSi no hay ninguno, no envíes aviso.",
+     "caption": ""
+    }
+   ],
+   "text": [
+    "Es la pieza más importante. Como nadie va a escribir una pregunta, la tarea lleva una instrucción fija que dice dos cosas: qué revisar y cuándo vale la pena avisar. La segunda parte es la que casi todos olvidan.",
+    "La diferencia se ve al comparar dos instrucciones. La primera, «revisa los contratos y mándame un resumen», produce un mensaje cada mañana, haya o no algo importante. La segunda define un criterio: contratos que vencen en los próximos 30 días y que tienen renovación automática; si no hay ninguno, no se avisa.",
+    "La instrucción completa para el agente de Nortera define tres cosas. El alcance: contratos de transporte. El criterio exacto: 30 días y renovación automática. Y qué hacer si no hay nada: no enviar aviso. Esa última línea es la que separa una alerta útil del ruido.",
+    "Pon la instrucción a prueba con casos concretos antes de programarla. Un contrato que vence en 20 días y tiene renovación automática: avisa. Uno que vence en 20 días sin renovación automática: no avisa, porque simplemente termina. Uno con renovación automática que vence en 60 días: todavía no. Si al recorrer estos casos dudas de qué haría la instrucción, el agente también dudará. Fíjate además en que el criterio exige dos datos que el aviso debe traer: la fecha de fin y el último día de preaviso, que es la fecha que de verdad importa para actuar a tiempo.",
+    "Una instrucción fija se lee sin contexto: nadie va a aclarar nada a las siete de la mañana. Por eso evita palabras relativas que dependan de una conversación previa, como «los contratos de siempre» o «lo que hablamos». Nombra el alcance, el criterio con números y el comportamiento cuando no hay resultados. Y si el agente puede encontrar casos dudosos, como un contrato sin fecha de fin legible, la instrucción debe decir qué hacer con ellos, por ejemplo listarlos aparte como pendientes de revisión humana."
+   ]
+  },
+  {
+   "title": "El aviso",
+   "t": 164,
+   "intro": "Una notificación con lo necesario para actuar, y el enlace al documento.",
+   "blocks": [
+    {
+     "type": "diagram",
+     "title": "Avisar o guardar silencio",
+     "caption": "El silencio también se registra: así sabes que la tarea corrió.",
+     "mermaid": "flowchart LR\n  n0[\"Disparador<br/>lunes a viernes, 7:00\"]\n  n1[\"Agente<br/>sigue la instrucción fija\"]\n  n2[\"Contratos<br/>busca y lee con herramientas\"]\n  n3[\"¿Hay algo?<br/>según el criterio escrito\"]\n  n4[\"Aviso<br/>con enlace al documento\"]\n  n5[\"Silencio<br/>queda en el registro\"]\n  n0 --> n1\n  n1 --> n2\n  n1 --> n3\n  n3 -->|\"sí\"| n4\n  n3 -->|\"no\"| n5",
+     "nodes": [
+      {
+       "label": "Disparador",
+       "sub": "lunes a viernes, 7:00"
+      },
+      {
+       "label": "Agente",
+       "sub": "sigue la instrucción fija"
+      },
+      {
+       "label": "Contratos",
+       "sub": "busca y lee con herramientas"
+      },
+      {
+       "label": "¿Hay algo?",
+       "sub": "según el criterio escrito"
+      },
+      {
+       "label": "Aviso",
+       "sub": "con enlace al documento"
+      },
+      {
+       "label": "Silencio",
+       "sub": "queda en el registro"
+      }
+     ],
+     "links": [
+      {
+       "from": "Disparador",
+       "to": "Agente",
+       "label": ""
+      },
+      {
+       "from": "Agente",
+       "to": "Contratos",
+       "label": ""
+      },
+      {
+       "from": "Agente",
+       "to": "¿Hay algo?",
+       "label": ""
+      },
+      {
+       "from": "¿Hay algo?",
+       "to": "Aviso",
+       "label": "sí"
+      },
+      {
+       "from": "¿Hay algo?",
+       "to": "Silencio",
+       "label": "no"
+      }
+     ]
+    },
+    {
+     "type": "points",
+     "title": "Qué lleva un buen aviso",
+     "items": [
+      {
+       "k": "Qué pasó",
+       "v": "CT-0412 con Transportes Andes vence el 5 de enero y se renueva solo."
+      },
+      {
+       "k": "Por qué importa",
+       "v": "al renovarse, aplica la tarifa nueva."
+      },
+      {
+       "k": "Qué hacer y cuándo",
+       "v": "enviar la carta de no renovación antes del 21 de diciembre."
+      },
+      {
+       "k": "Enlace al documento",
+       "v": "la cláusula de renovación, a un clic."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "type": "compare",
+     "title": "No repetir el mismo aviso",
+     "left": {
+      "title": "Cada mañana",
+      "items": [
+       "Mismo contrato, mismo mensaje",
+       "Cinco avisos iguales en una semana",
+       "La gente deja de leer"
+      ]
+     },
+     "right": {
+      "title": "Una vez, y al cambiar",
+      "items": [
+       "Primer aviso al detectarlo",
+       "Recordatorio cerca de la fecha límite",
+       "Silencio si nada cambió"
+      ]
+     },
+     "win": "right",
+     "verdict": "Lo que se repite sin novedad vuelve a ser ruido."
+    },
+    {
+     "type": "mermaid",
+     "title": "Una ejecución de punta a punta",
+     "caption": "Observa que el silencio también se registra: así distingues una tarea que no encontró nada de una que no corrió.",
+     "code": "sequenceDiagram\n  participant R as Reloj\n  participant A as Agente\n  participant C as Contratos\n  participant N as Notificación\n  participant L as Registro\n  R->>A: Son las 7 de un día hábil\n  A->>C: Busca contratos de transporte vigentes\n  C-->>A: Contratos con fecha de fin y cláusula\n  A->>A: Aplica 30 días y renovación automática\n  A->>N: Aviso con proveedor, fechas, cláusula y enlace\n  A->>L: Ejecución correcta con 1 aviso"
+    },
+    {
+     "type": "mermaid",
+     "title": "¿Avisar hoy o no?",
+     "caption": "El criterio y la regla de no repetir deciden juntos: un hallazgo ya avisado no vuelve a salir si nada cambió.",
+     "code": "flowchart TD\n  A[\"Contrato encontrado\"] --> B{\"¿Vence en 30 días<br/>y se renueva solo?\"}\n  B -->|\"no\"| S[\"Silencio<br/>queda en el registro\"]\n  B -->|\"sí\"| C{\"¿Ya se avisó antes?\"}\n  C -->|\"no\"| D[\"Enviar aviso completo\"]\n  C -->|\"sí\"| E{\"¿Cambió algo o se acerca<br/>el último día de preaviso?\"}\n  E -->|\"sí\"| F[\"Recordatorio breve\"]\n  E -->|\"no\"| S"
+    }
+   ],
+   "text": [
+    "Cuando la tarea encuentra algo, el resultado llega como una notificación, y un aviso sirve solo si quien lo recibe puede actuar sin investigar de nuevo. El recorrido completo es este: a las siete, el disparador despierta al agente; el agente sigue la instrucción, busca en los contratos con sus herramientas y aplica el criterio escrito. Si encuentra algo, envía el aviso con el enlace al documento. Si no, guarda silencio, pero ese silencio también queda registrado, para que puedas comprobar que la tarea sí corrió y no encontró nada, en vez de preguntarte si se rompió.",
+    "Un buen aviso tiene cuatro partes: qué pasó, en una línea, como «el contrato con Transportes Andes vence el 5 de enero y se renueva solo»; por qué importa; qué hacer y antes de cuándo; y el enlace al documento, para comprobar la fuente con un clic, sin buscar de nuevo.",
+    "Queda un último cuidado: no repetir el mismo aviso todos los días. Si el contrato sigue pendiente mañana, la tarea lo volverá a encontrar, así que la instrucción debe decidir qué hacer: avisar una sola vez, o recordar solo cuando cambie algo o se acerque la fecha límite. Si cada mañana llega lo mismo, la gente deja de leer, y se vuelve al reporte diario que nadie abre.",
+    "Construye el aviso de Transportes Andes con las cuatro partes. Qué pasó: el contrato vence el 5 de enero y se renueva solo. Por qué importa: si se renueva, se mantiene la tarifa vigente un periodo más. Qué hacer y antes de cuándo: enviar la carta de no renovación antes del último día de preaviso que indique la cláusula. Y el enlace al contrato, con la cláusula citada. Quien lo lee puede decidir en un minuto. Compáralo con «hay contratos por vencer, revisa el sistema»: dice lo mismo, pero obliga a investigar todo otra vez."
+   ]
+  },
+  {
+   "title": "Ejemplo práctico",
+   "t": 238,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "code",
+     "title": "Revisar contratos por vencer",
+     "lang": "python",
+     "file": "revisar_contratos.py",
+     "code": "import sqlite3, sys\nfrom datetime import date, timedelta\n\ndb = sqlite3.connect(\"nortera.db\")\nlimite = (date.today() + timedelta(days=30)).isoformat()\nfilas = db.execute(\n    \"SELECT codigo, proveedor, vence FROM contratos \"\n    \"WHERE vence <= ? AND renovado = 0 ORDER BY vence\", (limite,)).fetchall()\n\nif not filas:\n    sys.exit(0)            # sin novedades: silencio\nfor codigo, proveedor, vence in filas:\n    print(f\"{codigo} · {proveedor} · vence {vence}\")",
+     "caption": ""
+    },
+    {
+     "type": "code",
+     "title": "Programarlo con cron",
+     "lang": "bash",
+     "file": "crontab -e",
+     "code": "MAILTO=compras@nortera.example\n\n# 7:00 de lunes a viernes; solo llega correo si el script imprime algo\n0 7 * * 1-5  cd /opt/nortera && python3 revisar_contratos.py",
+     "caption": "Para enviar correo, el servidor necesita un servicio de correo configurado."
+    },
+    {
+     "type": "terminal",
+     "title": "Una mañana con novedades",
+     "lines": [
+      "$ python3 revisar_contratos.py",
+      "CT-0412 · Transportes Andes · vence 2027-01-05",
+      "CT-0398 · Bodegas del Norte · vence 2027-01-15"
+     ],
+     "caption": "Datos ficticios. El script ve columnas; no puede leer cláusulas."
+    },
+    {
+     "type": "points",
+     "title": "Topes de una tarea con agente",
+     "items": [
+      {
+       "k": "Pasos",
+       "v": "cuántas vueltas puede dar en una ejecución."
+      },
+      {
+       "k": "Tiempo",
+       "v": "cuánto puede durar como máximo."
+      },
+      {
+       "k": "Escrituras",
+       "v": "cuántos cambios puede hacer, idealmente ninguno si solo revisa."
+      },
+      {
+       "k": "Reintentos",
+       "v": "cuántas veces, esperando cada vez más."
+      }
+     ],
+     "note": "Nadie está mirando: los topes son la supervisión."
+    },
+    {
+     "type": "mermaid",
+     "title": "Del script al agente",
+     "caption": "Compara qué puede leer cada uno: el script solo ve columnas; el agente lee la cláusula dentro del contrato, pero necesita topes.",
+     "code": "flowchart LR\n  T[\"cron<br/>0 7 * * 1-5\"] --> S[\"Script Python<br/>consulta SQLite\"]\n  S -->|\"columnas: vence, renovado\"| M[\"Correo solo si hay salida\"]\n  T --> G[\"Agente con instrucción fija\"]\n  G -->|\"lee el PDF y cita la cláusula\"| V[\"Aviso con fuente\"]\n  G --> L[\"Topes: pasos, tiempo,<br/>escrituras y reintentos\"]"
+    }
+   ],
+   "text": [
+    "Para ver las piezas desnudas, primero sin inteligencia artificial, un script en Python consulta una tabla de contratos en SQLite y lista los que vencen en los próximos 30 días sin renovar. La clave está en la línea once: si no hay filas, termina sin imprimir nada.",
+    "Luego se programa con cron, aprovechando un truco clásico: cron envía por correo la salida de la tarea, pero solo si hubo salida. Como el script no imprime nada cuando no hay novedades, compras recibe un correo únicamente cuando hay contratos por vencer. Es la regla de avisar poco, aplicada con herramientas de hace décadas.",
+    "En una mañana con novedades, el resultado muestra dos contratos que vencen pronto: Transportes Andes y Bodegas del Norte. Pero este enfoque tiene un límite: el script solo sabe lo que está en columnas y no puede leer la cláusula de renovación dentro del PDF del contrato. Para eso se necesita un agente.",
+    "Con un agente, la tarea cambia de naturaleza. La instrucción fija reemplaza a la consulta, y el agente puede leer cada contrato, encontrar la cláusula de renovación y citarla. Pero un agente sin supervisión necesita topes, como se vio en la lección del bucle: pasos, tiempo, escrituras y reintentos por ejecución. Y si escribe algo, reintentar no debe duplicarlo.",
+    "Mira por qué los topes cambian cuando entra el agente. El script de Python hace siempre lo mismo: una consulta, una lista, y termina. El agente, en cambio, decide cuántos contratos abrir, cuántas búsquedas hacer y si reintenta cuando algo falla. Sin un tope de pasos y de tiempo por ejecución, una mañana con un documento difícil puede consumir mucho más de lo previsto sin que nadie lo vea. Y si la tarea escribe, por ejemplo marcando un contrato como avisado, un reintento debe reconocer que esa marca ya existe y no duplicarla."
+   ]
+  },
+  {
+   "title": "En resumen",
+   "t": 363,
+   "intro": "",
+   "blocks": [
+    {
+     "type": "recap",
+     "items": [
+      "Disparador: una hora o frecuencia (cron: 0 7 * * 1-5)",
+      "Instrucción fija: qué revisar y cuándo vale la pena avisar",
+      "Aviso: qué pasó, por qué importa, qué hacer y el enlace",
+      "Topes de pasos, tiempo, escrituras y reintentos"
+     ]
+    }
+   ],
+   "text": [
+    "El disparador decide cuándo corre la tarea, y su frecuencia sigue el ritmo del negocio. La instrucción fija dice qué revisar y cuándo avisar. El aviso lleva lo necesario para actuar y el enlace al documento. Y como nadie está mirando, los topes de pasos, tiempo, escrituras y reintentos son la supervisión."
+   ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Instrucción sin criterio de silencio",
+   "text": "«Revisa los contratos y mándame un resumen» genera un mensaje cada día, haya o no algo. Sin la línea «si no hay ninguno, no envíes aviso», la tarea se convierte en el reporte que nadie abre."
+  },
+  {
+   "title": "Avisar lo mismo cada mañana",
+   "text": "Si la tarea no recuerda qué ya avisó, el mismo contrato aparece día tras día y la gente deja de leer. Decide si se avisa una vez o solo cuando cambie algo o se acerque la fecha límite."
+  },
+  {
+   "title": "Olvidar la zona horaria del servidor",
+   "text": "cron usa la hora de la máquina donde corre. Si el servidor está en otra zona, la revisión de las siete puede llegar a una hora que no sirve a nadie."
+  },
+  {
+   "title": "No registrar las ejecuciones sin hallazgos",
+   "text": "Si el silencio no deja rastro, no puedes saber si la tarea corrió y no encontró nada o si dejó de correr hace semanas. Registra cada ejecución, con o sin aviso."
+  },
+  {
+   "title": "Agente programado sin topes",
+   "text": "Nadie está mirando a las siete de la mañana. Sin límites de pasos, tiempo, escrituras y reintentos, un documento difícil puede disparar el costo o repetir escrituras."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Traduce frecuencias a cron",
+   "text": "Escribe la expresión cron para: cada viernes a las 17:30; el día 15 de cada mes a las 9:00; cada hora en punto de 8 a 18 en días hábiles. Comprueba tus respuestas con la tabla de campos: minuto, hora, día del mes, mes y día de la semana."
+  },
+  {
+   "title": "Prueba el silencio del script",
+   "text": "Crea una tabla «contratos» con tres filas: una que vence en 10 días sin renovar, otra en 90 días y otra ya renovada. Ejecuta el script y verifica que imprime solo la primera. Luego marca esa fila como renovada y comprueba que el script termina sin imprimir nada."
+  },
+  {
+   "title": "Reescribe una instrucción vaga",
+   "text": "Toma la instrucción «revisa las facturas y avísame lo importante» y reescríbela con alcance, criterio con números, qué debe llevar el aviso y qué hacer si no hay nada. Recorre tres facturas imaginarias y confirma que sabrías exactamente cuáles generan aviso."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": 7,
+   "title": "Una base de ejemplo",
+   "text": "Volvemos a la base de conocimiento de Nortera Logística, una empresa ficticia. En su configuración abrimos la pestaña Automatizaciones."
+  },
+  {
+   "t": 17,
+   "title": "Automatizaciones",
+   "text": "Son trabajos programados: el agente de esta base ejecuta un prompt según una frecuencia, dentro de un contrato que tú defines. Nadie confirma durante una ejecución: el contrato es el límite. Creamos un nuevo trabajo."
+  },
+  {
+   "t": 31,
+   "title": "Nombre y prompt",
+   "text": "Le ponemos nombre: Retrasos de Transportes Andinos. Y el prompt: revisa la tabla de envíos del día; si hay envíos de Transportes Andinos con estado retrasado, avísame con la lista de guías y ciudades. La marca date, entre llaves, se reemplaza por la fecha de cada ejecución."
+  },
+  {
+   "t": 50,
+   "title": "Objetivo y frecuencia",
+   "text": "La frecuencia: cada día, a las siete de la mañana, hora de Bogotá. Y en el contrato va el objetivo: avisar de los envíos retrasados de Transportes Andinos sin cambiar ningún documento."
+  },
+  {
+   "t": 62,
+   "title": "Las herramientas permitidas",
+   "text": "El contrato también dice qué herramientas puede usar. Buscar en la base ya venía marcada. Sumamos filtrar filas de una tabla, consulta SQL sobre tablas y avisar al dueño. Las demás quedan sin marcar, y el sistema aplica el contrato en cada acción."
+  },
+  {
+   "t": 80,
+   "title": "El trabajo, activo",
+   "text": "Guardamos el trabajo, y aparece su tarjeta, con la etiqueta Activo, la zona horaria de Bogotá y la fecha y la hora de su próxima ejecución. Todavía dice nunca ejecutado: desde ahora corre solo, cada día."
+  }
+ ]
+}
