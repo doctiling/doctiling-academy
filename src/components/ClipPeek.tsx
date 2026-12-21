@@ -14,6 +14,7 @@ export type Peek = { videoId?: string | null; lesson: string };
 export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) => void; peek?: Peek }) {
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(false);
+  const [paused, setPaused] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const box = useRef<HTMLSpanElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -26,7 +27,7 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
-    if (!open) { setSound(false); return; }
+    if (!open) { setSound(false); setPaused(false); return; }
     if (peek) track(peek.lesson, "clip_previa");
     window.dispatchEvent(new CustomEvent("academy:clip", { detail: box.current })); // one card at a time
     const others = (e: Event) => { if ((e as CustomEvent).detail !== box.current) setOpen(false); };
@@ -44,7 +45,8 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
 
   const command = (func: string) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [], id: 1, channel: "widget" }), "*");
-  const unmute = () => { command("unMute"); command("playVideo"); setSound(true); };
+  const toggleSound = () => { command(sound ? "mute" : "unMute"); command("playVideo"); setPaused(false); setSound(!sound); };
+  const togglePlay = () => { command(paused ? "playVideo" : "pauseVideo"); setPaused(!paused); };
   const touch = () => typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches;
 
   return (
@@ -68,15 +70,14 @@ export function ClipPeek({ t, onSeek, peek }: { t: number; onSeek: (t: number) =
           <iframe
             ref={frame}
             title={`Video desde ${clock(t)}`}
-            src={`https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&start=${Math.floor(t)}`}
+            src={`https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&enablejsapi=1&start=${Math.floor(t)}`}
             allow="autoplay; encrypted-media; picture-in-picture"
             className="block aspect-video w-full"
           />
-          <span className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
-            {sound ? <span className="text-muted-ink">Desde {clock(t)}</span> : (
-              <button type="button" onClick={unmute} className="rounded-full bg-pill px-3 py-1 text-ink hover:bg-secondary">🔊 Activar sonido</button>
-            )}
-            <button type="button" onClick={() => { setOpen(false); onSeek(t); }} className="text-primary hover:underline">Ver en el video principal →</button>
+          <span className="flex items-center gap-2 px-3 py-2 text-xs">
+            <button type="button" onClick={togglePlay} aria-label={paused ? "Seguir" : "Pausar"} className="rounded-full bg-pill px-2.5 py-1 text-ink hover:bg-secondary">{paused ? "▶" : "⏸"}</button>
+            <button type="button" onClick={toggleSound} className="rounded-full bg-pill px-3 py-1 text-ink hover:bg-secondary">{sound ? "🔇 Silenciar" : "🔊 Activar sonido"}</button>
+            <button type="button" onClick={() => { setOpen(false); onSeek(t); }} className="ml-auto text-primary hover:underline">Ver en el video principal →</button>
           </span>
         </span>
       )}

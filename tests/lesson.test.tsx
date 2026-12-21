@@ -223,6 +223,8 @@ describe("timestamp preview in the written lesson", () => {
     const src = card.querySelector("iframe")!.getAttribute("src")!;
     expect(src).toContain(`/embed/${l.videoId}?`);
     expect(src).toContain("mute=1");
+    expect(src).toContain("controls=0");
+    expect(screen.getByRole("button", { name: "Pausar" })).toBeInTheDocument();
     expect(src).toContain(`start=${Math.floor(sec.t)}`);
     expect(screen.getByRole("button", { name: "🔊 Activar sonido" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
