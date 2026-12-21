@@ -107,6 +107,14 @@
             ],
             "pattern": "^[A-Za-z0-9_-]{11}$"
           },
+          "demoVideoId": {
+            "description": "Anexo: demo en vivo en Doctiling (YouTube). Opcional.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9_-]{11}$"
+          },
           "concepts": {
             "type": "array",
             "minItems": 1,

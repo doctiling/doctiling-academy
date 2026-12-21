@@ -10,6 +10,8 @@ description: >-
 
 1. **Video ya en YouTube**: toma el id de 11 caracteres de la URL (`youtube.com/watch?v=<id>`, `youtu.be/<id>` o
    `youtube.com/shorts/<id>`) y ponlo en `lessons[].videoId`. Ajusta `minutes` a la duración real.
+   El anexo «demo en vivo en Doctiling» va en `lessons[].demoVideoId` (mismo formato; la página lo muestra como
+   «Anexo: demo en Doctiling» debajo del tutorial). Los ids y metadatos salen de `../marketing/piezas/videos/academia/`.
 2. **Video por producir**: las piezas se hacen en `../marketing` (skills `video-promo`, `explainer-video`,
    `marketing-video`). Formato horizontal 16:9 para lecciones.
 3. **Subir a YouTube es publicar**: solo con el sí explícito del dueño, por video. Se sube con claude-in-chrome en

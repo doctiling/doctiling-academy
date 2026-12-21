@@ -71,7 +71,8 @@
       "title": "Qué es un LLM (y qué no es)",
       "summary": "Un modelo de lenguaje predice la siguiente palabra a partir de todo lo que leyó en su entrenamiento. Eso lo hace fluido, pero no lo convierte en una base de datos de hechos.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "Xvq5jGApCE4",
+      "demoVideoId": "mJIdeg_1Emk",
       "concepts": [
         { "term": "Predicción del siguiente token", "text": "El modelo genera texto pieza a pieza, eligiendo la continuación más probable según el contexto." },
         { "term": "Conocimiento congelado", "text": "Lo que sabe viene de su entrenamiento, con una fecha de corte. No conoce tus documentos ni lo que pasó después." },
@@ -97,7 +98,8 @@
       "title": "Tokens y ventana de contexto",
       "summary": "Los modelos no leen palabras sino tokens, y solo pueden atender una cantidad limitada a la vez. Eso define el costo y qué tanto documento cabe en una pregunta.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "ArZw82uCgsM",
+      "demoVideoId": "zHa0EZa8KbY",
       "concepts": [
         { "term": "Token", "text": "Un fragmento de texto (una palabra, parte de una palabra o un signo). El uso de un modelo se mide y se cobra en tokens." },
         { "term": "Ventana de contexto", "text": "El máximo de tokens que el modelo puede considerar en una sola llamada: la pregunta, las instrucciones y los documentos." },
@@ -124,7 +126,8 @@
       "title": "Por qué alucina un modelo",
       "summary": "Una alucinación es una respuesta plausible pero falsa. No es un error raro: es lo que pasa cuando el modelo completa sin fuente.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "TYIS-eKLe70",
+      "demoVideoId": "YX2GzZiak_c",
       "concepts": [
         { "term": "Alucinación", "text": "Contenido inventado presentado con seguridad: una cifra, una cita o una norma que no existe." },
         { "term": "Anclaje (grounding)", "text": "Obligar al modelo a responder desde un texto dado reduce las invenciones y permite verificarlas." },
@@ -150,7 +153,8 @@
       "title": "Embeddings: el significado como coordenadas",
       "summary": "Un embedding convierte un texto en una lista de números que representa su significado. Textos que dicen lo mismo con otras palabras quedan cerca.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "3Sp70yRx__I",
+      "demoVideoId": "eTbVwxQDKaA",
       "concepts": [
         { "term": "Vector", "text": "Una lista de cientos de números. Cada texto ocupa un punto en ese espacio." },
         { "term": "Cercanía semántica", "text": "«Fecha de vencimiento» y «cuándo expira» quedan cerca aunque no compartan palabras." },
@@ -176,7 +180,8 @@
       "title": "Búsqueda vectorial y similitud",
       "summary": "Buscar por significado es encontrar los vectores más cercanos al de la pregunta. La medida más común es la similitud coseno.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "TMQSiAhioms",
+      "demoVideoId": "cos2Acccz4c",
       "concepts": [
         { "term": "Similitud coseno", "text": "Mide el ángulo entre dos vectores: 1 es idéntico en dirección, 0 no tiene relación." },
         { "term": "Top-k", "text": "Se toman los k pasajes más parecidos a la pregunta, no todos." },
@@ -202,7 +207,8 @@
       "title": "Partir documentos: chunking",
       "summary": "Antes de buscar hay que partir el documento en bloques. Bloques muy grandes diluyen el significado; muy pequeños pierden el contexto.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "vggXoGwv4QE",
+      "demoVideoId": "LcrUtST8KPc",
       "concepts": [
         { "term": "Bloque (chunk)", "text": "Unidad que se indexa y se recupera: un párrafo, una sección o una fila de tabla." },
         { "term": "Respetar la estructura", "text": "Partir por títulos, párrafos y tablas da mejores bloques que cortar cada N caracteres." },
@@ -226,7 +232,8 @@
       "title": "RAG en una lección",
       "summary": "Retrieval-Augmented Generation: primero se recuperan los pasajes relevantes, después el modelo responde usando solo esos pasajes.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "wrpQiCoZBaE",
+      "demoVideoId": "UZETPpkPkYo",
       "concepts": [
         { "term": "Recuperar", "text": "Buscar en tu base los bloques que responden la pregunta." },
         { "term": "Aumentar", "text": "Poner esos bloques en el contexto del modelo junto con las instrucciones." },
@@ -252,7 +259,8 @@
       "title": "Citas verificables",
       "summary": "Una cita sirve si te lleva al lugar exacto y si el sistema comprueba que el modelo de verdad leyó lo que cita.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "VOpYisBsOZY",
+      "demoVideoId": "4SpGISMWiLc",
       "concepts": [
         { "term": "Identificador de pasaje", "text": "Cada pasaje que se le da al modelo lleva un id; la respuesta cita ids, no frases sueltas." },
         { "term": "Verificación de la cita", "text": "Si el modelo cita un id que no estaba en su contexto, la cita se descarta." },
@@ -276,7 +284,8 @@
       "title": "OCR y extracción de documentos escaneados",
       "summary": "Un PDF escaneado es una imagen. Para buscar en él hay que reconocer el texto (OCR) sin perder líneas, tablas ni el orden de lectura.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "ec9pQPAMD40",
+      "demoVideoId": "kYZxN_s4eXA",
       "concepts": [
         { "term": "OCR", "text": "Reconocimiento óptico de caracteres: convierte la imagen de una página en texto." },
         { "term": "Estructura", "text": "Además del texto importa la forma: qué es tabla, qué es encabezado, qué valor va con qué campo." },
@@ -302,7 +311,8 @@
       "title": "Preguntarle a una tabla: del lenguaje a SQL",
       "summary": "Para sumar, filtrar o agrupar, el modelo no debe leer la tabla entera: debe escribir una consulta y dejar que la base calcule.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "1R4ukfQiWLs",
+      "demoVideoId": "3sftRIeVLVQ",
       "concepts": [
         { "term": "Texto a SQL", "text": "El modelo traduce la pregunta a una consulta estructurada sobre el esquema de la tabla." },
         { "term": "Esquema primero", "text": "Con los nombres y tipos de columna, el modelo escribe la consulta sin ver todas las filas." },
@@ -326,7 +336,8 @@
       "title": "Búsqueda híbrida: palabras clave + significado",
       "summary": "La búsqueda vectorial entiende sinónimos pero falla con códigos, nombres y números exactos. BM25 hace lo contrario. Juntas se cubren.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "0-StfkiUOQ0",
+      "demoVideoId": "TP0e9tbqyQc",
       "concepts": [
         { "term": "BM25", "text": "Algoritmo clásico de búsqueda por palabras que premia los términos raros y frecuentes en el documento." },
         { "term": "Fusión de resultados", "text": "Se combinan los rankings de ambas búsquedas en uno solo." },
@@ -352,7 +363,8 @@
       "title": "Umbrales y reranking",
       "summary": "Recuperar 20 pasajes y mandar los 5 mejores. Un reranker reordena con un modelo más fino; un umbral evita mandar lo que no sirve.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "XDG6KPsp1nA",
+      "demoVideoId": "tQzE4wPepBg",
       "concepts": [
         { "term": "Reranker", "text": "Modelo que lee pregunta y pasaje juntos y da una puntuación más precisa que la similitud de vectores." },
         { "term": "Costo vs. calidad", "text": "El reranking mejora el orden pero agrega latencia y costo: se mide antes de activarlo." },
@@ -376,7 +388,8 @@
       "title": "Investigar en la web sin perder la fuente",
       "summary": "Cuando la respuesta no está en tus documentos, el agente puede buscar en la web. El reto es leer la página, quedarse con lo relevante y citarla.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "iJBwU1BkGqQ",
+      "demoVideoId": "cpuCCF9PKTU",
       "concepts": [
         { "term": "Buscar", "text": "Un metabuscador devuelve páginas candidatas." },
         { "term": "Leer", "text": "Un lector abre la página (aunque dependa de JavaScript) y la convierte en texto limpio." },
@@ -403,7 +416,8 @@
       "title": "Evaluar un RAG",
       "summary": "Si no se mide, no se sabe si un cambio mejoró o empeoró. Una evaluación es un conjunto de preguntas con la respuesta y la fuente esperadas.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "iepBmartbHc",
+      "demoVideoId": "4bmJIQUIu2k",
       "concepts": [
         { "term": "Conjunto de evaluación", "text": "Preguntas reales con respuesta esperada y documento de origen." },
         { "term": "Qué se mide", "text": "Si recuperó el pasaje correcto, si la respuesta es fiel a él y si la cita apunta bien." },
@@ -427,7 +441,8 @@
       "title": "Agentes y herramientas",
       "summary": "Un agente es un modelo que, además de responder, decide qué herramienta usar (buscar, consultar una tabla, editar) y repite hasta terminar.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "fYCs1YHfP_8",
+      "demoVideoId": "fb9GJaHV4X4",
       "concepts": [
         { "term": "Herramienta", "text": "Una función con nombre, descripción y parámetros que el modelo puede pedir ejecutar." },
         { "term": "Bucle razonar-actuar", "text": "El modelo pide una herramienta, ve el resultado y decide el siguiente paso." },
@@ -453,7 +468,8 @@
       "title": "El agente que edita: confirmar y deshacer",
       "summary": "Cuando un agente cambia datos, el diseño importa más que el modelo: mostrar el cambio, pedir confirmación y poder deshacer.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "iPFbFjLwDrE",
+      "demoVideoId": "U1kxAvADdMc",
       "concepts": [
         { "term": "Cambio visible", "text": "El usuario ve qué se va a cambiar antes de que pase." },
         { "term": "Mantener o deshacer", "text": "Todo cambio del agente es reversible desde la misma pantalla." },
@@ -477,7 +493,8 @@
       "title": "Tareas programadas: el agente que trabaja solo",
       "summary": "Un agente también puede trabajar sin que le preguntes: revisar documentos cada mañana y avisarte solo si hay algo.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "oRq0sFWtHEQ",
+      "demoVideoId": "5axxhy0VOL4",
       "concepts": [
         { "term": "Disparador", "text": "Una hora o una frecuencia que inicia la tarea." },
         { "term": "Instrucción fija", "text": "La tarea describe qué revisar y cuándo vale la pena avisar." },
@@ -501,7 +518,8 @@
       "title": "MCP: conectar tu conocimiento a cualquier asistente",
       "summary": "Model Context Protocol es un estándar abierto para que un asistente de IA use herramientas y datos de otros sistemas.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "5zYBZw-imf0",
+      "demoVideoId": "F2h3_kDglZQ",
       "concepts": [
         { "term": "Servidor MCP", "text": "Expone herramientas y recursos (buscar, leer) con un contrato común." },
         { "term": "Cliente MCP", "text": "El asistente (de escritorio o de código) que se conecta y las usa." },
@@ -527,7 +545,8 @@
       "title": "Prompt injection: cuando el documento da órdenes",
       "summary": "Un texto que el agente lee (una página web, un correo, un PDF) puede contener instrucciones. Si el agente las obedece, quien escribió el texto lo controla.",
       "minutes": 8,
-      "videoId": null,
+      "videoId": "5hXv73MgvRA",
+      "demoVideoId": "eLvXjaV9kEU",
       "concepts": [
         { "term": "Inyección indirecta", "text": "Las instrucciones no las escribe el usuario: vienen escondidas en el contenido que se lee." },
         { "term": "Datos, no órdenes", "text": "Lo leído se trata como información; las acciones solo las pide el usuario." },
@@ -553,7 +572,8 @@
       "title": "Permisos y roles: cada quien ve lo suyo",
       "summary": "Un asistente con acceso a todo responde a cualquiera con todo. Los permisos tienen que aplicarse antes de recuperar, no después de responder.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "aTeSBJqkAhA",
+      "demoVideoId": "lmJY4YPM27g",
       "concepts": [
         { "term": "Filtrar al recuperar", "text": "La búsqueda solo considera documentos que el usuario puede ver." },
         { "term": "Roles", "text": "Lectura, edición y administración separadas; un responsable de la gobernanza." },
@@ -577,7 +597,8 @@
       "title": "Clasificar documentos y decidir qué llega a una IA externa",
       "summary": "No todo documento puede viajar a un proveedor de IA. Clasificar por nivel de reserva permite decidir qué sale y qué no.",
       "minutes": 7,
-      "videoId": null,
+      "videoId": "aBfDRTd1784",
+      "demoVideoId": "vBTRTRNZz0o",
       "concepts": [
         { "term": "Nivel de reserva", "text": "Público, interno, confidencial: cada nivel define qué se puede hacer con el documento." },
         { "term": "Capacidades por espacio", "text": "Web, conectores y exportación se encienden o apagan según el caso." },
@@ -601,7 +622,8 @@
       "title": "Auditoría: quién vio qué y cuándo",
       "summary": "Sin registro no hay control. Una auditoría útil es completa, no se puede editar y se puede llevar a tus sistemas de seguridad.",
       "minutes": 6,
-      "videoId": null,
+      "videoId": "viGnfaRbyj8",
+      "demoVideoId": "QAVsXHgHLqM",
       "concepts": [
         { "term": "Registro inmutable", "text": "Nadie, ni un administrador, puede editar o borrar lo registrado." },
         { "term": "SIEM", "text": "El sistema donde seguridad centraliza eventos para detectar anomalías." },
@@ -627,7 +649,8 @@
       "title": "Modelos locales vs. modelos por API",
       "summary": "Un modelo por API es potente y sin infraestructura; uno local mantiene los datos en casa. La elección depende del dato, no de la moda.",
       "minutes": 9,
-      "videoId": null,
+      "videoId": "8nTQRFm-zBo",
+      "demoVideoId": "RGJbdKIy5jU",
       "concepts": [
         { "term": "Modelo abierto", "text": "Pesos descargables que corren en tus servidores o en tu nube." },
         { "term": "Soberanía", "text": "Los documentos y las preguntas nunca salen de tu infraestructura." },
@@ -650,7 +673,8 @@
       "requires": ["clasificacion-y-ia-externa"]
     },
     {
-      "videoId": null,
+      "videoId": "5AsnBHzrFXE",
+      "demoVideoId": "Q-3sWmMpkvE",
       "requires": ["chunking"],
       "id": "chunking-en-produccion",
       "title": "Chunking en producción: estructura, tamaño y tablas",
@@ -677,7 +701,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "YZqjy_JfFcc",
+      "demoVideoId": "rGYAS5y2qZg",
       "requires": ["busqueda-vectorial"],
       "id": "bases-de-datos-para-ia",
       "title": "La base de datos detrás de un RAG",
@@ -705,7 +730,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "CXVzdB9rSVI",
+      "demoVideoId": "WojYd5Qa7Y8",
       "requires": ["rag-en-una-leccion"],
       "id": "busqueda-lexica",
       "title": "Búsqueda léxica: BM25 y texto completo",
@@ -732,7 +758,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "V0inOo4HKOA",
+      "demoVideoId": "LYWZTAn_JyU",
       "requires": ["busqueda-hibrida"],
       "id": "ontologias",
       "title": "Ontologías: un vocabulario común para la IA",
@@ -759,7 +786,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "DwS12JoGF8E",
+      "demoVideoId": "ivdpxXddspk",
       "requires": ["agentes-y-herramientas"],
       "id": "disenar-herramientas",
       "title": "Diseñar herramientas para un agente",
@@ -788,7 +816,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "HrIYg1FSDX4",
+      "demoVideoId": "5AlDOBv-EOI",
       "requires": ["agentes-y-herramientas"],
       "id": "ingenieria-de-loops",
       "title": "Ingeniería del bucle del agente",
@@ -816,7 +845,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "l6muMSXv-vc",
+      "demoVideoId": "JDA3IcUXwO8",
       "requires": ["disenar-herramientas"],
       "id": "skills-de-agente",
       "title": "Skills: enseñarle a un agente cómo trabajar",
@@ -842,7 +872,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "9Z0NHRBJseQ",
+      "demoVideoId": "pITs_VUXmEc",
       "requires": ["disenar-herramientas"],
       "id": "webhooks",
       "title": "Webhooks: cuando la IA avisa a otros sistemas",
@@ -870,7 +901,8 @@
       }
     },
     {
-      "videoId": null,
+      "videoId": "8cg0ln-ew_w",
+      "demoVideoId": "LYtVw63DESk",
       "requires": ["prompt-injection"],
       "id": "guardrails",
       "title": "Guardrails: capas que mantienen al agente en su carril",

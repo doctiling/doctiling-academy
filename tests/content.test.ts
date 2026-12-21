@@ -45,6 +45,12 @@ describe("content/academy.json (FR-001)", () => {
     expect(validate(c).join("\n")).toMatch(/videoId/);
   });
 
+  it("rejects a malformed annex (demo) YouTube id", () => {
+    const c = clone();
+    (c.lessons[0] as { demoVideoId?: string | null }).demoVideoId = "demo";
+    expect(validate(c).join("\n")).toMatch(/demoVideoId/);
+  });
+
   it("rejects a quiz answer out of range", () => {
     const c = clone();
     c.lessons[0].quiz!.answer = 9;

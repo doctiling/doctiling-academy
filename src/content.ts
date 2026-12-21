@@ -12,6 +12,8 @@ export interface Lesson {
   summary: string;
   minutes: number;
   videoId: string | null;
+  /** Anexo: demo en vivo en Doctiling. */
+  demoVideoId?: string | null;
   concepts: Concept[];
   doctiling: { text: string; path: string };
   resources: Resource[];

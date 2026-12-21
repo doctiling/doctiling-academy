@@ -30,6 +30,14 @@ export function LessonPage() {
 
       <div className="mt-8"><LessonVideo videoId={l.videoId} title={l.title} /></div>
 
+      {l.demoVideoId && (
+        <section className="mt-10" aria-labelledby="demo">
+          <h2 id="demo" className="font-display text-2xl font-semibold">Anexo: demo en Doctiling</h2>
+          <p className="mt-2 text-muted-ink">Lo mismo, en vivo en el producto, sobre una base de demostración con datos ficticios.</p>
+          <div className="mt-4"><LessonVideo videoId={l.demoVideoId} title={`${l.title} · demo en vivo`} /></div>
+        </section>
+      )}
+
       <section className="mt-10" aria-labelledby="conceptos">
         <h2 id="conceptos" className="font-display text-2xl font-semibold">Conceptos clave</h2>
         <dl className="mt-4 grid gap-4">
