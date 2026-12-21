@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { Route, Routes, useLocation } from "react-router";
 import { Layout } from "./components/Layout";
 import { Home } from "./pages/Home";
@@ -39,6 +40,7 @@ export function App() {
         </Layout>
         <SignInDialog />
         <SaveErrorToast />
+        <Analytics />
       </ProgressProvider>
     </AuthProvider>
   );

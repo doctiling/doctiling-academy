@@ -11,7 +11,7 @@ const first = lessonsOf(pathways[0])[0];
 const second = lessonsOf(pathways[0])[1];
 
 describe("lesson page (US3)", () => {
-  it("without videoId shows «Video en producción» and the rest of the lesson", () => {
+  it("without videoId shows «Video en producción» and the rest of the lesson", async () => {
     const lesson = academy.lessons.find((l) => l.id === first.id)!;
     const saved = [lesson.videoId, lesson.demoVideoId] as const;
     lesson.videoId = null;
@@ -22,6 +22,7 @@ describe("lesson page (US3)", () => {
       expect(screen.queryByText("Demo en vivo en Doctiling, paso a paso")).toBeNull();
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(first.title);
       expect(screen.getByRole("heading", { name: "Así lo hace Doctiling" })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("tab", { name: "Resumen y repaso" }));
       const concepts = screen.getByRole("heading", { name: "Conceptos clave" }).parentElement!;
       for (const c of first.concepts) expect(within(concepts).getByText(c.term)).toBeInTheDocument();
     } finally {
@@ -39,6 +40,7 @@ describe("lesson page (US3)", () => {
       const list = screen.getByRole("list", { name: "Videos de la lección" });
       expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual([
         expect.stringMatching(/^1.*Tutorial/), expect.stringMatching(/^2.*Demo en vivo en Doctiling/),
+        expect.stringMatching(/Lección escrita · \d+ min de lectura/),
       ]);
       await userEvent.click(within(list).getByRole("button", { name: /Demo en vivo/ }));
       expect(container.querySelector("iframe")!.getAttribute("src")).toMatch(/embed\/aBcDeFgHiJk\?.*enablejsapi=1/);
@@ -78,7 +80,7 @@ describe("lesson page (US3)", () => {
   it("the lesson is also written: every section, its examples and the demo step by step", async () => {
     const extra = getLessonExtra(first.id)!;
     const { container } = renderAt(`/lecciones/${first.id}`);
-    await userEvent.click(screen.getByRole("tab", { name: "Lección escrita" }));
+    expect(screen.getByRole("tab", { name: /Lección escrita · \d+ min/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("heading", { name: "La lección, por escrito" })).toBeInTheDocument();
     for (const p of extra.intro) expect(screen.getByText(p)).toBeInTheDocument();
     for (const sec of extra.article) {
@@ -163,6 +165,32 @@ describe("lesson page (US3)", () => {
     await userEvent.click(screen.getAllByRole("button", { name: /Completada/ })[0]);
     expect(readDone().has(first.id)).toBe(false);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).done).toEqual([]);
+  });
+
+  it("the written lesson is what a lesson opens on, and every way in leads to it", async () => {
+    renderAt(`/lecciones/${first.id}`);
+    // Default tab: the written lesson, with the product and the quiz after it.
+    expect(screen.getByRole("tab", { name: /Lección escrita/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("heading", { name: "La lección, por escrito" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Pruébalo en Doctiling/ })).toBeInTheDocument();
+    // From the overview, the header button brings it back.
+    await userEvent.click(screen.getByRole("tab", { name: "Resumen y repaso" }));
+    expect(screen.getByRole("heading", { name: "Conceptos clave" })).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: /Leer la lección · \d+ min/ }));
+    expect(screen.getByRole("tab", { name: /Lección escrita/ })).toHaveAttribute("aria-selected", "true");
+    // …and so does the side panel.
+    await userEvent.click(screen.getByRole("tab", { name: "Resumen y repaso" }));
+    await userEvent.click(within(screen.getByRole("list", { name: "Videos de la lección" })).getByRole("button", { name: /Lección escrita/ }));
+    expect(screen.getByRole("tab", { name: /Lección escrita/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("when the tutorial ends, besides the demo it offers the written lesson", async () => {
+    renderAt(`/lecciones/${first.id}`);
+    await userEvent.click(screen.getByRole("tab", { name: "Resumen y repaso" }));
+    await watchTutorial();
+    await userEvent.click(within(screen.getByRole("dialog", { name: "A continuación" })).getByRole("button", { name: /lee la lección escrita/ }));
+    expect(screen.queryByRole("dialog", { name: "A continuación" })).toBeNull();
+    expect(screen.getByRole("tab", { name: /Lección escrita/ })).toHaveAttribute("aria-selected", "true");
   });
 
   it("the quiz says whether the answer is right and why", async () => {

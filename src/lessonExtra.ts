@@ -31,6 +31,18 @@ export interface LessonExtra {
   demoSteps: { t: number; title: string; text: string }[];
 }
 
+/** Minutes to read the written lesson (≈ 200 words a minute, prose and blocks, never less than 1). */
+export function readingMinutes(x: LessonExtra): number {
+  const words: string[] = [];
+  const add = (v: unknown): void => {
+    if (typeof v === "string") words.push(v);
+    else if (Array.isArray(v)) v.forEach(add);
+    else if (v && typeof v === "object") for (const [k, val] of Object.entries(v)) if (k !== "code" && k !== "mermaid" && k !== "src") add(val);
+  };
+  add([x.intro, x.article, x.pitfalls, x.practice]);
+  return Math.max(1, Math.round(words.join(" ").split(/\s+/).length / 200));
+}
+
 export const EXTRA_SCRIPT_ID = "lesson-extra";
 const cache = new Map<string, LessonExtra>();
 const loaders = import.meta.glob<LessonExtra>("../content/lecciones/*.json", { import: "default" });

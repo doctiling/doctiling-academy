@@ -5,7 +5,8 @@ import { LessonSidebar, PlayerStage, usePlayer, type PlayRequest, type Which } f
 import { QuizCard } from "../components/QuizCard";
 import { ShareMenu } from "../components/ShareMenu";
 import { ACCENT_COLOR, getLesson, lessonsOf, moduleOf, neighbors, pathwayOf, productLink, site } from "../content";
-import { useLessonExtra } from "../lessonExtra";
+import { readingMinutes, useLessonExtra } from "../lessonExtra";
+import { track } from "../analytics";
 import { useProgress } from "../progress";
 import { NotFound } from "./NotFound";
 
@@ -21,9 +22,10 @@ export function LessonPage() {
   const { isDone, isLocked, toggle, markDone } = useProgress();
   const extra = useLessonExtra(id);
   const [req, setReq] = useState<PlayRequest>(START);
-  const [tab, setTab] = useState<Tab>("general");
+  // null = the default: the written lesson when it exists (it is the lesson's main text), else the overview.
+  const [chosen, setTab] = useState<Tab | null>(null);
   const [shownFor, setShownFor] = useState(id);
-  if (shownFor !== id) { setShownFor(id); setReq(START); setTab("general"); }
+  if (shownFor !== id) { setShownFor(id); setReq(START); setTab(null); }
   const player = usePlayer(l?.videoId ?? null, l?.demoVideoId, req);
   const top = useRef<HTMLDivElement>(null);
   const tabsAt = useRef<HTMLDivElement>(null);
@@ -51,6 +53,21 @@ export function LessonPage() {
     const t = setTimeout(() => setJustDone(false), 5000);
     return () => clearTimeout(t);
   }, [justDone]);
+
+  // Reaching the end of the written lesson (its «Practica») counts once per lesson.
+  useEffect(() => {
+    if (!extra || typeof IntersectionObserver === "undefined") return;
+    const el = document.getElementById("practica");
+    if (!el) return;
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting && el.closest("[data-tab]:not([hidden])"))) {
+        track("leccion_escrita_leida", { leccion: id });
+        io.disconnect();
+      }
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [extra, id]);
 
   // A link to a section of the written lesson (#medir-la-cercania) opens that tab and lands there.
   useEffect(() => {
@@ -80,16 +97,31 @@ export function LessonPage() {
   };
   // Switching tabs while reading further down starts the new tab at its top, under the sticky bars.
   const openTab = (k: Tab) => {
+    if (k !== tab) track("pestana_leccion", { leccion: l.id, pestana: k });
     setTab(k);
     const el = tabsAt.current;
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView?.({ block: "start" });
   };
+  const tab: Tab = chosen ?? (extra ? "escrita" : "general");
+  const readMin = extra ? readingMinutes(extra) : 0;
+  const read = () => { track("leccion_escrita_abierta", { leccion: l.id }); openTab("escrita"); tabsAt.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }); };
   const tabs: [Tab, string][] = [
-    ["general", "Descripción general"],
-    ...(extra ? ([["escrita", "Lección escrita"]] as [Tab, string][]) : []),
+    ...(extra ? ([["escrita", `📖 Lección escrita · ${readMin} min`]] as [Tab, string][]) : []),
+    ["general", "Resumen y repaso"],
     ...(extra && l.demoVideoId ? ([["demo", "Demo paso a paso"]] as [Tab, string][]) : []),
     ...(l.resources.length ? ([["recursos", "Recursos"]] as [Tab, string][]) : []),
   ];
+
+  const doctilingCard = (where: string) => (
+    <section className="glow-bg rounded-2xl border p-5" style={{ borderColor: color }} aria-labelledby={`asi-${where}`}>
+                  <h2 id={`asi-${where}`} className="text-xs font-medium uppercase tracking-wider" style={{ color }}>Así lo hace Doctiling</h2>
+                  <p className="mt-3 leading-relaxed">{l.doctiling.text}</p>
+                  <a href={productLink(l.id, "lesson", l.doctiling.path)} className="mt-4 inline-block text-sm font-medium underline" style={{ color }}>
+                    Pruébalo en Doctiling →
+                  </a>
+                </section>
+  );
+  const quiz = l.quiz && <div className="mt-10"><QuizCard quiz={l.quiz} key={l.id} /></div>;
 
   return (
     <article key={l.id} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_24rem]">
@@ -100,6 +132,11 @@ export function LessonPage() {
             </nav>
             <h1 className="mt-1 truncate font-display text-xl font-semibold leading-tight md:text-2xl">{l.title}</h1>
           </div>
+          {extra && (
+            <button type="button" onClick={read} className="hidden shrink-0 rounded-full border border-line px-3 py-1.5 text-sm transition hover:border-primary lg:block">
+              📖 Leer la lección · {readMin} min
+            </button>
+          )}
           <div className="hidden shrink-0 text-right text-xs text-muted-ink md:block" aria-label="Tu progreso en la ruta">
             <span>Lección {order} de {all.length} · {doneInPath} completadas</span>
             <span className="mt-1 block h-1.5 w-40 overflow-hidden rounded-full bg-muted">
@@ -128,11 +165,11 @@ export function LessonPage() {
           <ShareMenu url={shareUrl} title={l.title} text={l.summary} compact />
         </div>
 
-        <div className="min-w-0"><PlayerStage player={player} title={l.title} req={req} onRequest={request} /></div>
+        <div className="min-w-0"><PlayerStage player={player} title={l.title} req={req} onRequest={request} onRead={extra ? read : undefined} /></div>
 
         <aside className="h-[28rem] border-b border-line lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-auto lg:border-b-0 lg:border-l" aria-label="Contenido de la ruta">
           <div className="h-full lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]">
-            <LessonSidebar pathway={p} lesson={l} extra={extra} player={player} isDone={isDone} onToggle={toggle} onRequest={request} />
+            <LessonSidebar pathway={p} lesson={l} extra={extra} player={player} isDone={isDone} onToggle={toggle} onRequest={request} onRead={extra ? read : undefined} readMinutes={readMin} />
           </div>
         </aside>
 
@@ -177,13 +214,7 @@ export function LessonPage() {
                 </dl>
               </section>
               <div className="flex flex-col gap-4">
-                <section className="glow-bg rounded-2xl border p-5" style={{ borderColor: color }} aria-labelledby="asi">
-                  <h2 id="asi" className="text-xs font-medium uppercase tracking-wider" style={{ color }}>Así lo hace Doctiling</h2>
-                  <p className="mt-3 leading-relaxed">{l.doctiling.text}</p>
-                  <a href={productLink(l.id, "lesson", l.doctiling.path)} className="mt-4 inline-block text-sm font-medium underline" style={{ color }}>
-                    Pruébalo en Doctiling →
-                  </a>
-                </section>
+                {doctilingCard("resumen")}
                 {extra && (
                   <div className="rounded-2xl border border-line p-5 text-sm">
                     <p className="font-medium">Sigue aprendiendo</p>
@@ -194,12 +225,15 @@ export function LessonPage() {
               </div>
             </div>
 
-            {l.quiz && <div className="mt-10"><QuizCard quiz={l.quiz} key={l.id} /></div>}
+            {quiz}
           </Panel>
 
           {extra && (
             <Panel k="escrita" tab={tab}>
               <LessonArticle extra={extra} onSeek={seek("tutorial")} />
+              {/* After reading: the product, then check yourself. */}
+              <div className="mt-12 max-w-xl">{doctilingCard("escrita")}</div>
+              {quiz}
             </Panel>
           )}
           {extra && l.demoVideoId && (

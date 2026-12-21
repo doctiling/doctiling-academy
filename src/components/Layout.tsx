@@ -54,6 +54,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <a className="hover:text-ink" href={productLink("footer", "nav")}>doctiling.app</a>
           </div>
         </div>
+        <p className="mx-auto max-w-6xl px-5 pb-8 text-xs text-muted-ink">
+          Contamos visitas de forma anónima, sin cookies ni datos personales, para saber qué partes de las lecciones se usan.
+        </p>
       </footer>
     </div>
   );
