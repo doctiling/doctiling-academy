@@ -34,6 +34,10 @@ export function LessonPage() {
   // The lesson counts as done when its tutorial ends (or 90 % of it has played) — no button needed.
   const watched = player.which === "tutorial" && player.playing &&
     (player.ended || (player.duration > 0 && player.time / player.duration >= 0.9));
+  // Marking needs the tutorial seen to the end (90 %); lessons without a video can be marked by hand.
+  const [seenId, setSeenId] = useState<string | null>(null);
+  useEffect(() => { if (watched && l) setSeenId(l.id); }, [watched, l]);
+  const canMark = !!l && (!l.videoId || seenId === l.id);
   useEffect(() => {
     if (!watched || !l || autoFor.current === l.id) return;
     autoFor.current = l.id;
@@ -101,14 +105,25 @@ export function LessonPage() {
               <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${Math.round((doneInPath / all.length) * 100)}%` }} />
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => toggle(l.id)}
-            aria-pressed={done}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${done ? "border border-primary text-primary" : "bg-primary text-primary-ink hover:brightness-110"}`}
-          >
-            {done ? "✓ Completada" : "Marcar como completada"}
-          </button>
+          {done || canMark ? (
+            <button
+              type="button"
+              onClick={() => toggle(l.id)}
+              aria-pressed={done}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${done ? "border border-primary text-primary" : "bg-primary text-primary-ink hover:brightness-110"}`}
+            >
+              {done ? "✓ Completada" : "Marcar como completada"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => request("tutorial", 0)}
+              className="shrink-0 rounded-full border border-line px-3 py-1.5 text-sm text-muted-ink transition hover:border-primary hover:text-ink"
+              title="La lección se marca sola al terminar el tutorial"
+            >
+              ▶ Mira el tutorial para completarla
+            </button>
+          )}
           <ShareMenu url={shareUrl} title={l.title} text={l.summary} compact />
         </div>
 
@@ -203,15 +218,22 @@ export function LessonPage() {
           )}
 
           <div className="mt-12 flex flex-col gap-6 border-t border-line pt-8">
-            <button
-              type="button"
-              onClick={() => toggle(l.id)}
-              aria-pressed={done}
-              className="self-start rounded-full px-6 py-3 font-medium transition"
-              style={done ? { background: "transparent", color, border: `1px solid ${color}` } : { background: color, color: "var(--color-bg)" }}
-            >
-              {done ? "✓ Completada · desmarcar" : "Marcar como completada"}
-            </button>
+            {done || canMark ? (
+              <button
+                type="button"
+                onClick={() => toggle(l.id)}
+                aria-pressed={done}
+                className="self-start rounded-full px-6 py-3 font-medium transition"
+                style={done ? { background: "transparent", color, border: `1px solid ${color}` } : { background: color, color: "var(--color-bg)" }}
+              >
+                {done ? "✓ Completada · desmarcar" : "Marcar como completada"}
+              </button>
+            ) : (
+              <p className="text-sm text-muted-ink" data-testid="watch-hint">
+                La lección se marca como completada cuando terminas el tutorial.{" "}
+                <button type="button" onClick={() => request("tutorial", 0)} className="text-primary underline underline-offset-4">Ver el tutorial</button>
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-4 text-sm">
               <span className="text-muted-ink">¿Te sirvió esta lección? Compártela con tu equipo.</span>
               <div className="ml-auto"><ShareMenu url={shareUrl} title={l.title} text={l.summary} /></div>

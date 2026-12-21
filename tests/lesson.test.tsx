@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderAt } from "./render";
+import { renderAt, watchTutorial } from "./render";
 import { academy, lessonsOf, pathways } from "../src/content";
 import { STORAGE_KEY, readDone } from "../src/progress";
 import { clock, getLessonExtra } from "../src/lessonExtra";
@@ -148,9 +148,17 @@ describe("lesson page (US3)", () => {
     expect(within(menu).getByRole("menuitem", { name: "Copiar enlace" })).toBeInTheDocument();
   });
 
-  it("marks and unmarks the lesson as completed", async () => {
+  it("the mark button only appears once the tutorial is seen; before, a hint plays it", async () => {
     renderAt(`/lecciones/${first.id}`);
-    await userEvent.click(screen.getAllByRole("button", { name: "Marcar como completada" })[0]);
+    expect(screen.queryByRole("button", { name: "Marcar como completada" })).toBeNull();
+    expect(screen.getByTestId("watch-hint")).toHaveTextContent("cuando terminas el tutorial");
+    await userEvent.click(screen.getByRole("button", { name: /Mira el tutorial para completarla/ }));
+    expect(document.querySelector("iframe")).not.toBeNull();
+  });
+
+  it("marks (by watching) and unmarks the lesson as completed", async () => {
+    renderAt(`/lecciones/${first.id}`);
+    await watchTutorial();
     expect(readDone().has(first.id)).toBe(true);
     await userEvent.click(screen.getAllByRole("button", { name: /Completada/ })[0]);
     expect(readDone().has(first.id)).toBe(false);

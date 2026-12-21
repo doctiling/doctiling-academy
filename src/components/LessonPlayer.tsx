@@ -175,16 +175,20 @@ export function LessonSidebar({
                     return (
                       <li key={x.id} className={`border-b border-line/60 ${current ? "bg-pill" : ""}`}>
                         <div className="flex gap-3 px-4 py-3 text-sm hover:bg-muted">
-                          <button
-                            type="button"
-                            role="checkbox"
-                            aria-checked={isDone(x.id)}
-                            aria-label={`${isDone(x.id) ? "Desmarcar" : "Marcar"} «${x.title}» como completada`}
-                            onClick={() => onToggle(x.id)}
-                            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] transition hover:border-primary ${isDone(x.id) ? "border-primary bg-primary text-primary-ink" : "border-line"}`}
-                          >
-                            {isDone(x.id) ? "✓" : ""}
-                          </button>
+                          {isDone(x.id) ? (
+                            // Done lessons can be unmarked here; marking needs the tutorial seen.
+                            <button
+                              type="button"
+                              aria-label={`Desmarcar «${x.title}»`}
+                              title="Desmarcar"
+                              onClick={() => onToggle(x.id)}
+                              className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-primary bg-primary text-[10px] text-primary-ink transition hover:brightness-110"
+                            >
+                              ✓
+                            </button>
+                          ) : (
+                            <span aria-label="Pendiente" title="Se marca al terminar el tutorial" className="mt-0.5 h-4 w-4 shrink-0 rounded border border-line" />
+                          )}
                           <Link to={`/lecciones/${x.id}`} aria-current={current ? "page" : undefined} className="min-w-0 flex-1">
                             <span className={`block ${current ? "font-medium text-ink" : "text-muted-ink"}`}>{x.title}</span>
                             <span className="text-xs text-muted-ink">▶ {x.minutes} min{x.demoVideoId ? " · + demo en vivo" : ""}</span>

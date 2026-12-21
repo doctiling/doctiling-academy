@@ -6,7 +6,7 @@ import { formatMinutes, pathways, productLink, site, totalLessons, totalMinutes 
 const STEPS = [
   { n: "01", title: "Elige una ruta", text: "Cuatro rutas, de los fundamentos a los agentes. El mapa te dice por dónde seguir." },
   { n: "02", title: "Mira, lee y repasa", text: "Video corto, conceptos clave y una pregunta para comprobar que quedó claro." },
-  { n: "03", title: "Gana la insignia", text: "Completa la ruta y queda tu insignia. Tu avance se guarda en este navegador." },
+  { n: "03", title: "Gana la insignia", text: "Mira cada tutorial y la lección se marca sola; completa la ruta y gana tu insignia." },
 ];
 
 export function Home() {

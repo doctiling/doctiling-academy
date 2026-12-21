@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderAt } from "./render";
+import { renderAt, watchTutorial } from "./render";
 import { lessonsOf, pathways } from "../src/content";
 import { FREE_LESSONS_PER_PATHWAY, STORAGE_KEY, readDone, writeDone } from "../src/progress";
 
 const [a, b, c] = lessonsOf(pathways[0]);
 const otherFirst = lessonsOf(pathways[1])[0];
-const mark = () => userEvent.click(screen.getAllByRole("button", { name: "Marcar como completada" })[0]);
+const mark = watchTutorial;
 
 /** A tiny fake of /api/* (the real one is covered by tests/api.test.ts). */
 function fakeApi(opts: { signedIn?: boolean; devLogin?: boolean } = {}) {
@@ -45,7 +45,7 @@ describe("the wall (spec 002 US1)", () => {
     renderAt(`/lecciones/${otherFirst.id}`);
     await mark();
     expect(readDone().has(otherFirst.id)).toBe(true);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Guarda tu avance" })).toBeNull();
   });
 
   it("unmarking a done lesson past the wall does not open the dialog", async () => {
@@ -53,7 +53,7 @@ describe("the wall (spec 002 US1)", () => {
     renderAt(`/lecciones/${b.id}`);
     await userEvent.click((await screen.findAllByRole("button", { name: /Completada/ }))[0]);
     expect(readDone().has(b.id)).toBe(false);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Guarda tu avance" })).toBeNull();
   });
 
   it("without the API the dialog says sign-in is unavailable and progress stays local", async () => {
@@ -63,7 +63,7 @@ describe("the wall (spec 002 US1)", () => {
     await mark();
     expect(await screen.findByRole("alert")).toHaveTextContent("no está disponible");
     await userEvent.click(screen.getByRole("button", { name: "Ahora no" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Guarda tu avance" })).toBeNull();
   });
 });
 
@@ -75,7 +75,7 @@ describe("signed in (spec 002 US2)", () => {
     await screen.findByTestId("wall-hint");
     await mark();
     await userEvent.click(screen.getByRole("button", { name: /estudiante de prueba/ }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guarda tu avance" })).toBeNull());
     await waitFor(() => expect(done).toEqual(new Set([a.id, b.id, c.id])));
     expect(calls.find((x) => x.method === "POST" && x.path === "/api/progress")).toBeTruthy();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
@@ -88,7 +88,7 @@ describe("signed in (spec 002 US2)", () => {
     expect(await screen.findByRole("button", { name: /Cuenta de Estudiante/ })).toBeInTheDocument();
     await mark();
     await waitFor(() => expect(done.has(c.id)).toBe(true));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Guarda tu avance" })).toBeNull();
   });
 
   it("the header offers «Iniciar sesión» when signed out", async () => {

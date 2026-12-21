@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderAt } from "./render";
+import { renderAt, watchTutorial } from "./render";
 import { lessonsOf, pathways } from "../src/content";
-import { readDone } from "../src/progress";
+import { readDone, writeDone } from "../src/progress";
 
 const [first, second] = lessonsOf(pathways[0]);
 
@@ -42,12 +42,11 @@ describe("progress follows what the person does", () => {
     expect(readDone().has(first.id)).toBe(false);
   });
 
-  it("the boxes in the side panel mark and unmark any lesson of the pathway", async () => {
+  it("the side panel unmarks done lessons; pending ones are not clickable", async () => {
+    writeDone(new Set([second.id]));
     renderAt(`/lecciones/${first.id}`);
-    const box = screen.getByRole("checkbox", { name: `Marcar «${second.title}» como completada` });
-    await userEvent.click(box);
-    expect(readDone().has(second.id)).toBe(true);
-    await userEvent.click(screen.getByRole("checkbox", { name: `Desmarcar «${second.title}» como completada` }));
+    expect(screen.queryByRole("button", { name: `Desmarcar «${first.title}»` })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: `Desmarcar «${second.title}»` }));
     expect(readDone().has(second.id)).toBe(false);
   });
 
@@ -69,7 +68,7 @@ describe("progress follows what the person does", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     renderAt(`/lecciones/${first.id}`);
     expect(await screen.findByRole("button", { name: /Cuenta de Estudiante/ })).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole("button", { name: "Marcar como completada" })[0]);
+    await watchTutorial();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(`No se pudo guardar tu avance en «${first.title}»`);
     expect(screen.getAllByRole("button", { name: "Marcar como completada" })[0]).toBeInTheDocument();
