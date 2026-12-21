@@ -209,3 +209,25 @@ describe("lesson page (US3)", () => {
     );
   });
 });
+
+describe("timestamp preview in the written lesson", () => {
+  it("resting on «▶ m:ss» opens a muted player from that second; Esc closes; a click still jumps to the main player", async () => {
+    const { lessonsOf, pathways } = await import("../src/content");
+    const { getLessonExtra, clock } = await import("../src/lessonExtra");
+    const l = lessonsOf(pathways[0]).find((x) => x.videoId && getLessonExtra(x.id))!;
+    const sec = getLessonExtra(l.id)!.article.find((s) => s.t > 0)!;
+    renderAt(`/lecciones/${l.id}`);
+    const link = screen.getAllByRole("button", { name: `Ver en el video desde ${clock(sec.t)}` })[0];
+    await userEvent.hover(link);
+    const card = await screen.findByRole("dialog", { name: `Vista previa del video desde ${clock(sec.t)}` }, { timeout: 2000 });
+    const src = card.querySelector("iframe")!.getAttribute("src")!;
+    expect(src).toContain(`/embed/${l.videoId}?`);
+    expect(src).toContain("mute=1");
+    expect(src).toContain(`start=${Math.floor(sec.t)}`);
+    expect(screen.getByRole("button", { name: "🔊 Activar sonido" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: /Vista previa del video/ })).toBeNull();
+    await userEvent.click(link);
+    expect(screen.queryByRole("dialog", { name: /Vista previa del video/ })).toBeNull();
+  });
+});

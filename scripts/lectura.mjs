@@ -19,16 +19,16 @@ for (const line of out.trim().split("\n").slice(1)) {
   counts.get(lesson)[event] = Number(n);
 }
 const pct = (a, b) => (b ? `${Math.round((100 * (a ?? 0)) / b)} %` : "—");
-const rows = [["Lección", "Visitas", "Tutorial visto", "Leyó la mitad", "Leyó hasta el final", "% final/visitas", "Botón «leer»"]];
+const rows = [["Lección", "Visitas", "Tutorial visto", "Leyó la mitad", "Leyó hasta el final", "% final/visitas", "Botón «leer»", "Vista previa ▶"]];
 let tot = { vista: 0, escrita_final: 0 };
 for (const p of academy.pathways) {
   for (const id of p.modules.flatMap((m) => m.lessons)) {
     const c = counts.get(id) ?? {};
     tot.vista += c.vista ?? 0; tot.escrita_final += c.escrita_final ?? 0;
-    rows.push([id, c.vista ?? 0, c.tutorial_visto ?? 0, c.escrita_mitad ?? 0, c.escrita_final ?? 0, pct(c.escrita_final, c.vista), c.boton_leer ?? 0].map(String));
+    rows.push([id, c.vista ?? 0, c.tutorial_visto ?? 0, c.escrita_mitad ?? 0, c.escrita_final ?? 0, pct(c.escrita_final, c.vista), c.boton_leer ?? 0, c.clip_previa ?? 0].map(String));
   }
 }
-rows.push(["TOTAL", String(tot.vista), "", "", String(tot.escrita_final), pct(tot.escrita_final, tot.vista), ""]);
+rows.push(["TOTAL", String(tot.vista), "", "", String(tot.escrita_final), pct(tot.escrita_final, tot.vista), "", ""]);
 const w = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)));
 console.log(`Lectura de las lecciones — últimos ${days} días\n`);
 for (const r of rows) console.log(r.map((x, i) => (i ? x.padStart(w[i]) : x.padEnd(w[i]))).join("  "));

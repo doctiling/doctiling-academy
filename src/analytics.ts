@@ -12,6 +12,7 @@ export const EVENTS = [
   "pestana_demo",
   "pestana_recursos",
   "tutorial_visto", // the tutorial was watched (≥ 90 %)
+  "clip_previa", // a timestamp preview card was opened in the written lesson
 ] as const;
 export type LessonEvent = (typeof EVENTS)[number];
 

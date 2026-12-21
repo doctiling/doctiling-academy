@@ -235,7 +235,7 @@ export function LessonPage() {
 
           {extra && (
             <Panel k="escrita" tab={tab}>
-              <LessonArticle extra={extra} onSeek={seek("tutorial")} />
+              <LessonArticle extra={extra} onSeek={seek("tutorial")} peek={{ videoId: l.videoId, lesson: l.id }} />
               {/* After reading: the product, then check yourself. */}
               <div className="mt-12 max-w-xl">{doctilingCard("escrita")}</div>
               {quiz}
@@ -243,7 +243,7 @@ export function LessonPage() {
           )}
           {extra && l.demoVideoId && (
             <Panel k="demo" tab={tab}>
-              <DemoSteps extra={extra} onSeek={seek("demo")} />
+              <DemoSteps extra={extra} onSeek={seek("demo")} peek={{ videoId: l.demoVideoId, lesson: l.id }} />
             </Panel>
           )}
           {l.resources.length > 0 && (
