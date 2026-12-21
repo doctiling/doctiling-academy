@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { ExamBlock } from "../components/ExamBlock";
 import { PathwayMap } from "../components/PathwayMap";
 import { ProgressRing } from "../components/ProgressRing";
 import { ACCENT_COLOR, LEVEL_LABEL, formatMinutes, getPathway, lessonsOf, minutesOf } from "../content";
@@ -37,6 +38,9 @@ export function PathwayPage() {
       </section>
       <section className="mx-auto max-w-6xl px-5 py-12" aria-label="Mapa de la ruta">
         <PathwayMap pathway={p} />
+      </section>
+      <section className="mx-auto max-w-6xl px-5 pb-16" id="examen">
+        <ExamBlock pathway={p} />
       </section>
     </>
   );

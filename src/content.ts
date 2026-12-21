@@ -98,6 +98,11 @@ export function productLink(campaign: string, medium: string, path = ""): string
   return url.toString();
 }
 
+/** Personal pages: pre-rendered so they load, kept out of the sitemap (spec 003). */
+export function appRoutes(): string[] {
+  return [...pathways.map((p) => `/rutas/${p.id}/examen`), "/mis-certificados"];
+}
+
 /** Every route of the site, in sitemap order (prerender + tests). */
 export function allRoutes(): string[] {
   return ["/", ...pathways.map((p) => `/rutas/${p.id}`), ...pathways.flatMap((p) => lessonsOf(p).map((l) => `/lecciones/${l.id}`))];

@@ -1,4 +1,5 @@
 import { createClient, type Client } from "@libsql/client";
+import { EXAM_SCHEMA } from "./exams.js";
 
 const clients = new Map<string, { client: Client; ready: Promise<void> }>();
 
@@ -15,6 +16,7 @@ const SCHEMA = [
      done_at INTEGER NOT NULL,
      PRIMARY KEY (user_id, lesson_id)
    )`,
+  ...EXAM_SCHEMA,
 ];
 
 /** One client per URL per process; the schema is created once (FR-005). */
@@ -70,6 +72,8 @@ export async function deleteUser(c: Client, userId: string): Promise<void> {
   await c.batch(
     [
       { sql: "DELETE FROM progress WHERE user_id = ?", args: [userId] },
+      { sql: "DELETE FROM exam_attempts WHERE user_id = ?", args: [userId] },
+      { sql: "DELETE FROM certificates WHERE user_id = ?", args: [userId] },
       { sql: "DELETE FROM users WHERE id = ?", args: [userId] },
     ],
     "write",

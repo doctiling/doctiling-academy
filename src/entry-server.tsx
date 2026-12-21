@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router";
 import { App } from "./App";
-import { allRoutes, site } from "./content";
+import { allRoutes, appRoutes, site } from "./content";
 import { headHtml, metaFor } from "./seo";
 import { EXTRA_SCRIPT_ID, getLessonExtra, primeLessonExtras, type LessonExtra } from "./lessonExtra";
 
@@ -27,4 +27,4 @@ export function render(url: string): { html: string; head: string; status: numbe
   return { html, head: headHtml(meta) + extraScript(url), status: meta.status };
 }
 
-export { allRoutes, site };
+export { allRoutes, appRoutes, site };

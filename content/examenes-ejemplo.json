@@ -1,0 +1,1933 @@
+{
+ "note": "Banco FICTICIO de ejemplo para probar en local (spec 003 FR-011). El banco real vive en el repo privado doctiling-marketing y nunca en este repo público.",
+ "pathways": {
+  "fundamentos": [
+   {
+    "id": "ejemplo-que-es-un-llm-1",
+    "lesson": "que-es-un-llm",
+    "question": "[Ejemplo] Pregunta 1 sobre «Qué es un LLM (y qué no es)»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-que-es-un-llm-2",
+    "lesson": "que-es-un-llm",
+    "question": "[Ejemplo] Pregunta 2 sobre «Qué es un LLM (y qué no es)»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-que-es-un-llm-3",
+    "lesson": "que-es-un-llm",
+    "question": "[Ejemplo] Pregunta 3 sobre «Qué es un LLM (y qué no es)»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-que-es-un-llm-4",
+    "lesson": "que-es-un-llm",
+    "question": "[Ejemplo] Pregunta 4 sobre «Qué es un LLM (y qué no es)»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-que-es-un-llm-5",
+    "lesson": "que-es-un-llm",
+    "question": "[Ejemplo] Pregunta 5 sobre «Qué es un LLM (y qué no es)»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tokens-y-contexto-1",
+    "lesson": "tokens-y-contexto",
+    "question": "[Ejemplo] Pregunta 1 sobre «Tokens y ventana de contexto»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tokens-y-contexto-2",
+    "lesson": "tokens-y-contexto",
+    "question": "[Ejemplo] Pregunta 2 sobre «Tokens y ventana de contexto»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tokens-y-contexto-3",
+    "lesson": "tokens-y-contexto",
+    "question": "[Ejemplo] Pregunta 3 sobre «Tokens y ventana de contexto»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tokens-y-contexto-4",
+    "lesson": "tokens-y-contexto",
+    "question": "[Ejemplo] Pregunta 4 sobre «Tokens y ventana de contexto»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tokens-y-contexto-5",
+    "lesson": "tokens-y-contexto",
+    "question": "[Ejemplo] Pregunta 5 sobre «Tokens y ventana de contexto»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-alucinaciones-1",
+    "lesson": "alucinaciones",
+    "question": "[Ejemplo] Pregunta 1 sobre «Por qué alucina un modelo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-alucinaciones-2",
+    "lesson": "alucinaciones",
+    "question": "[Ejemplo] Pregunta 2 sobre «Por qué alucina un modelo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-alucinaciones-3",
+    "lesson": "alucinaciones",
+    "question": "[Ejemplo] Pregunta 3 sobre «Por qué alucina un modelo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-alucinaciones-4",
+    "lesson": "alucinaciones",
+    "question": "[Ejemplo] Pregunta 4 sobre «Por qué alucina un modelo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-alucinaciones-5",
+    "lesson": "alucinaciones",
+    "question": "[Ejemplo] Pregunta 5 sobre «Por qué alucina un modelo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-embeddings-1",
+    "lesson": "embeddings",
+    "question": "[Ejemplo] Pregunta 1 sobre «Embeddings: el significado como coordenadas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-embeddings-2",
+    "lesson": "embeddings",
+    "question": "[Ejemplo] Pregunta 2 sobre «Embeddings: el significado como coordenadas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-embeddings-3",
+    "lesson": "embeddings",
+    "question": "[Ejemplo] Pregunta 3 sobre «Embeddings: el significado como coordenadas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-embeddings-4",
+    "lesson": "embeddings",
+    "question": "[Ejemplo] Pregunta 4 sobre «Embeddings: el significado como coordenadas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-embeddings-5",
+    "lesson": "embeddings",
+    "question": "[Ejemplo] Pregunta 5 sobre «Embeddings: el significado como coordenadas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-vectorial-1",
+    "lesson": "busqueda-vectorial",
+    "question": "[Ejemplo] Pregunta 1 sobre «Búsqueda vectorial y similitud»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-vectorial-2",
+    "lesson": "busqueda-vectorial",
+    "question": "[Ejemplo] Pregunta 2 sobre «Búsqueda vectorial y similitud»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-vectorial-3",
+    "lesson": "busqueda-vectorial",
+    "question": "[Ejemplo] Pregunta 3 sobre «Búsqueda vectorial y similitud»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-vectorial-4",
+    "lesson": "busqueda-vectorial",
+    "question": "[Ejemplo] Pregunta 4 sobre «Búsqueda vectorial y similitud»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-vectorial-5",
+    "lesson": "busqueda-vectorial",
+    "question": "[Ejemplo] Pregunta 5 sobre «Búsqueda vectorial y similitud»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-1",
+    "lesson": "chunking",
+    "question": "[Ejemplo] Pregunta 1 sobre «Partir documentos: chunking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-2",
+    "lesson": "chunking",
+    "question": "[Ejemplo] Pregunta 2 sobre «Partir documentos: chunking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-3",
+    "lesson": "chunking",
+    "question": "[Ejemplo] Pregunta 3 sobre «Partir documentos: chunking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-4",
+    "lesson": "chunking",
+    "question": "[Ejemplo] Pregunta 4 sobre «Partir documentos: chunking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-5",
+    "lesson": "chunking",
+    "question": "[Ejemplo] Pregunta 5 sobre «Partir documentos: chunking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-rag-en-una-leccion-1",
+    "lesson": "rag-en-una-leccion",
+    "question": "[Ejemplo] Pregunta 1 sobre «RAG en una lección»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-rag-en-una-leccion-2",
+    "lesson": "rag-en-una-leccion",
+    "question": "[Ejemplo] Pregunta 2 sobre «RAG en una lección»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-rag-en-una-leccion-3",
+    "lesson": "rag-en-una-leccion",
+    "question": "[Ejemplo] Pregunta 3 sobre «RAG en una lección»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-rag-en-una-leccion-4",
+    "lesson": "rag-en-una-leccion",
+    "question": "[Ejemplo] Pregunta 4 sobre «RAG en una lección»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-rag-en-una-leccion-5",
+    "lesson": "rag-en-una-leccion",
+    "question": "[Ejemplo] Pregunta 5 sobre «RAG en una lección»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-citas-verificables-1",
+    "lesson": "citas-verificables",
+    "question": "[Ejemplo] Pregunta 1 sobre «Citas verificables»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-citas-verificables-2",
+    "lesson": "citas-verificables",
+    "question": "[Ejemplo] Pregunta 2 sobre «Citas verificables»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-citas-verificables-3",
+    "lesson": "citas-verificables",
+    "question": "[Ejemplo] Pregunta 3 sobre «Citas verificables»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-citas-verificables-4",
+    "lesson": "citas-verificables",
+    "question": "[Ejemplo] Pregunta 4 sobre «Citas verificables»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-citas-verificables-5",
+    "lesson": "citas-verificables",
+    "question": "[Ejemplo] Pregunta 5 sobre «Citas verificables»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ocr-y-extraccion-1",
+    "lesson": "ocr-y-extraccion",
+    "question": "[Ejemplo] Pregunta 1 sobre «OCR y extracción de documentos escaneados»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ocr-y-extraccion-2",
+    "lesson": "ocr-y-extraccion",
+    "question": "[Ejemplo] Pregunta 2 sobre «OCR y extracción de documentos escaneados»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ocr-y-extraccion-3",
+    "lesson": "ocr-y-extraccion",
+    "question": "[Ejemplo] Pregunta 3 sobre «OCR y extracción de documentos escaneados»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ocr-y-extraccion-4",
+    "lesson": "ocr-y-extraccion",
+    "question": "[Ejemplo] Pregunta 4 sobre «OCR y extracción de documentos escaneados»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ocr-y-extraccion-5",
+    "lesson": "ocr-y-extraccion",
+    "question": "[Ejemplo] Pregunta 5 sobre «OCR y extracción de documentos escaneados»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tablas-y-sql-1",
+    "lesson": "tablas-y-sql",
+    "question": "[Ejemplo] Pregunta 1 sobre «Preguntarle a una tabla: del lenguaje a SQL»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tablas-y-sql-2",
+    "lesson": "tablas-y-sql",
+    "question": "[Ejemplo] Pregunta 2 sobre «Preguntarle a una tabla: del lenguaje a SQL»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tablas-y-sql-3",
+    "lesson": "tablas-y-sql",
+    "question": "[Ejemplo] Pregunta 3 sobre «Preguntarle a una tabla: del lenguaje a SQL»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tablas-y-sql-4",
+    "lesson": "tablas-y-sql",
+    "question": "[Ejemplo] Pregunta 4 sobre «Preguntarle a una tabla: del lenguaje a SQL»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tablas-y-sql-5",
+    "lesson": "tablas-y-sql",
+    "question": "[Ejemplo] Pregunta 5 sobre «Preguntarle a una tabla: del lenguaje a SQL»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   }
+  ],
+  "busqueda": [
+   {
+    "id": "ejemplo-chunking-en-produccion-1",
+    "lesson": "chunking-en-produccion",
+    "question": "[Ejemplo] Pregunta 1 sobre «Chunking en producción: estructura, tamaño y tablas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-en-produccion-2",
+    "lesson": "chunking-en-produccion",
+    "question": "[Ejemplo] Pregunta 2 sobre «Chunking en producción: estructura, tamaño y tablas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-en-produccion-3",
+    "lesson": "chunking-en-produccion",
+    "question": "[Ejemplo] Pregunta 3 sobre «Chunking en producción: estructura, tamaño y tablas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-en-produccion-4",
+    "lesson": "chunking-en-produccion",
+    "question": "[Ejemplo] Pregunta 4 sobre «Chunking en producción: estructura, tamaño y tablas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-chunking-en-produccion-5",
+    "lesson": "chunking-en-produccion",
+    "question": "[Ejemplo] Pregunta 5 sobre «Chunking en producción: estructura, tamaño y tablas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-bases-de-datos-para-ia-1",
+    "lesson": "bases-de-datos-para-ia",
+    "question": "[Ejemplo] Pregunta 1 sobre «La base de datos detrás de un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-bases-de-datos-para-ia-2",
+    "lesson": "bases-de-datos-para-ia",
+    "question": "[Ejemplo] Pregunta 2 sobre «La base de datos detrás de un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-bases-de-datos-para-ia-3",
+    "lesson": "bases-de-datos-para-ia",
+    "question": "[Ejemplo] Pregunta 3 sobre «La base de datos detrás de un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-bases-de-datos-para-ia-4",
+    "lesson": "bases-de-datos-para-ia",
+    "question": "[Ejemplo] Pregunta 4 sobre «La base de datos detrás de un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-bases-de-datos-para-ia-5",
+    "lesson": "bases-de-datos-para-ia",
+    "question": "[Ejemplo] Pregunta 5 sobre «La base de datos detrás de un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-lexica-1",
+    "lesson": "busqueda-lexica",
+    "question": "[Ejemplo] Pregunta 1 sobre «Búsqueda léxica: BM25 y texto completo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-lexica-2",
+    "lesson": "busqueda-lexica",
+    "question": "[Ejemplo] Pregunta 2 sobre «Búsqueda léxica: BM25 y texto completo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-lexica-3",
+    "lesson": "busqueda-lexica",
+    "question": "[Ejemplo] Pregunta 3 sobre «Búsqueda léxica: BM25 y texto completo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-lexica-4",
+    "lesson": "busqueda-lexica",
+    "question": "[Ejemplo] Pregunta 4 sobre «Búsqueda léxica: BM25 y texto completo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-lexica-5",
+    "lesson": "busqueda-lexica",
+    "question": "[Ejemplo] Pregunta 5 sobre «Búsqueda léxica: BM25 y texto completo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-hibrida-1",
+    "lesson": "busqueda-hibrida",
+    "question": "[Ejemplo] Pregunta 1 sobre «Búsqueda híbrida: palabras clave + significado»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-hibrida-2",
+    "lesson": "busqueda-hibrida",
+    "question": "[Ejemplo] Pregunta 2 sobre «Búsqueda híbrida: palabras clave + significado»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-hibrida-3",
+    "lesson": "busqueda-hibrida",
+    "question": "[Ejemplo] Pregunta 3 sobre «Búsqueda híbrida: palabras clave + significado»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-hibrida-4",
+    "lesson": "busqueda-hibrida",
+    "question": "[Ejemplo] Pregunta 4 sobre «Búsqueda híbrida: palabras clave + significado»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-busqueda-hibrida-5",
+    "lesson": "busqueda-hibrida",
+    "question": "[Ejemplo] Pregunta 5 sobre «Búsqueda híbrida: palabras clave + significado»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-umbrales-y-reranking-1",
+    "lesson": "umbrales-y-reranking",
+    "question": "[Ejemplo] Pregunta 1 sobre «Umbrales y reranking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-umbrales-y-reranking-2",
+    "lesson": "umbrales-y-reranking",
+    "question": "[Ejemplo] Pregunta 2 sobre «Umbrales y reranking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-umbrales-y-reranking-3",
+    "lesson": "umbrales-y-reranking",
+    "question": "[Ejemplo] Pregunta 3 sobre «Umbrales y reranking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-umbrales-y-reranking-4",
+    "lesson": "umbrales-y-reranking",
+    "question": "[Ejemplo] Pregunta 4 sobre «Umbrales y reranking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-umbrales-y-reranking-5",
+    "lesson": "umbrales-y-reranking",
+    "question": "[Ejemplo] Pregunta 5 sobre «Umbrales y reranking»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ontologias-1",
+    "lesson": "ontologias",
+    "question": "[Ejemplo] Pregunta 1 sobre «Ontologías: un vocabulario común para la IA»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ontologias-2",
+    "lesson": "ontologias",
+    "question": "[Ejemplo] Pregunta 2 sobre «Ontologías: un vocabulario común para la IA»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ontologias-3",
+    "lesson": "ontologias",
+    "question": "[Ejemplo] Pregunta 3 sobre «Ontologías: un vocabulario común para la IA»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ontologias-4",
+    "lesson": "ontologias",
+    "question": "[Ejemplo] Pregunta 4 sobre «Ontologías: un vocabulario común para la IA»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ontologias-5",
+    "lesson": "ontologias",
+    "question": "[Ejemplo] Pregunta 5 sobre «Ontologías: un vocabulario común para la IA»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-investigacion-web-1",
+    "lesson": "investigacion-web",
+    "question": "[Ejemplo] Pregunta 1 sobre «Investigar en la web sin perder la fuente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-investigacion-web-2",
+    "lesson": "investigacion-web",
+    "question": "[Ejemplo] Pregunta 2 sobre «Investigar en la web sin perder la fuente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-investigacion-web-3",
+    "lesson": "investigacion-web",
+    "question": "[Ejemplo] Pregunta 3 sobre «Investigar en la web sin perder la fuente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-investigacion-web-4",
+    "lesson": "investigacion-web",
+    "question": "[Ejemplo] Pregunta 4 sobre «Investigar en la web sin perder la fuente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-investigacion-web-5",
+    "lesson": "investigacion-web",
+    "question": "[Ejemplo] Pregunta 5 sobre «Investigar en la web sin perder la fuente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-evaluar-un-rag-1",
+    "lesson": "evaluar-un-rag",
+    "question": "[Ejemplo] Pregunta 1 sobre «Evaluar un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-evaluar-un-rag-2",
+    "lesson": "evaluar-un-rag",
+    "question": "[Ejemplo] Pregunta 2 sobre «Evaluar un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-evaluar-un-rag-3",
+    "lesson": "evaluar-un-rag",
+    "question": "[Ejemplo] Pregunta 3 sobre «Evaluar un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-evaluar-un-rag-4",
+    "lesson": "evaluar-un-rag",
+    "question": "[Ejemplo] Pregunta 4 sobre «Evaluar un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-evaluar-un-rag-5",
+    "lesson": "evaluar-un-rag",
+    "question": "[Ejemplo] Pregunta 5 sobre «Evaluar un RAG»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   }
+  ],
+  "agentes": [
+   {
+    "id": "ejemplo-agentes-y-herramientas-1",
+    "lesson": "agentes-y-herramientas",
+    "question": "[Ejemplo] Pregunta 1 sobre «Agentes y herramientas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agentes-y-herramientas-2",
+    "lesson": "agentes-y-herramientas",
+    "question": "[Ejemplo] Pregunta 2 sobre «Agentes y herramientas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agentes-y-herramientas-3",
+    "lesson": "agentes-y-herramientas",
+    "question": "[Ejemplo] Pregunta 3 sobre «Agentes y herramientas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agentes-y-herramientas-4",
+    "lesson": "agentes-y-herramientas",
+    "question": "[Ejemplo] Pregunta 4 sobre «Agentes y herramientas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agentes-y-herramientas-5",
+    "lesson": "agentes-y-herramientas",
+    "question": "[Ejemplo] Pregunta 5 sobre «Agentes y herramientas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-disenar-herramientas-1",
+    "lesson": "disenar-herramientas",
+    "question": "[Ejemplo] Pregunta 1 sobre «Diseñar herramientas para un agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-disenar-herramientas-2",
+    "lesson": "disenar-herramientas",
+    "question": "[Ejemplo] Pregunta 2 sobre «Diseñar herramientas para un agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-disenar-herramientas-3",
+    "lesson": "disenar-herramientas",
+    "question": "[Ejemplo] Pregunta 3 sobre «Diseñar herramientas para un agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-disenar-herramientas-4",
+    "lesson": "disenar-herramientas",
+    "question": "[Ejemplo] Pregunta 4 sobre «Diseñar herramientas para un agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-disenar-herramientas-5",
+    "lesson": "disenar-herramientas",
+    "question": "[Ejemplo] Pregunta 5 sobre «Diseñar herramientas para un agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agente-que-edita-1",
+    "lesson": "agente-que-edita",
+    "question": "[Ejemplo] Pregunta 1 sobre «El agente que edita: confirmar y deshacer»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agente-que-edita-2",
+    "lesson": "agente-que-edita",
+    "question": "[Ejemplo] Pregunta 2 sobre «El agente que edita: confirmar y deshacer»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agente-que-edita-3",
+    "lesson": "agente-que-edita",
+    "question": "[Ejemplo] Pregunta 3 sobre «El agente que edita: confirmar y deshacer»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agente-que-edita-4",
+    "lesson": "agente-que-edita",
+    "question": "[Ejemplo] Pregunta 4 sobre «El agente que edita: confirmar y deshacer»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-agente-que-edita-5",
+    "lesson": "agente-que-edita",
+    "question": "[Ejemplo] Pregunta 5 sobre «El agente que edita: confirmar y deshacer»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ingenieria-de-loops-1",
+    "lesson": "ingenieria-de-loops",
+    "question": "[Ejemplo] Pregunta 1 sobre «Ingeniería del bucle del agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ingenieria-de-loops-2",
+    "lesson": "ingenieria-de-loops",
+    "question": "[Ejemplo] Pregunta 2 sobre «Ingeniería del bucle del agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ingenieria-de-loops-3",
+    "lesson": "ingenieria-de-loops",
+    "question": "[Ejemplo] Pregunta 3 sobre «Ingeniería del bucle del agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ingenieria-de-loops-4",
+    "lesson": "ingenieria-de-loops",
+    "question": "[Ejemplo] Pregunta 4 sobre «Ingeniería del bucle del agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-ingenieria-de-loops-5",
+    "lesson": "ingenieria-de-loops",
+    "question": "[Ejemplo] Pregunta 5 sobre «Ingeniería del bucle del agente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-skills-de-agente-1",
+    "lesson": "skills-de-agente",
+    "question": "[Ejemplo] Pregunta 1 sobre «Skills: enseñarle a un agente cómo trabajar»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-skills-de-agente-2",
+    "lesson": "skills-de-agente",
+    "question": "[Ejemplo] Pregunta 2 sobre «Skills: enseñarle a un agente cómo trabajar»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-skills-de-agente-3",
+    "lesson": "skills-de-agente",
+    "question": "[Ejemplo] Pregunta 3 sobre «Skills: enseñarle a un agente cómo trabajar»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-skills-de-agente-4",
+    "lesson": "skills-de-agente",
+    "question": "[Ejemplo] Pregunta 4 sobre «Skills: enseñarle a un agente cómo trabajar»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-skills-de-agente-5",
+    "lesson": "skills-de-agente",
+    "question": "[Ejemplo] Pregunta 5 sobre «Skills: enseñarle a un agente cómo trabajar»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tareas-programadas-1",
+    "lesson": "tareas-programadas",
+    "question": "[Ejemplo] Pregunta 1 sobre «Tareas programadas: el agente que trabaja solo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tareas-programadas-2",
+    "lesson": "tareas-programadas",
+    "question": "[Ejemplo] Pregunta 2 sobre «Tareas programadas: el agente que trabaja solo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tareas-programadas-3",
+    "lesson": "tareas-programadas",
+    "question": "[Ejemplo] Pregunta 3 sobre «Tareas programadas: el agente que trabaja solo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tareas-programadas-4",
+    "lesson": "tareas-programadas",
+    "question": "[Ejemplo] Pregunta 4 sobre «Tareas programadas: el agente que trabaja solo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-tareas-programadas-5",
+    "lesson": "tareas-programadas",
+    "question": "[Ejemplo] Pregunta 5 sobre «Tareas programadas: el agente que trabaja solo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-mcp-1",
+    "lesson": "mcp",
+    "question": "[Ejemplo] Pregunta 1 sobre «MCP: conectar tu conocimiento a cualquier asistente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-mcp-2",
+    "lesson": "mcp",
+    "question": "[Ejemplo] Pregunta 2 sobre «MCP: conectar tu conocimiento a cualquier asistente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-mcp-3",
+    "lesson": "mcp",
+    "question": "[Ejemplo] Pregunta 3 sobre «MCP: conectar tu conocimiento a cualquier asistente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-mcp-4",
+    "lesson": "mcp",
+    "question": "[Ejemplo] Pregunta 4 sobre «MCP: conectar tu conocimiento a cualquier asistente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-mcp-5",
+    "lesson": "mcp",
+    "question": "[Ejemplo] Pregunta 5 sobre «MCP: conectar tu conocimiento a cualquier asistente»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-webhooks-1",
+    "lesson": "webhooks",
+    "question": "[Ejemplo] Pregunta 1 sobre «Webhooks: cuando la IA avisa a otros sistemas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-webhooks-2",
+    "lesson": "webhooks",
+    "question": "[Ejemplo] Pregunta 2 sobre «Webhooks: cuando la IA avisa a otros sistemas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-webhooks-3",
+    "lesson": "webhooks",
+    "question": "[Ejemplo] Pregunta 3 sobre «Webhooks: cuando la IA avisa a otros sistemas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-webhooks-4",
+    "lesson": "webhooks",
+    "question": "[Ejemplo] Pregunta 4 sobre «Webhooks: cuando la IA avisa a otros sistemas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-webhooks-5",
+    "lesson": "webhooks",
+    "question": "[Ejemplo] Pregunta 5 sobre «Webhooks: cuando la IA avisa a otros sistemas»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   }
+  ],
+  "control": [
+   {
+    "id": "ejemplo-prompt-injection-1",
+    "lesson": "prompt-injection",
+    "question": "[Ejemplo] Pregunta 1 sobre «Prompt injection: cuando el documento da órdenes»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-prompt-injection-2",
+    "lesson": "prompt-injection",
+    "question": "[Ejemplo] Pregunta 2 sobre «Prompt injection: cuando el documento da órdenes»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-prompt-injection-3",
+    "lesson": "prompt-injection",
+    "question": "[Ejemplo] Pregunta 3 sobre «Prompt injection: cuando el documento da órdenes»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-prompt-injection-4",
+    "lesson": "prompt-injection",
+    "question": "[Ejemplo] Pregunta 4 sobre «Prompt injection: cuando el documento da órdenes»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-prompt-injection-5",
+    "lesson": "prompt-injection",
+    "question": "[Ejemplo] Pregunta 5 sobre «Prompt injection: cuando el documento da órdenes»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-guardrails-1",
+    "lesson": "guardrails",
+    "question": "[Ejemplo] Pregunta 1 sobre «Guardrails: capas que mantienen al agente en su carril»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-guardrails-2",
+    "lesson": "guardrails",
+    "question": "[Ejemplo] Pregunta 2 sobre «Guardrails: capas que mantienen al agente en su carril»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-guardrails-3",
+    "lesson": "guardrails",
+    "question": "[Ejemplo] Pregunta 3 sobre «Guardrails: capas que mantienen al agente en su carril»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-guardrails-4",
+    "lesson": "guardrails",
+    "question": "[Ejemplo] Pregunta 4 sobre «Guardrails: capas que mantienen al agente en su carril»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-guardrails-5",
+    "lesson": "guardrails",
+    "question": "[Ejemplo] Pregunta 5 sobre «Guardrails: capas que mantienen al agente en su carril»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-permisos-y-roles-1",
+    "lesson": "permisos-y-roles",
+    "question": "[Ejemplo] Pregunta 1 sobre «Permisos y roles: cada quien ve lo suyo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-permisos-y-roles-2",
+    "lesson": "permisos-y-roles",
+    "question": "[Ejemplo] Pregunta 2 sobre «Permisos y roles: cada quien ve lo suyo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-permisos-y-roles-3",
+    "lesson": "permisos-y-roles",
+    "question": "[Ejemplo] Pregunta 3 sobre «Permisos y roles: cada quien ve lo suyo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-permisos-y-roles-4",
+    "lesson": "permisos-y-roles",
+    "question": "[Ejemplo] Pregunta 4 sobre «Permisos y roles: cada quien ve lo suyo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-permisos-y-roles-5",
+    "lesson": "permisos-y-roles",
+    "question": "[Ejemplo] Pregunta 5 sobre «Permisos y roles: cada quien ve lo suyo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-clasificacion-y-ia-externa-1",
+    "lesson": "clasificacion-y-ia-externa",
+    "question": "[Ejemplo] Pregunta 1 sobre «Clasificar documentos y decidir qué llega a una IA externa»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-clasificacion-y-ia-externa-2",
+    "lesson": "clasificacion-y-ia-externa",
+    "question": "[Ejemplo] Pregunta 2 sobre «Clasificar documentos y decidir qué llega a una IA externa»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-clasificacion-y-ia-externa-3",
+    "lesson": "clasificacion-y-ia-externa",
+    "question": "[Ejemplo] Pregunta 3 sobre «Clasificar documentos y decidir qué llega a una IA externa»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-clasificacion-y-ia-externa-4",
+    "lesson": "clasificacion-y-ia-externa",
+    "question": "[Ejemplo] Pregunta 4 sobre «Clasificar documentos y decidir qué llega a una IA externa»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-clasificacion-y-ia-externa-5",
+    "lesson": "clasificacion-y-ia-externa",
+    "question": "[Ejemplo] Pregunta 5 sobre «Clasificar documentos y decidir qué llega a una IA externa»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-auditoria-1",
+    "lesson": "auditoria",
+    "question": "[Ejemplo] Pregunta 1 sobre «Auditoría: quién vio qué y cuándo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-auditoria-2",
+    "lesson": "auditoria",
+    "question": "[Ejemplo] Pregunta 2 sobre «Auditoría: quién vio qué y cuándo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-auditoria-3",
+    "lesson": "auditoria",
+    "question": "[Ejemplo] Pregunta 3 sobre «Auditoría: quién vio qué y cuándo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-auditoria-4",
+    "lesson": "auditoria",
+    "question": "[Ejemplo] Pregunta 4 sobre «Auditoría: quién vio qué y cuándo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-auditoria-5",
+    "lesson": "auditoria",
+    "question": "[Ejemplo] Pregunta 5 sobre «Auditoría: quién vio qué y cuándo»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-modelos-locales-1",
+    "lesson": "modelos-locales",
+    "question": "[Ejemplo] Pregunta 1 sobre «Modelos locales vs. modelos por API»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-modelos-locales-2",
+    "lesson": "modelos-locales",
+    "question": "[Ejemplo] Pregunta 2 sobre «Modelos locales vs. modelos por API»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-modelos-locales-3",
+    "lesson": "modelos-locales",
+    "question": "[Ejemplo] Pregunta 3 sobre «Modelos locales vs. modelos por API»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-modelos-locales-4",
+    "lesson": "modelos-locales",
+    "question": "[Ejemplo] Pregunta 4 sobre «Modelos locales vs. modelos por API»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ejemplo-modelos-locales-5",
+    "lesson": "modelos-locales",
+    "question": "[Ejemplo] Pregunta 5 sobre «Modelos locales vs. modelos por API»: elige «Respuesta correcta».",
+    "options": [
+     "Respuesta correcta",
+     "Distractor A",
+     "Distractor B",
+     "Distractor C"
+    ],
+    "answer": 0
+   }
+  ]
+ }
+}

@@ -13,6 +13,10 @@ export interface ServerConfig {
   devLogin: boolean;
   /** `Secure` cookie attribute (production). */
   secureCookie: boolean;
+  /** Spec 003 FR-011: the local test sign-in uses the fictitious sample bank, never the real one. */
+  sampleBank?: boolean;
+  /** Tests move the clock (exam deadlines, retry after 24 h). */
+  now?: () => number;
   /** Tests replace Google's verification; production uses `verifyGoogleIdToken`. */
   verifyGoogle?: (idToken: string, clientId: string) => Promise<GoogleIdentity>;
 }

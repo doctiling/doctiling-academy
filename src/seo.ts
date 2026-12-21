@@ -9,6 +9,8 @@ export interface Meta {
   image?: string;
   jsonLd: object[];
   status: 200 | 404;
+  /** Personal pages (exam, my certificates): served, never indexed. */
+  noindex?: boolean;
 }
 
 const abs = (path: string) => new URL(path, site.url).toString().replace(/\/$/, path === "/" ? "/" : "");
@@ -95,6 +97,17 @@ export function metaFor(pathname: string): Meta {
       };
     }
   }
+  const exam = /^\/rutas\/([a-z0-9-]+)\/examen$/.exec(path);
+  if (exam && getPathway(exam[1])) {
+    return {
+      title: `Examen final: ${getPathway(exam[1])!.title} · ${site.name}`,
+      description: "Examen final de la ruta y certificado de finalización.",
+      canonical: abs(path), ogType: "website", jsonLd: [], status: 200, noindex: true,
+    };
+  }
+  if (path === "/mis-certificados") {
+    return { title: `Mis certificados · ${site.name}`, description: site.description, canonical: abs(path), ogType: "website", jsonLd: [], status: 200, noindex: true };
+  }
   return {
     title: `Página no encontrada · ${site.name}`,
     description: site.description,
@@ -121,7 +134,7 @@ export function headHtml(m: Meta): string {
     `<meta name="twitter:card" content="${m.image ? "summary_large_image" : "summary"}" />`,
   ];
   if (m.image) tags.push(`<meta property="og:image" content="${esc(m.image)}" />`);
-  if (m.status === 404) tags.push(`<meta name="robots" content="noindex" />`);
+  if (m.status === 404 || m.noindex) tags.push(`<meta name="robots" content="noindex" />`);
   for (const ld of m.jsonLd) tags.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`);
   return tags.join("\n    ");
 }

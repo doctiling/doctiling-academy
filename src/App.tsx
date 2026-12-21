@@ -5,6 +5,8 @@ import { Home } from "./pages/Home";
 import { LessonPage } from "./pages/LessonPage";
 import { NotFound } from "./pages/NotFound";
 import { PathwayPage } from "./pages/PathwayPage";
+import { ExamPage } from "./pages/ExamPage";
+import { MyCertificates } from "./pages/MyCertificates";
 import { AuthProvider } from "./auth";
 import { SignInDialog } from "./components/SignInDialog";
 import { SaveErrorToast } from "./components/SaveErrorToast";
@@ -29,6 +31,8 @@ export function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/rutas/:id" element={<PathwayPage />} />
+            <Route path="/rutas/:id/examen" element={<ExamPage />} />
+            <Route path="/mis-certificados" element={<MyCertificates />} />
             <Route path="/lecciones/:id" element={<LessonPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
