@@ -1,5 +1,7 @@
 import { clock, type Block, type LessonExtra } from "../lessonExtra";
-import { Mermaid } from "./Mermaid";
+import { useEffect } from "react";
+import { Mermaid, preloadMermaid } from "./Mermaid";
+import { mermaidToText } from "../mermaidText";
 
 export const slug = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -7,6 +9,7 @@ export const slug = (s: string) =>
 /** The lesson in writing: what the tutorial shows on screen — definitions, lists, comparisons, tables, the code
  *  and its real output — section by section, each with a link to that moment of the video. */
 export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (t: number) => void }) {
+  useEffect(() => { preloadMermaid(); }, []);
   return (
     <section className="mt-12" aria-labelledby="leccion-escrita">
       <h2 id="leccion-escrita" className="font-display text-2xl font-semibold">La lección, por escrito</h2>
@@ -175,7 +178,7 @@ function BlockView({ b }: { b: Block }) {
         <figure className="rounded-xl border border-line bg-card/40 p-5">
           <figcaption className="font-semibold">{b.title}</figcaption>
           <div className="mt-4">
-            <Mermaid code={b.code} title={b.title} fallback={<pre className="overflow-x-auto whitespace-pre-wrap text-sm text-muted-ink">{b.code}</pre>} />
+            <Mermaid code={b.code} title={b.title} fallback={<DiagramLines code={b.code} />} />
           </div>
           {b.caption && <p className="mt-3 text-sm text-muted-ink">{b.caption}</p>}
         </figure>
@@ -232,5 +235,16 @@ function DiagramText({ b }: { b: Extract<Block, { type: "diagram" }> }) {
         </ol>
       )}
     </>
+  );
+}
+
+/** The diagram as readable steps: shown until the drawing is ready, if it cannot be drawn, and to search engines. */
+function DiagramLines({ code }: { code: string }) {
+  return (
+    <ol className="mt-1 grid gap-1.5 text-sm text-muted-ink" data-testid="diagram-text">
+      {mermaidToText(code).map((line, i) => (
+        <li key={i} className="rounded-lg border border-line/60 px-3 py-2">{line}</li>
+      ))}
+    </ol>
   );
 }

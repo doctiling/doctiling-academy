@@ -58,7 +58,7 @@
   "Sinónimos": [
    {
     "title": "Los dos usos de los sinónimos",
-    "caption": "Arriba, la ontología normaliza lo que el agente escribe; abajo, amplía lo que el usuario busca. Las dos rutas pasan por la misma tabla.",
+    "caption": "Un camino normaliza lo que el agente escribe; el otro amplía lo que el usuario busca. Las dos rutas pasan por la misma tabla.",
     "mermaid": "flowchart LR\n  D[\"Documento dice<br/>«vendedor»\"] --> AG[\"Agente propone tipo\"]\n  AG --> O[(\"Ontología<br/>clases y sinónimos\")]\n  O -->|\"normalizar\"| C[\"Clase canónica<br/>Proveedor\"]\n  C --> G[\"Grafo con un solo tipo\"]\n  U[\"Usuario busca<br/>«proveedor»\"] --> O\n  O -->|\"ampliar\"| Q[\"proveedor OR vendedor<br/>OR contratista OR suplidor\"]\n  Q --> I[\"Índice de texto completo\"]"
    }
   ],
