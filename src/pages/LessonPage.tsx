@@ -3,7 +3,8 @@ import { Link, useLocation, useParams } from "react-router";
 import { DemoSteps, LessonArticle } from "../components/LessonArticle";
 import { LessonSidebar, PlayerStage, usePlayer, type PlayRequest, type Which } from "../components/LessonPlayer";
 import { QuizCard } from "../components/QuizCard";
-import { ACCENT_COLOR, getLesson, moduleOf, neighbors, pathwayOf, productLink } from "../content";
+import { ShareMenu } from "../components/ShareMenu";
+import { ACCENT_COLOR, getLesson, lessonsOf, moduleOf, neighbors, pathwayOf, productLink, site } from "../content";
 import { useLessonExtra } from "../lessonExtra";
 import { useProgress } from "../progress";
 import { NotFound } from "./NotFound";
@@ -45,6 +46,9 @@ export function LessonPage() {
   const done = isDone(l.id);
   const color = ACCENT_COLOR[p.accent];
   const requires = l.requires.map(getLesson).filter((x) => x !== undefined);
+  const all = lessonsOf(p);
+  const order = all.findIndex((x) => x.id === l.id) + 1;
+  const shareUrl = `${site.url.replace(/\/$/, "")}/lecciones/${l.id}`;
   const request = (which: Which, t: number) => setReq((r) => ({ which, t, play: true, seq: r.seq + 1 }));
   const seek = (which: Which) => (t: number) => {
     request(which, t);
@@ -65,11 +69,15 @@ export function LessonPage() {
 
   return (
     <article key={l.id} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div ref={top} className="scroll-mt-16 border-b border-line bg-bg px-5 py-3">
-          <nav aria-label="Migas" className="truncate text-xs text-muted-ink">
-            <Link to="/" className="hover:text-ink">Academia</Link> / <Link to={`/rutas/${p.id}`} className="hover:text-ink">{p.title}</Link> / {m.title}
-          </nav>
-          <h1 className="mt-1 font-display text-xl font-semibold leading-tight md:text-2xl">{l.title}</h1>
+        <div ref={top} className="flex scroll-mt-16 items-center gap-4 border-b border-line bg-bg px-5 py-3">
+          <div className="min-w-0 flex-1">
+            <nav aria-label="Migas" className="truncate text-xs text-muted-ink">
+              <Link to="/" className="hover:text-ink">Academia</Link> / <Link to={`/rutas/${p.id}`} className="hover:text-ink">{p.title}</Link> / {m.title}
+            </nav>
+            <h1 className="mt-1 truncate font-display text-xl font-semibold leading-tight md:text-2xl">{l.title}</h1>
+          </div>
+          <span className="hidden shrink-0 text-xs text-muted-ink sm:block">Lección {order} de {all.length}</span>
+          <ShareMenu url={shareUrl} title={l.title} text={l.summary} compact />
         </div>
 
         <div className="min-w-0"><PlayerStage player={player} title={l.title} req={req} onRequest={request} /></div>
@@ -172,6 +180,10 @@ export function LessonPage() {
             >
               {done ? "✓ Completada · desmarcar" : "Marcar como completada"}
             </button>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-4 text-sm">
+              <span className="text-muted-ink">¿Te sirvió esta lección? Compártela con tu equipo.</span>
+              <div className="ml-auto"><ShareMenu url={shareUrl} title={l.title} text={l.summary} /></div>
+            </div>
             {isLocked(l.id) && (
               <p className="-mt-3 text-sm text-muted-ink" data-testid="wall-hint">
                 Ya hiciste las lecciones gratis de esta ruta sin cuenta: inicia sesión para seguir marcando tu avance.

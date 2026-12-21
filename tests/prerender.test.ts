@@ -28,6 +28,9 @@ describe.skipIf(!built)("pre-rendered dist/ (US4)", () => {
     expect(html).toContain("Así lo hace Doctiling");
     expect(html).toContain("La lección, por escrito");
     expect(html).toContain('<script type="application/json" id="lesson-extra">');
+    // Shared links preview the lesson's illustration, and the file is there.
+    expect(html).toContain(`content="https://doctiling.academy/img/lecciones/og/${l.id}.jpg"`);
+    expect(fs.existsSync(path.join(dist, `img/lecciones/og/${l.id}.jpg`))).toBe(true);
   });
 
   it("pathways carry Course JSON-LD", () => {

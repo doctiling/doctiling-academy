@@ -440,6 +440,10 @@
   "Cuando un documento confidencial se filtra, la primera pregunta es quién lo abrió, quién lo exportó y cuándo. Sin un registro, nadie puede responder; con un registro que alguien pudo editar, la respuesta no prueba nada.",
   "En esta lección aprendes a diseñar una auditoría que sirva de verdad: qué registrar, cómo lograr que nadie pueda editarla, cómo llevarla a tu sistema de seguridad y cómo usarla para revisar accesos. Todo con un caso real y código que puedes correr."
  ],
+ "image": {
+  "src": "/img/lecciones/auditoria.webp",
+  "alt": "Una cadena de etiquetas selladas unidas entre sí, con un eslabón agrietado en rojo y una copia de la cadena guardada en una caja cerrada."
+ },
  "article": [
   {
    "title": "El problema",
@@ -499,7 +503,9 @@
    "text": [
     "Una auditoría útil es completa. Si registras las lecturas pero no las exportaciones, el hueco que dejas es justo la puerta por donde se va a ir el documento.",
     "Cada evento responde cuatro preguntas. Quién: la persona o el token, nunca «el sistema» a secas. Qué hizo y sobre qué documento: leer, exportar, consultar al agente o llamar por MCP. Cuándo: con fecha, hora y zona. Y con qué resultado, incluidos los intentos denegados, que suelen ser la primera señal de que algo anda mal.",
-    "Un evento real de Nortera se guarda en formato JSON, una línea por evento y con campos fijos, para que una máquina pueda filtrarlos y contarlos. Conviene incluir el nivel del documento en el propio evento: así puedes buscar después todo lo que pasó con lo confidencial."
+    "Un evento real de Nortera se guarda en formato JSON, una línea por evento y con campos fijos, para que una máquina pueda filtrarlos y contarlos. Conviene incluir el nivel del documento en el propio evento: así puedes buscar después todo lo que pasó con lo confidencial.",
+    "Registrar los intentos denegados parece ruido, pero suele ser lo más revelador. Si la cuenta soporte7 intenta abrir tres contratos confidenciales en una noche y el sistema le niega dos, esa secuencia dice mucho más que el único acceso que sí logró. Sin los denegados, la auditoría solo mostraría un acceso aislado y aparentemente normal. Lo mismo vale para las consultas al agente: si alguien pregunta por el contrato con Transportes Andes y el agente no puede usarlo, ese evento también debe quedar, porque muestra interés en un documento al que la persona no debería llegar.",
+    "El campo «quien» merece cuidado especial cuando actúan agentes o integraciones. Si el agente exporta un documento a pedido de una persona, el evento debe decir quién lo pidió, no solo que fue el agente. Y si una integración usa un token, el evento identifica ese token, que a su vez tiene un dueño. Una auditoría llena de «sistema» o «agente» como autor no permite responder la pregunta del lunes."
    ]
   },
   {
@@ -551,13 +557,21 @@
       "evento 2 alterado: la cadena se rompe aquí"
      ],
      "caption": "Primero íntegra; tras cambiar «exportar» por «leer», se rompe en el evento 2."
+    },
+    {
+     "type": "mermaid",
+     "title": "Cómo la cadena delata un cambio",
+     "caption": "Cada hash depende del anterior: tocar el evento 2 rompe la verificación desde ahí.",
+     "code": "flowchart LR\nG[\"Inicio<br/>64 ceros\"] --> E1[\"Evento 1<br/>leer\"]\nE1 -->|\"hash 1\"| E2[\"Evento 2<br/>exportar → leer\"]\nE2 -->|\"hash 2 ya no coincide\"| E3[\"Evento 3<br/>leer\"]\nE3 -->|\"hash 3\"| F[\"Último hash guardado<br/>fuera de su alcance\"]\nE2 --> V{\"¿Recalculado igual al guardado?\"}\nV -->|\"no\"| R[\"evento 2 alterado\"]"
     }
    ],
    "text": [
     "El registro no debe poder editarlo nadie, ni siquiera un administrador. Parece exagerado, pero quien se lleva un documento y además tiene permisos de administrador, lo primero que intenta es borrar su rastro.",
     "En SQLite puedes probarlo en un minuto. Creas la tabla de auditoría y dos disparadores que, antes de cualquier actualización o borrado, abortan la operación con un mensaje claro. Insertar sigue funcionando; cambiar el pasado, no. Si intentas borrar la exportación del 9 de marzo, la base se niega, y lo mismo ocurre si intentas cambiar quién la hizo. Eso sí, esto protege contra la aplicación, no contra alguien con acceso al archivo, que podría borrar el disparador.",
     "Para ese caso se encadenan los eventos con un hash. Cada evento guarda una huella SHA256 calculada con su contenido y con la huella del evento anterior, de modo que queda amarrado a toda la historia previa. Para verificar, se recalcula la cadena desde el principio. Si alguien cambia un solo evento, su huella ya no coincide, y como esa huella entra en el cálculo del siguiente, para ocultarlo tendría que rehacer toda la cadena desde ahí. Si guardas una copia fuera de su alcance, eso deja de ser posible.",
-    "La prueba usa tres eventos. Se sellan, se verifican y la cadena está íntegra. Luego alguien maquilla el segundo evento y cambia «exportar» por «leer». Al verificar otra vez, la cadena se rompe exactamente en el evento 2."
+    "La prueba usa tres eventos. Se sellan, se verifican y la cadena está íntegra. Luego alguien maquilla el segundo evento y cambia «exportar» por «leer». Al verificar otra vez, la cadena se rompe exactamente en el evento 2.",
+    "Recorre la cadena con los tres eventos de la prueba. El primero se combina con una huella inicial de 64 ceros y produce su hash. El segundo, la exportación del 9 de marzo, se combina con el hash del primero; el tercero, con el del segundo. Cuando alguien cambia «exportar» por «leer» en el segundo evento, al verificar se recalcula su huella con el contenido nuevo y ya no coincide con la guardada. La verificación se detiene ahí y señala el evento 2, aunque el primero y el tercero sigan intactos.",
+    "La cadena por sí sola tiene un límite: quien controla todo el archivo podría recalcular todas las huellas desde el evento alterado hasta el final y dejar una cadena coherente. Lo que lo impide es guardar en otro lugar, fuera de su alcance, el último hash cada cierto tiempo. Si la cadena recalculada termina en un hash distinto del que quedó guardado afuera, el maquillaje se descubre. Por eso la cadena y la copia en el SIEM se complementan."
    ]
   },
   {
@@ -569,6 +583,7 @@
      "type": "diagram",
      "title": "Del acceso a la alerta",
      "caption": "Dos custodios distintos: borrar el rastro exige comprometer a ambos.",
+     "mermaid": "flowchart LR\n  n0[\"Aplicación<br/>cada acceso genera un evento\"]\n  n1[\"Registro de auditoría<br/>solo se agrega\"]\n  n2[\"SIEM<br/>otra custodia, reglas de detección\"]\n  n3([\"Seguridad<br/>recibe la alerta\"])\n  n0 -->|\"evento\"| n1\n  n1 -->|\"copia\"| n2\n  n2 -->|\"alerta\"| n3",
      "nodes": [
       {
        "label": "Aplicación",
@@ -604,11 +619,18 @@
        "label": "alerta"
       }
      ]
+    },
+    {
+     "type": "mermaid",
+     "title": "De la exportación a la alerta",
+     "caption": "La copia en el SIEM queda bajo otra custodia antes de que nadie pueda tocarla.",
+     "code": "sequenceDiagram\nparticipant P as soporte7\nparticipant A as Aplicación\nparticipant R as Registro de auditoría\nparticipant S as SIEM\nparticipant G as Seguridad\nP->>A: exporta el contrato confidencial\nA->>R: agrega evento exportar, confidencial, permitido\nR->>S: copia continua del evento\nS->>S: regla, exportación confidencial fuera de finanzas\nS-->>G: alerta con el evento completo"
     }
    ],
    "text": [
     "Un SIEM es el sistema donde el equipo de seguridad centraliza los eventos de todas las aplicaciones para detectar anomalías y responder a incidentes. Enviarle tu auditoría tiene dos ventajas: alguien la mira, y la copia queda bajo otra custodia.",
-    "El flujo es sencillo. Cada acceso genera un evento en el registro. Una copia continua viaja al SIEM, que está en manos del equipo de seguridad y no de quien administra la aplicación. Allí corren reglas de detección, y cuando una se dispara, seguridad recibe una alerta."
+    "El flujo es sencillo. Cada acceso genera un evento en el registro. Una copia continua viaja al SIEM, que está en manos del equipo de seguridad y no de quien administra la aplicación. Allí corren reglas de detección, y cuando una se dispara, seguridad recibe una alerta.",
+    "Las reglas de detección traducen sospechas en condiciones concretas sobre los eventos. Con los campos de Nortera se pueden escribir reglas como: una exportación de un documento de nivel confidencial por una cuenta que no pertenece a finanzas ni a legal; varios accesos a documentos confidenciales fuera del horario laboral; o una seguidilla de intentos denegados por la misma cuenta. Ninguna prueba un delito por sí sola, pero cada una pone frente al equipo de seguridad el evento justo para revisarlo, mucho antes del lunes en que el contrato aparece afuera."
    ]
   },
   {
@@ -636,12 +658,19 @@
       "soporte7@nortera.example   exportar  1      2026-03-09T18:47:00Z"
      ],
      "caption": "Datos de ejemplo de Nortera Logística."
+    },
+    {
+     "type": "mermaid",
+     "title": "Revisar un acceso con la auditoría",
+     "caption": "El uso real sirve de evidencia para mantener o retirar cada permiso.",
+     "code": "flowchart TD\nA[\"Acceso de una cuenta a un recurso\"] --> B{\"¿Lo usó en el periodo?\"}\nB -->|\"no\"| X[\"Retirar el acceso\"]\nB -->|\"sí\"| C{\"¿Su rol justifica ese recurso?\"}\nC -->|\"no\"| D[\"Retirar el acceso e investigar lo hecho\"]\nC -->|\"sí\"| E{\"¿Hay acciones raras, como exportar de noche?\"}\nE -->|\"sí\"| F[\"Revisar con seguridad\"]\nE -->|\"no\"| G[\"Mantener hasta la próxima revisión\"]"
     }
    ],
    "text": [
     "La revisión de accesos consiste en revisar periódicamente quién tiene acceso a qué y si de verdad lo necesita. La auditoría es tu mejor insumo, porque muestra quién usa realmente cada documento.",
     "Para responder la pregunta inicial sobre el contrato, una consulta cuenta quién lo tocó desde el 1 de marzo, qué hizo cada persona y cuándo fue la última vez. El resultado muestra que la analista de compras lo leyó dos veces, algo esperable. Pero una cuenta de soporte lo exportó el 9 de marzo y lo leyó dos veces cerca de la medianoche del 15.",
-    "Aquí la revisión de accesos hace la pregunta que faltaba: por qué soporte puede ver un contrato de finanzas. La conclusión es retirar ese acceso."
+    "Aquí la revisión de accesos hace la pregunta que faltaba: por qué soporte puede ver un contrato de finanzas. La conclusión es retirar ese acceso.",
+    "Lee el resultado de la consulta como lo haría quien revisa. La analista de compras leyó el contrato dos veces en horario de oficina: coherente con su trabajo. La cuenta de soporte lo exportó el 9 de marzo a las 18:47 y lo volvió a leer cerca de la medianoche del 15. Hay dos preguntas separadas: si soporte debería tener acceso a ese contrato, que es una decisión de permisos, y qué pasó con la exportación, que es una investigación. La revisión de accesos resuelve la primera retirando el permiso; la segunda sigue con el registro como evidencia."
    ]
   },
   {
@@ -662,6 +691,42 @@
    "text": [
     "Registra todo lo que importa, incluidos los intentos denegados. Haz que el registro solo admita agregar y encadénalo con hashes para detectar cualquier cambio. Envía una copia a tu SIEM, bajo otra custodia. Y usa la auditoría para revisar periódicamente quién tiene acceso a qué."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Registrar solo lecturas",
+   "text": "Dejar fuera exportaciones, consultas al agente o llamadas por MCP abre justo la puerta por la que sale el documento. La auditoría tiene que cubrir todas las acciones sobre el recurso."
+  },
+  {
+   "title": "Autor genérico",
+   "text": "Eventos firmados por «sistema» o «agente» no dicen quién pidió la acción. Registra la persona o el token, y quién está detrás del agente."
+  },
+  {
+   "title": "Olvidar los denegados",
+   "text": "Guardar solo lo permitido esconde los intentos fallidos, que suelen ser la primera señal de un problema."
+  },
+  {
+   "title": "Creer que los disparadores bastan",
+   "text": "Protegen contra la aplicación, pero quien tiene el archivo puede borrarlos. Encadena con hashes y guarda copia fuera de su alcance."
+  },
+  {
+   "title": "Auditar sin mirar",
+   "text": "Un registro perfecto que nadie revisa no detecta nada. Envíalo a un SIEM con reglas y úsalo en la revisión periódica de accesos."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Maquilla y detecta",
+   "text": "Copia «cadena.py», crea tres eventos como los de Nortera, séllalos y verifica. Luego cambia la fecha del tercero en lugar de la acción del segundo y vuelve a verificar: el mensaje debe señalar el evento 3. Prueba también a recalcular toda la cadena tras el cambio y compara el último hash con el que guardaste antes."
+  },
+  {
+   "title": "Escribe una regla de detección",
+   "text": "Con la tabla de auditoría, escribe una consulta SQL que liste las exportaciones de documentos de nivel confidencial hechas entre las 20:00 y las 06:00. Agrega eventos de prueba dentro y fuera de ese horario y comprueba que solo aparecen los nocturnos."
+  },
+  {
+   "title": "Prueba la tabla que solo agrega",
+   "text": "Ejecuta «auditoria.sql» en SQLite, inserta tres eventos e intenta un UPDATE y un DELETE. Después elimina el disparador con DROP TRIGGER y repite: el borrado funcionará, y ese es exactamente el motivo de la cadena de hashes."
   }
  ],
  "demoSteps": [

@@ -588,6 +588,10 @@
   "Casi todos los asistentes que responden sobre documentos de empresa se apoyan en la misma técnica: RAG. Sirve para que un modelo responda sobre información que nunca vio en su entrenamiento, sin reentrenarlo y sin que invente.",
   "En esta lección armarás RAG de punta a punta a través de sus tres pasos, recuperar, aumentar y generar, con un ejemplo real de Nortera Logística y código en Python que puedes correr en tu portátil."
  ],
+ "image": {
+  "src": "/img/lecciones/rag-en-una-leccion.webp",
+  "alt": "Un carrito saca dos fichas de una biblioteca y las deja junto a una pluma que escribe una respuesta, con hilos que unen cada línea a su ficha."
+ },
  "article": [
   {
    "title": "El problema",
@@ -634,7 +638,8 @@
    "text": [
     "En Nortera Logística, alguien de compras le pregunta a un chat de inteligencia artificial general cuál es la penalidad por retraso del contrato CT-0412. El modelo nunca vio ese contrato, porque no está en sus datos de entrenamiento. Aun así responde algo que suena razonable, como «suele ser del 10 %». Eso es una alucinación.",
     "Hay dos caminos para que el modelo sepa de tus documentos. El primero es reentrenarlo con ellos, lo que resulta caro, tarda y obliga a repetir el proceso cada vez que cambia un contrato. El segundo es más simple: no tocar el modelo y, en cada pregunta, entregarle los pasajes que la responden. Ese segundo camino es RAG.",
-    "RAG son las siglas de Retrieval Augmented Generation, generación aumentada por recuperación. El nombre viene de un artículo de Lewis y otros, de 2020. La idea cabe en una frase: primero se recuperan los pasajes relevantes y después el modelo responde usando solo esos pasajes."
+    "RAG son las siglas de Retrieval Augmented Generation, generación aumentada por recuperación. El nombre viene de un artículo de Lewis y otros, de 2020. La idea cabe en una frase: primero se recuperan los pasajes relevantes y después el modelo responde usando solo esos pasajes.",
+    "La comparación entre reentrenar y RAG no es solo de costo. Cuando reentrenas, el dato queda disuelto en los parámetros junto con todo lo demás que el modelo aprendió, y no hay forma de señalar de qué documento salió. Además, un contrato que vence sigue dentro del modelo hasta el próximo reentrenamiento. Con RAG, el dato vive en un bloque concreto con su procedencia: se puede citar, actualizar o retirar. Para documentos que cambian y respuestas que alguien tiene que comprobar, esa diferencia decide."
    ]
   },
   {
@@ -646,6 +651,7 @@
      "type": "diagram",
      "title": "Antes de preguntar: indexar una vez",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0[\"Documentos<br/>contratos, políticas, facturas\"]\n  n1[\"Partir<br/>bloques por estructura\"]\n  n2(\"Embeddings<br/>un vector por bloque\")\n  n3[(\"Índice<br/>vectores + texto completo\")]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3",
      "nodes": [
       {
        "label": "Documentos",
@@ -731,13 +737,21 @@
       ]
      ],
      "caption": "Valores ilustrativos."
+    },
+    {
+     "type": "mermaid",
+     "title": "Recuperar con búsqueda híbrida",
+     "caption": "Sigue los dos caminos de búsqueda hasta el umbral: B31 se queda fuera aunque haya aparecido.",
+     "code": "flowchart LR\nA[\"«¿Penalidad por retraso del CT-0412?»\"] --> B[\"Por significado<br/>embeddings\"]\nA --> C[\"Por palabras<br/>CT-0412 exacto\"]\nB --> D[\"Combinar resultados\"]\nC --> D\nD --> E[\"Top-k\"]\nE --> F{\"¿Supera el umbral?\"}\nF -->|\"sí\"| G[\"B7 y B9 llegan al modelo\"]\nF -->|\"no\"| H[\"B31 se descarta\"]"
     }
    ],
    "text": [
     "El primer paso consiste en buscar en tu base los bloques que responden la pregunta. Todo lo demás depende de esto: si el pasaje correcto no llega, ni el mejor modelo del mundo puede responder bien.",
     "Para poder recuperar, los documentos se preparan una sola vez, antes de la primera pregunta. Se parten en bloques respetando su estructura, cada bloque se convierte en un vector con un modelo de embeddings y todo se guarda en un índice, tal como se vio en las lecciones de búsqueda vectorial y de chunking.",
     "Al preguntar conviene buscar de dos formas. Por significado, para encontrar la política de vacaciones aunque la pregunta hable de «días libres», y por palabras, para encontrar exactamente el código CT-0412. Después se aplican un top-k y un umbral: pocos pasajes, y solo los que de verdad se parecen a la pregunta.",
-    "Para la pregunta del ejemplo, la búsqueda devuelve el bloque B7, la cláusula siete del contrato, en primer lugar. El B9, la tabla de tarifas del mismo contrato, queda segundo. Un bloque de la política de calidad queda por debajo del umbral, así que se descarta y no llega al modelo."
+    "Para la pregunta del ejemplo, la búsqueda devuelve el bloque B7, la cláusula siete del contrato, en primer lugar. El B9, la tabla de tarifas del mismo contrato, queda segundo. Un bloque de la política de calidad queda por debajo del umbral, así que se descarta y no llega al modelo.",
+    "Mira por qué la pregunta del ejemplo necesita las dos búsquedas. «Penalidad por retraso» se parece en significado a la cláusula 7, que habla de entregas que se retrasan más de 48 horas, así que la búsqueda por embeddings la sube. Pero «CT-0412» es un código: para los embeddings se parece a cualquier otro código de contrato, mientras que la búsqueda por palabras lo encuentra exacto. Combinadas, queda arriba la cláusula correcta del contrato correcto, y no la cláusula de penalidades de otro contrato parecido.",
+    "Como todo depende de este paso, es el primero que se mide. Con un grupo de preguntas cuya respuesta sabes dónde está, revisa si el bloque correcto aparece entre los k recuperados. Si no aparece, ningún ajuste a las instrucciones lo va a arreglar: el problema está en cómo se partieron los documentos, en el modelo de embeddings o en el umbral."
    ]
   },
   {
@@ -815,7 +829,9 @@
     "El segundo paso consiste en poner los pasajes recuperados en el contexto del modelo, junto con las instrucciones. Es la parte que más se subestima y la que decide si el modelo se queda en tus documentos o se sale a improvisar.",
     "El contexto tiene tres partes. Primero, las instrucciones: responde solo con estos pasajes, cita cada dato y, si la información no está, dilo. Después, los pasajes, cada uno con un identificador corto y su fuente. Al final, la pregunta tal como la escribió la persona.",
     "En código es una función pequeña. Une los pasajes, cada uno con su identificador entre corchetes y el documento del que sale, y los inserta en una plantilla con las instrucciones y la pregunta. La línea seis de esa función es clave: decirle al modelo qué hacer cuando no sabe es tan importante como decirle qué hacer cuando sabe. Para la pregunta del ejemplo, el contexto resultante lleva las instrucciones arriba, los pasajes B7 y B9 con sus identificadores y la pregunta al final. Eso, y nada más, es lo que el modelo va a leer.",
-    "Una tentación común es meter más pasajes por si acaso, pero más contexto no es mejor contexto. Diez pasajes regulares cuestan más, tardan más y esconden el pasaje bueno entre el ruido. Cuatro pasajes buenos, con su fuente, suelen dar una respuesta más precisa. Por eso el umbral y el top-k trabajan juntos."
+    "Una tentación común es meter más pasajes por si acaso, pero más contexto no es mejor contexto. Diez pasajes regulares cuestan más, tardan más y esconden el pasaje bueno entre el ruido. Cuatro pasajes buenos, con su fuente, suelen dar una respuesta más precisa. Por eso el umbral y el top-k trabajan juntos.",
+    "Cada parte del contexto tiene una función. La instrucción «responde SOLO con los pasajes» cierra la puerta a la memoria del modelo. Pedir el id entre corchetes, con el ejemplo [B7], le muestra el formato exacto que después se va a verificar. Poner el documento entre paréntesis, como (CT-0412), ayuda a no mezclar pasajes de contratos distintos. Y dejar la pregunta al final hace que sea lo último que lee el modelo antes de empezar a escribir.",
+    "Un caso límite frecuente es que dos pasajes se contradigan, por ejemplo una cláusula original y una modificación posterior. Si las instrucciones no dicen qué hacer, el modelo elige una, a veces la equivocada. Hay dos salidas razonables: incluir en cada pasaje su fecha o versión para que el modelo pueda preferir la más reciente, o pedirle que, si encuentra diferencias, muestre ambas con sus citas. En los dos casos la persona ve de dónde sale cada versión."
    ]
   },
   {
@@ -856,7 +872,8 @@
    ],
    "text": [
     "En el tercer paso, el modelo redacta la respuesta a partir de los pasajes y cita de cuál sale cada dato. Aquí ya no tiene que recordar nada: solo leer, entender y redactar. Una buena generación cumple tres reglas. Solo usa lo que está en los pasajes. Cada dato lleva su cita, para que quien lee pueda comprobarlo. Y si los pasajes no alcanzan, dice que no lo sabe. Esa tercera regla es la que separa un asistente útil de uno peligroso.",
-    "Una respuesta típica para el ejemplo sería: la penalidad es del 5 % del valor del flete y solo aplica si la entrega se retrasa más de 48 horas. Las dos afirmaciones citan B7. Frente al 10 % inventado del principio, ahora el dato es correcto y, además, se puede comprobar."
+    "Una respuesta típica para el ejemplo sería: la penalidad es del 5 % del valor del flete y solo aplica si la entrega se retrasa más de 48 horas. Las dos afirmaciones citan B7. Frente al 10 % inventado del principio, ahora el dato es correcto y, además, se puede comprobar.",
+    "La segunda afirmación de la respuesta, que la penalidad solo aplica si la entrega se retrasa más de 48 horas, muestra por qué importa citar cada dato. Una respuesta que dijera solo «la penalidad es del 5 %» sería correcta pero incompleta, y quien la lea podría cobrarla por un retraso de un día. Cuando cada dato lleva su cita, es fácil notar si falta una condición: basta abrir B7 y comparar lo que dice el pasaje con lo que dice la respuesta."
    ]
   },
   {
@@ -876,6 +893,7 @@
      "type": "diagram",
      "title": "Recuperar → aumentar → generar",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0([\"Pregunta<br/>«¿Penalidad del CT-0412?»\"])\n  n1[(\"Recuperar<br/>top-k + umbral\")]\n  n2[\"Aumentar<br/>instrucciones + pasajes con id\"]\n  n3(\"Generar<br/>el LLM redacta\")\n  n4([\"Respuesta<br/>con citas [B7]\"])\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3\n  n3 --> n4",
      "nodes": [
       {
        "label": "Pregunta",
@@ -982,6 +1000,18 @@
       }
      ],
      "note": "Para saber cuál paso falla, se mide con preguntas reales."
+    },
+    {
+     "type": "mermaid",
+     "title": "Una pregunta que cruza dos pasajes",
+     "caption": "Observa que cada dato de la respuesta vuelve con el id del pasaje del que salió.",
+     "code": "sequenceDiagram\nparticipant U as Usuario\nparticipant R as responder\nparticipant I as Índice\nparticipant M as Modelo\nU->>R: Un envío Bogotá–Cali llegó 3 días tarde. ¿Qué cobramos?\nR->>I: Buscar pasajes\nI-->>R: B7 y B9 sobre el umbral\nR->>R: Armar instrucciones, pasajes con id y pregunta\nR->>M: Contexto armado\nM-->>R: Penalidad del 5 % del flete citando B7 y tarifa de 455 COP por kg citando B9\nR-->>U: Respuesta con 2 citas"
+    },
+    {
+     "type": "mermaid",
+     "title": "Dónde falla un RAG",
+     "caption": "Usa este árbol para diagnosticar: la primera pregunta siempre es si el bloque correcto llegó.",
+     "code": "flowchart TD\nA[\"Respuesta incorrecta\"] --> B{\"¿El bloque correcto<br/>estaba entre los recuperados?\"}\nB -->|\"no\"| C[\"Falla al recuperar<br/>mejores bloques, búsqueda híbrida\"]\nB -->|\"sí\"| D{\"¿Llegó con mucho ruido?\"}\nD -->|\"sí\"| E[\"Falla al aumentar<br/>umbral y menos pasajes\"]\nD -->|\"no\"| F[\"Falla al generar<br/>verificar las citas\"]"
     }
    ],
    "text": [
@@ -989,7 +1019,8 @@
     "Con dos preguntas de prueba se ve el comportamiento. Ante la penalidad del contrato, responde con el dato y la cita. Ante «qué hay de almuerzo en el casino», ningún bloque supera el umbral, así que la función responde que no lo encontró, sin gastar una llamada al modelo y sin darle la oportunidad de inventar.",
     "Una pregunta que cruza dos pasajes muestra más: si un envío de Bogotá a Cali llega tres días tarde, ¿qué cobra Nortera? El modelo combina ambos bloques. Tres días superan las 48 horas, así que aplica la penalidad del 5 % del flete que define B7, y el flete se calcula con la tarifa de 455 pesos por kilo que viene de B9. Cada parte de la respuesta cita su pasaje.",
     "Conviene subrayar que RAG no reentrena nada: el modelo es el mismo antes y después. Si mañana Nortera firma un contrato nuevo, basta con indexarlo para que la siguiente pregunta lo encuentre; si un contrato vence, lo retiras de la base y deja de aparecer.",
-    "Un RAG puede fallar en cualquiera de sus pasos: al recuperar, si el pasaje correcto nunca llega, lo que se arregla con mejores bloques y búsqueda híbrida; al aumentar, si llega con demasiado ruido, lo que se arregla con un umbral; y al generar, si el modelo inventa o cita mal, lo que se arregla verificando las citas. Para saber cuál falla, hay que medir con preguntas reales."
+    "Un RAG puede fallar en cualquiera de sus pasos: al recuperar, si el pasaje correcto nunca llega, lo que se arregla con mejores bloques y búsqueda híbrida; al aumentar, si llega con demasiado ruido, lo que se arregla con un umbral; y al generar, si el modelo inventa o cita mal, lo que se arregla verificando las citas. Para saber cuál falla, hay que medir con preguntas reales.",
+    "Fíjate en el orden de la función «responder». La comprobación de pasajes vacíos va antes de armar el contexto y de llamar al modelo. Eso tiene tres efectos: no se gasta una llamada cuando no hay nada que leer, la respuesta llega antes y, sobre todo, el modelo nunca recibe una pregunta sin pasajes, que es justo la situación en la que inventa. El texto de esa respuesta lo escribe tu código, no el modelo, así que siempre es el mismo y siempre es honesto."
    ]
   },
   {
@@ -1010,6 +1041,42 @@
    "text": [
     "Recuperar es buscar en tu base los bloques que responden, por significado y por palabras, con top-k y umbral. Aumentar es ponerlos en el contexto con identificadores e instrucciones claras. Generar es redactar solo desde esos pasajes, citando cada dato, y decir «no lo sé» cuando no alcanzan. Todo, sin reentrenar nada."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Llamar al modelo sin pasajes",
+   "text": "Si no hay nada sobre el umbral y aun así se llama al modelo, se le pide responder de memoria, que es justo lo que RAG quería evitar."
+  },
+  {
+   "title": "Meter pasajes por si acaso",
+   "text": "Diez pasajes regulares cuestan más, tardan más y esconden el bueno entre el ruido. Pocos y buenos rinden más."
+  },
+  {
+   "title": "Olvidar el «no lo sé»",
+   "text": "Unas instrucciones que solo dicen qué hacer cuando hay respuesta empujan al modelo a rellenar cuando no la hay."
+  },
+  {
+   "title": "Buscar códigos solo por significado",
+   "text": "Un código como CT-0412 se pierde entre códigos parecidos si solo se busca por embeddings. Combina con búsqueda por palabras."
+  },
+  {
+   "title": "Culpar al modelo de un fallo de recuperación",
+   "text": "Si el pasaje correcto nunca llegó, cambiar de modelo o reescribir instrucciones no arregla nada. Mide primero qué se recuperó."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Predice la abstención",
+   "text": "Llama a «armar_prompt» con la pregunta del almuerzo en el casino y los pasajes B7 y B9, e imprime el resultado. Antes de enviarlo a un modelo, escribe qué debería responder según las instrucciones; luego compruébalo con cualquier modelo local."
+  },
+  {
+   "title": "Reduce k a 1",
+   "text": "En «responder», cambia k=4 por k=1 y razona qué pasa con la pregunta del envío Bogotá–Cali. Deberías concluir que solo llega B7: la respuesta puede dar la penalidad, pero ya no tiene la tarifa por kilo para calcularla."
+  },
+  {
+   "title": "Agrega un documento sin reentrenar",
+   "text": "Suma a tu lista de bloques una modificación ficticia del CT-0412 con otra tarifa para Bogotá–Cali, indexa de nuevo y repite la pregunta. Observa que el modelo es el mismo y la respuesta cambia; piensa qué instrucción añadirías para que, si ve dos tarifas, muestre ambas con su cita."
   }
  ],
  "demoSteps": [

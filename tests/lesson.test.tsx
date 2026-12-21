@@ -102,6 +102,10 @@ describe("lesson page (US3)", () => {
       expect(x!.demo.transcript.length, l.id).toBeGreaterThan(3);
       expect(x!.demoSteps.length, l.id).toBeGreaterThan(1);
       expect(x!.intro.length, `${l.id} intro`).toBeGreaterThan(0);
+      expect(x!.image?.src, `${l.id} image`).toBe(`/img/lecciones/${l.id}.webp`);
+      expect(x!.pitfalls.length, `${l.id} pitfalls`).toBeGreaterThanOrEqual(3);
+      expect(x!.practice.length, `${l.id} practice`).toBeGreaterThanOrEqual(2);
+      expect(x!.article.flatMap((s) => s.blocks).filter((b) => b.type === "mermaid").length, `${l.id} diagrams`).toBeGreaterThanOrEqual(2);
       for (const sec of x!.article) {
         expect(sec.text.length, `${l.id} › ${sec.title}`).toBeGreaterThan(0);
         // Written for reading: figures in digits, not as the voice said them.
@@ -131,6 +135,17 @@ describe("lesson page (US3)", () => {
     } finally {
       [lesson.videoId, lesson.demoVideoId] = saved;
     }
+  });
+
+  it("shares the lesson: copy link and each network's own share page with the lesson URL", async () => {
+    renderAt(`/lecciones/${first.id}`);
+    await userEvent.click(screen.getAllByRole("button", { name: "Compartir" })[0]);
+    const menu = screen.getByRole("menu", { name: "Compartir" });
+    const url = encodeURIComponent(`https://doctiling.academy/lecciones/${first.id}`);
+    for (const n of ["LinkedIn", "X", "WhatsApp", "Facebook", "Correo"]) {
+      expect(within(menu).getByRole("menuitem", { name: n }).getAttribute("href")).toContain(url);
+    }
+    expect(within(menu).getByRole("menuitem", { name: "Copiar enlace" })).toBeInTheDocument();
   });
 
   it("marks and unmarks the lesson as completed", async () => {

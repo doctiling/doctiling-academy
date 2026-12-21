@@ -1,1 +1,109 @@
-{"id": "citas-verificables", "intro": ["Una cita solo sirve si permite comprobar el dato. Para eso tiene que cumplir dos condiciones: llevarte al lugar exacto del documento y estar respaldada por algo que el modelo realmente leyó. Muchas citas de asistentes de inteligencia artificial no cumplen ninguna de las dos.", "En esta lección aprendes a citar con identificadores de pasaje, a verificar en pocas líneas de Python que cada cita corresponde a un pasaje que el modelo recibió, y a convertir cada cita en un enlace que abre la fuente en el párrafo exacto."], "sections": {"El problema": ["Piensa en dos respuestas de un asistente cualquiera. En la primera, sobre la penalidad del contrato de transporte de Nortera, la cita dice: fuente, contrato CT-0412.pdf. El documento tiene 40 páginas. Para comprobar el dato tendrías que leerlas todas, y en la práctica nadie lo hace. La cita existe, pero no sirve para verificar nada.", "La segunda respuesta es peor. Cita un pasaje que el modelo nunca recibió. El modelo vio el formato de las citas, inventó una que parecía correcta y la puso junto a un dato que tampoco está en el contrato. El resultado se ve impecable y es falso.", "La solución se construye en tres pasos: identificadores de pasaje para citar bien, una verificación de cada cita contra lo que el modelo recibió y un enlace que lleva a la fuente con un clic."], "Identificadores": ["Cada pasaje que se le entrega al modelo lleva un identificador corto, como B7, y la respuesta cita identificadores, no frases sueltas ni nombres de archivo. Es el mismo detalle que aparece al armar el contexto de un RAG, y es el que lo cambia todo.", "Hay tres razones para preferir un identificador a una frase copiada. Es corto y único entre los pasajes que recibió el modelo. Se puede comprobar, porque un identificador se busca en una lista, mientras que una frase parafraseada no. Y se puede resolver a un lugar exacto: B7 es el contrato CT-0412, cláusula siete, primer bloque.", "En la práctica, el contexto marca cada pasaje con su identificador y la instrucción pide citar entre corchetes. La respuesta pone B7 al final de cada dato. Ya no hay que adivinar de dónde salió una frase: la cita dice exactamente qué pasaje la respalda."], "Verificar": ["El sistema sabe exactamente qué pasajes le dio al modelo, así que puede revisar cada cita de la respuesta. Si el modelo cita un identificador que no estaba en su contexto, la cita se descarta. Por ejemplo, el contexto tenía B7 y B9, y el modelo responde citando B7 y B15. El verificador compara: B7 estaba, así que se muestra y abre la cláusula siete; B15 nunca estuvo en el contexto, así que se descarta antes de que nadie la vea.", "En código, la verificación cabe en una función. Primero se arma el conjunto de identificadores que el modelo leyó; después, con una expresión regular, se extraen los que citó. Los que no están en el primer conjunto son citas falsas: la función los quita del texto y los devuelve aparte para registrarlos. Quitar la cita falsa deja un problema, porque la frase que la llevaba queda sin respaldo. Por eso una segunda función busca las frases que quedaron sin ninguna cita.", "Con la respuesta inventada del ejemplo, el resultado es claro. La primera frase conserva su cita, B7. La cita B15 se descarta. Y la frase «se cobra desde el primer día» queda marcada como afirmación sin cita. Tu sistema puede quitarla, pedirle al modelo que la corrija o mostrarla con una advertencia; lo que no puede es presentarla como verificada.", "Conviene ser honesto sobre el alcance: esta verificación prueba que el modelo recibió el pasaje que cita, no que el pasaje diga lo que la frase afirma. Para eso hay controles más finos, como comprobar que el número citado aparece en el pasaje o pedir a un segundo paso que confirme cada frase contra su fuente."], "Ir a la fuente": ["Una cita verificable no se queda en un identificador: se convierte en un enlace que abre el documento en el párrafo citado, para que la persona lo compruebe con sus propios ojos.", "Esto es posible gracias a la procedencia que cada bloque guardó al partir el documento, que permite resolver el identificador en un lugar concreto. La función de enlace arma la dirección con el documento y un ancla al bloque. En la página, cada bloque lleva esa ancla, y el navegador salta justo ahí y lo resalta. Con un clic estás leyendo la cláusula siete."], "En resumen": ["Cada pasaje del contexto lleva un identificador y la respuesta cita identificadores. Si el modelo cita uno que no estaba en su contexto, la cita se descarta y la frase sin respaldo se señala. Y cada cita se convierte en un enlace al párrafo exacto, para que cualquiera pueda comprobarla."]}}
+{
+ "id": "citas-verificables",
+ "intro": [
+  "Una cita solo sirve si permite comprobar el dato. Para eso tiene que cumplir dos condiciones: llevarte al lugar exacto del documento y estar respaldada por algo que el modelo realmente leyó. Muchas citas de asistentes de inteligencia artificial no cumplen ninguna de las dos.",
+  "En esta lección aprendes a citar con identificadores de pasaje, a verificar en pocas líneas de Python que cada cita corresponde a un pasaje que el modelo recibió, y a convertir cada cita en un enlace que abre la fuente en el párrafo exacto."
+ ],
+ "sections": {
+  "El problema": [
+   "Piensa en dos respuestas de un asistente cualquiera. En la primera, sobre la penalidad del contrato de transporte de Nortera, la cita dice: fuente, contrato CT-0412.pdf. El documento tiene 40 páginas. Para comprobar el dato tendrías que leerlas todas, y en la práctica nadie lo hace. La cita existe, pero no sirve para verificar nada.",
+   "La segunda respuesta es peor. Cita un pasaje que el modelo nunca recibió. El modelo vio el formato de las citas, inventó una que parecía correcta y la puso junto a un dato que tampoco está en el contrato. El resultado se ve impecable y es falso.",
+   "La solución se construye en tres pasos: identificadores de pasaje para citar bien, una verificación de cada cita contra lo que el modelo recibió y un enlace que lleva a la fuente con un clic."
+  ],
+  "Identificadores": [
+   "Cada pasaje que se le entrega al modelo lleva un identificador corto, como B7, y la respuesta cita identificadores, no frases sueltas ni nombres de archivo. Es el mismo detalle que aparece al armar el contexto de un RAG, y es el que lo cambia todo.",
+   "Hay tres razones para preferir un identificador a una frase copiada. Es corto y único entre los pasajes que recibió el modelo. Se puede comprobar, porque un identificador se busca en una lista, mientras que una frase parafraseada no. Y se puede resolver a un lugar exacto: B7 es el contrato CT-0412, cláusula siete, primer bloque.",
+   "En la práctica, el contexto marca cada pasaje con su identificador y la instrucción pide citar entre corchetes. La respuesta pone B7 al final de cada dato. Ya no hay que adivinar de dónde salió una frase: la cita dice exactamente qué pasaje la respalda."
+  ],
+  "Verificar": [
+   "El sistema sabe exactamente qué pasajes le dio al modelo, así que puede revisar cada cita de la respuesta. Si el modelo cita un identificador que no estaba en su contexto, la cita se descarta. Por ejemplo, el contexto tenía B7 y B9, y el modelo responde citando B7 y B15. El verificador compara: B7 estaba, así que se muestra y abre la cláusula siete; B15 nunca estuvo en el contexto, así que se descarta antes de que nadie la vea.",
+   "En código, la verificación cabe en una función. Primero se arma el conjunto de identificadores que el modelo leyó; después, con una expresión regular, se extraen los que citó. Los que no están en el primer conjunto son citas falsas: la función los quita del texto y los devuelve aparte para registrarlos. Quitar la cita falsa deja un problema, porque la frase que la llevaba queda sin respaldo. Por eso una segunda función busca las frases que quedaron sin ninguna cita.",
+   "Con la respuesta inventada del ejemplo, el resultado es claro. La primera frase conserva su cita, B7. La cita B15 se descarta. Y la frase «se cobra desde el primer día» queda marcada como afirmación sin cita. Tu sistema puede quitarla, pedirle al modelo que la corrija o mostrarla con una advertencia; lo que no puede es presentarla como verificada.",
+   "Conviene ser honesto sobre el alcance: esta verificación prueba que el modelo recibió el pasaje que cita, no que el pasaje diga lo que la frase afirma. Para eso hay controles más finos, como comprobar que el número citado aparece en el pasaje o pedir a un segundo paso que confirme cada frase contra su fuente."
+  ],
+  "Ir a la fuente": [
+   "Una cita verificable no se queda en un identificador: se convierte en un enlace que abre el documento en el párrafo citado, para que la persona lo compruebe con sus propios ojos.",
+   "Esto es posible gracias a la procedencia que cada bloque guardó al partir el documento, que permite resolver el identificador en un lugar concreto. La función de enlace arma la dirección con el documento y un ancla al bloque. En la página, cada bloque lleva esa ancla, y el navegador salta justo ahí y lo resalta. Con un clic estás leyendo la cláusula siete."
+  ],
+  "En resumen": [
+   "Cada pasaje del contexto lleva un identificador y la respuesta cita identificadores. Si el modelo cita uno que no estaba en su contexto, la cita se descarta y la frase sin respaldo se señala. Y cada cita se convierte en un enlace al párrafo exacto, para que cualquiera pueda comprobarla."
+  ]
+ },
+ "deepen": {
+  "Identificadores": [
+   "Un detalle de diseño: el identificador que ve el modelo no tiene que ser el identificador interno del bloque. El sistema puede numerar los pasajes de cada pregunta como B7 o B9 y guardar aparte una tabla que traduce cada uno a su procedencia: documento, sección y orden. Así el modelo solo maneja etiquetas cortas, fáciles de copiar sin errores, y la traducción a un lugar exacto queda en el código, donde no se puede inventar.",
+   "Pedirle al modelo que cite nombres de archivo o títulos de sección parece más legible, pero trae dos problemas. Son largos y parecidos entre sí, así que es fácil que copie uno mal o mezcle dos. Y dos bloques del mismo archivo, la cláusula 7 y la tabla de la cláusula 8, compartirían la misma cita, con lo que se pierde justo la precisión que se buscaba."
+  ],
+  "Verificar": [
+   "Recorre «verificar» con la respuesta del ejemplo. El conjunto de leídos es B7 y B9. La expresión encuentra 2 citas, B7 y B15; B15 no está en el conjunto, así que va a la lista de falsas. Luego «re.sub» recorre de nuevo cada cita y llama a «quitar»: si el id está entre los leídos, devuelve la cita tal cual; si no, la reemplaza por nada. Por eso la expresión incluye un espacio opcional antes del corchete: al quitar [B15] no queda un espacio suelto antes del punto.",
+   "Un control más fino que puedes añadir sin otro modelo es comprobar los números. Si una frase cita B7 y menciona 5 % y 48 horas, buscas esas cifras en el texto de B7; si alguna no aparece, la frase se marca para revisión. No prueba que la frase sea correcta, pero atrapa un caso común: la cita es real y el número no. Para afirmaciones sin cifras, la alternativa es un segundo paso que lea la frase y su pasaje y diga si el pasaje la respalda."
+  ],
+  "Ir a la fuente": [
+   "La función «enlace» depende de que el orden del bloque se mantenga estable. Si alguien edita el documento y se vuelve a partir, el bloque 0 podría pasar a ser otro párrafo, y una cita guardada en una conversación vieja llevaría al lugar equivocado. Por eso conviene que las anclas no dependan solo de la posición: un identificador estable por bloque, o la versión del documento en el enlace, evitan que una cita antigua abra un texto distinto del que se citó.",
+   "El resaltado con «:target» parece un detalle visual, pero cambia cuánto se comprueba. Si el enlace solo abre el documento, quien lee todavía tiene que buscar el párrafo entre 40 páginas. Si el navegador salta al bloque y lo marca, comprobar cuesta unos segundos, y lo que cuesta poco se hace. La meta de una cita verificable no es que sea posible comprobarla, sino que comprobarla sea más fácil que no hacerlo."
+  ]
+ },
+ "diagrams": {
+  "Identificadores": [
+   {
+    "title": "Tres formas de citar",
+    "caption": "Compara adónde lleva cada tipo de cita: solo el identificador termina en un párrafo exacto.",
+    "mermaid": "flowchart LR\nA[\"Tipo de cita\"] --> B[\"Nombre de archivo<br/>Contrato_CT-0412.pdf\"]\nB -->|\"40 páginas\"| C[\"Nadie la comprueba\"]\nA --> D[\"Frase copiada\"]\nD -->|\"paráfrasis\"| E[\"No se puede buscar\"]\nA --> F[\"Identificador B7\"]\nF -->|\"tabla de procedencia\"| G[\"Un párrafo exacto\"]"
+   }
+  ],
+  "Verificar": [
+   {
+    "title": "La verificación, paso a paso",
+    "caption": "Mira que la cita falsa se elimina antes de llegar al usuario y la frase sin respaldo llega señalada.",
+    "mermaid": "sequenceDiagram\nparticipant S as Sistema\nparticipant M as Modelo\nparticipant V as Verificador\nparticipant U as Usuario\nS->>M: Contexto con B7 y B9\nM-->>S: Respuesta que cita B7 y B15\nS->>V: Comparar citas con B7 y B9\nV-->>S: B15 es falsa y se quita\nV-->>S: Una frase quedó sin cita\nS-->>U: Respuesta con B7 y la frase sin respaldo señalada"
+   }
+  ],
+  "Ir a la fuente": [
+   {
+    "title": "De la cita al párrafo",
+    "caption": "Sigue la cadena: cada eslabón existe porque el bloque guardó su procedencia al partir el documento.",
+    "mermaid": "flowchart LR\nA[\"[B7] en la respuesta\"] -->|\"tabla de la pregunta\"| B[\"Bloque 0\"]\nB --> C[\"CT-0412<br/>Cláusula 7. Penalidades\"]\nC -->|\"función enlace\"| D[\"Documento con ancla bloque-0\"]\nD -->|\":target\"| E[\"Párrafo resaltado\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Citar archivos completos",
+   "text": "«Fuente: Contrato_CT-0412.pdf» no se puede comprobar en la práctica. Cita el bloque, no el archivo."
+  },
+  {
+   "title": "Dejar el formato de cita al modelo",
+   "text": "Si no le das ids y un formato exacto, citará frases o títulos a su manera, y no habrá forma confiable de verificarlos."
+  },
+  {
+   "title": "Quitar la cita y dejar la frase intacta",
+   "text": "Borrar [B15] y mostrar la frase como si nada la presenta como respaldada. Hay que quitarla, corregirla o señalarla."
+  },
+  {
+   "title": "Creer que el id prueba el contenido",
+   "text": "La verificación confirma que el pasaje estaba en el contexto, no que diga lo que afirma la frase. Es el mínimo, no el máximo."
+  },
+  {
+   "title": "Anclas que dependen solo del orden",
+   "text": "Si el documento se edita y se vuelve a partir, un enlace por posición puede abrir otro párrafo. Usa identificadores estables o versiones."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Dos citas en una frase",
+   "text": "En citas.py agrega a la respuesta «La tarifa Bogotá–Cali es de 455 COP por kg [B9] [B12].» y predice la salida. B12 debería aparecer en falsas y la frase debería conservar [B9], así que no saldrá en la lista de frases sin cita."
+  },
+  {
+   "title": "Comprueba los números",
+   "text": "Escribe una función que extraiga los números de una frase y verifique que aparezcan en el texto del pasaje citado. Pruébala con «más de 48 horas [B7]» y con «más de 24 horas [B7]»: la primera debe pasar y la segunda quedar marcada."
+  },
+  {
+   "title": "Haz tu propio salto al párrafo",
+   "text": "Crea un archivo HTML con tres párrafos, cada uno con id bloque-0, bloque-1 y bloque-2, y la regla «:target» del ejemplo. Ábrelo en el navegador agregando al final de la dirección el ancla del tercero y observa cómo salta y lo resalta."
+  }
+ ],
+ "image": {
+  "prompt": "Fine threads run from short highlighted lines on an answer page to exact paragraphs in an open document, each thread ending in a small glowing pin; one thread is being snipped by small scissors because it led to an empty space with no paragraph. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Hilos finos unen líneas de una respuesta con párrafos exactos de un documento, mientras unas tijeras cortan el único hilo que no lleva a ningún lugar."
+ }
+}

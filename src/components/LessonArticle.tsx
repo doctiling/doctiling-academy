@@ -1,4 +1,5 @@
 import { clock, type Block, type LessonExtra } from "../lessonExtra";
+import { Mermaid } from "./Mermaid";
 
 export const slug = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -10,12 +11,17 @@ export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (
     <section className="mt-12" aria-labelledby="leccion-escrita">
       <h2 id="leccion-escrita" className="font-display text-2xl font-semibold">La lección, por escrito</h2>
       <p className="mt-2 text-sm text-muted-ink">Todo lo que explica el tutorial, para leerlo a tu ritmo, copiar el código y volver al momento exacto del video.</p>
+      {extra.image && (
+        <figure className="mt-6 overflow-hidden rounded-2xl border border-line">
+          <img src={extra.image.src} alt={extra.image.alt} width={1280} height={720} className="aspect-video w-full object-cover" loading="lazy" />
+        </figure>
+      )}
       {extra.intro.map((p, i) => <p key={i} className="mt-4 text-lg leading-relaxed">{p}</p>)}
       <nav aria-label="En esta lección" className="mt-5 rounded-xl border border-line p-4">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-ink">En esta lección</p>
         <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
-          {extra.article.map((s, i) => (
-            <li key={s.title}><a className="hover:text-ink text-muted-ink" href={`#${slug(s.title)}`}>{i + 1}. {s.title}</a></li>
+          {[...extra.article.map((s) => s.title), ...(extra.pitfalls.length ? ["Errores comunes"] : []), ...(extra.practice.length ? ["Practica"] : [])].map((t, i) => (
+            <li key={t}><a className="hover:text-ink text-muted-ink" href={`#${slug(t)}`}>{i + 1}. {t}</a></li>
           ))}
         </ol>
       </nav>
@@ -32,6 +38,32 @@ export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (
           </div>
         </div>
       ))}
+      {extra.pitfalls.length > 0 && (
+        <div className="mt-12 scroll-mt-36" id={slug("Errores comunes")}>
+          <h3 className="font-display text-xl font-semibold">Errores comunes</h3>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {extra.pitfalls.map((x) => (
+              <li key={x.title} className="rounded-xl border border-line border-l-4 border-l-alert p-4">
+                <p className="font-semibold">{x.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-ink">{x.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {extra.practice.length > 0 && (
+        <div className="mt-12 scroll-mt-36" id={slug("Practica")}>
+          <h3 className="font-display text-xl font-semibold">Practica</h3>
+          <ol className="mt-4 grid gap-3">
+            {extra.practice.map((x, i) => (
+              <li key={x.title} className="flex gap-4 rounded-xl border border-line p-4">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-ink">{i + 1}</span>
+                <div><p className="font-semibold">{x.title}</p><p className="mt-1 leading-relaxed text-muted-ink">{x.text}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }
@@ -138,7 +170,25 @@ function BlockView({ b }: { b: Block }) {
           {b.caption && <p className="border-t border-line px-4 py-2 text-xs text-muted-ink">{b.caption}</p>}
         </figure>
       );
+    case "mermaid":
+      return (
+        <figure className="rounded-xl border border-line bg-card/40 p-5">
+          <figcaption className="font-semibold">{b.title}</figcaption>
+          <div className="mt-4">
+            <Mermaid code={b.code} title={b.title} fallback={<pre className="overflow-x-auto whitespace-pre-wrap text-sm text-muted-ink">{b.code}</pre>} />
+          </div>
+          {b.caption && <p className="mt-3 text-sm text-muted-ink">{b.caption}</p>}
+        </figure>
+      );
     case "diagram":
+      if (b.mermaid)
+        return (
+          <figure className="rounded-xl border border-line bg-card/40 p-5">
+            {b.title && <figcaption className="font-semibold">{b.title}</figcaption>}
+            <div className="mt-4"><Mermaid code={b.mermaid} title={b.title} fallback={<DiagramText b={b} />} /></div>
+            {b.caption && <p className="mt-3 text-sm text-muted-ink">{b.caption}</p>}
+          </figure>
+        );
       return (
         <figure className="rounded-xl border border-line p-5">
           {b.title && <figcaption className="font-semibold">{b.title}</figcaption>}
@@ -164,4 +214,23 @@ function BlockView({ b }: { b: Block }) {
         </ul>
       );
   }
+}
+
+function DiagramText({ b }: { b: Extract<Block, { type: "diagram" }> }) {
+  return (
+    <>
+      <ul className="flex flex-wrap gap-2">
+        {b.nodes.map((n, i) => (
+          <li key={i} className="rounded-lg border border-line bg-card px-3 py-2 text-sm">
+            <span className="font-medium">{n.label}</span>{n.sub && <span className="block text-xs text-muted-ink">{n.sub}</span>}
+          </li>
+        ))}
+      </ul>
+      {b.links.length > 0 && (
+        <ol className="mt-3 grid gap-1 text-sm text-muted-ink">
+          {b.links.map((l, i) => <li key={i}>{l.from} <span className="text-primary">→</span> {l.to}{l.label && <> · <span className="text-ink">{l.label}</span></>}</li>)}
+        </ol>
+      )}
+    </>
+  );
 }

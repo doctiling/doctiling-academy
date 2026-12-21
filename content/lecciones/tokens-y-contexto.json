@@ -508,6 +508,10 @@
   "Un modelo de lenguaje no lee palabras, sino tokens, y todo lo que puede considerar en una llamada cabe en una ventana de contexto limitada. Esas dos ideas definen el costo y la velocidad de cada pregunta, y explican por qué meter más documento no siempre da mejores respuestas.",
   "En esta lección verás qué es un token y cómo se parte el texto, qué llena la ventana de contexto, qué es el efecto «perdido en el medio» y cómo contar tokens de verdad con Python."
  ],
+ "image": {
+  "src": "/img/lecciones/tokens-y-contexto.webp",
+  "alt": "Un escritorio con un área delimitada donde caben pocas fichas de documento, mientras una pila enorme de páginas queda fuera y una frase se separa en piezas pequeñas."
+ },
  "article": [
   {
    "title": "El problema",
@@ -557,11 +561,19 @@
       }
      ],
      "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "Cómo se parte una frase",
+     "caption": "Mira cómo el código de la factura deja de ser una unidad y se convierte en 4 piezas que cuentan.",
+     "code": "flowchart LR\nA[\"«La factura FE-20931 vence el 30 de enero.»\"] --> B[\"Tokenizador o200k_base\"]\nB --> C[\"13 tokens en total\"]\nB --> D[\"FE · - · 209 · 31<br/>el código en 4 piezas\"]\nC --> E[\"Se cuentan para el costo y la ventana\"]\nD --> E"
     }
    ],
    "text": [
     "Un modelo de lenguaje no lee letras ni palabras: lee tokens. Y casi todo lo que vas a medir, el costo, la velocidad y el límite de lo que cabe, se cuenta en tokens. Un token es un fragmento de texto: a veces una palabra entera, a veces un pedazo de palabra, a veces un signo o un espacio. Cada modelo trae su tokenizador, que es la regla fija para partir el texto. Las piezas frecuentes quedan enteras y las raras se arman con piezas más pequeñas.",
-    "Esto tiene una consecuencia directa para quien trabaja en español. La mayoría de tokenizadores se construyó con más texto en inglés que en español, por eso una misma idea suele costar más tokens en español: las palabras con tildes o poco frecuentes se parten en más piezas. Los códigos también se trocean: FE-20931 ocupa cuatro tokens."
+    "Esto tiene una consecuencia directa para quien trabaja en español. La mayoría de tokenizadores se construyó con más texto en inglés que en español, por eso una misma idea suele costar más tokens en español: las palabras con tildes o poco frecuentes se parten en más piezas. Los códigos también se trocean: FE-20931 ocupa cuatro tokens.",
+    "Mira el ejemplo de la factura con los ojos del tokenizador. «La factura FE-20931 vence el 30 de enero.» ocupa 13 tokens, y el código se parte en FE, guion, 209 y 31. Para el modelo, ese código no es una unidad: son 4 piezas que tiene que reconstruir. Por eso un modelo puede copiar mal un código largo o cambiarle un dígito. Cuando un dato exacto importa, como un número de factura, conviene que llegue al modelo dentro de un pasaje y que la respuesta se compruebe contra ese pasaje, no contra la memoria del modelo.",
+    "Que cada modelo traiga su tokenizador tiene una consecuencia práctica: una cuenta de tokens solo vale para el tokenizador con que se hizo. Si estimas costos con una codificación y luego usas un modelo con otra, la cifra cambia. Para un presupuesto serio, cuenta con el tokenizador del modelo que vas a usar y mide sobre tus propios textos: un contrato lleno de códigos y tablas no da la misma proporción de tokens por palabra que un correo."
    ]
   },
   {
@@ -573,6 +585,7 @@
      "type": "diagram",
      "title": "Qué llena la ventana",
      "caption": "Entrada + salida: todo cuenta contra el mismo límite.",
+     "mermaid": "flowchart LR\n  n0[\"Instrucciones<br/>cómo responder y citar\"]\n  n1[\"Historial<br/>los turnos anteriores\"]\n  n2[\"Documentos<br/>pasajes del contrato\"]\n  n3[\"Pregunta<br/>«¿cuál es el plazo de pago?»\"]\n  n4(\"Ventana de contexto<br/>todo lo que entra + lo que sale, en tokens\")\n  n5[\"Respuesta<br/>también ocupa tokens\"]\n  n0 --> n4\n  n1 --> n4\n  n2 --> n4\n  n3 --> n4\n  n4 -->|\"salida\"| n5",
      "nodes": [
       {
        "label": "Instrucciones",
@@ -648,12 +661,20 @@
      },
      "win": "right",
      "verdict": "El costo crece con lo que mandas, no con lo que preguntas."
+    },
+    {
+     "type": "mermaid",
+     "title": "Qué mandar al modelo",
+     "caption": "Sigue el camino: primero se busca, después se comprueba que quede espacio para la respuesta.",
+     "code": "flowchart TD\nA[\"Pregunta sobre el contrato\"] --> B{\"¿Sabes qué pasajes responden?\"}\nB -->|\"no\"| C[\"Buscar primero las cláusulas\"]\nC --> D\nB -->|\"sí\"| D{\"¿Caben con instrucciones, historial<br/>y la respuesta reservada?\"}\nD -->|\"sí\"| E[\"Enviar pocos pasajes<br/>el mejor primero\"]\nD -->|\"no\"| F[\"Recortar historial o pasajes\"]\nF --> E"
     }
    ],
    "text": [
     "Si el token es la unidad, la ventana de contexto es el tamaño del escritorio: el máximo de tokens que el modelo puede considerar en una sola llamada. Lo que no entra en la ventana, para el modelo, no existe.",
     "Lo importante es qué la llena, y no es solo tu pregunta. Primero van las instrucciones del sistema, que dicen cómo debe comportarse el asistente. Luego el historial de la conversación, porque el modelo no recuerda nada entre llamadas y hay que reenviarlo cada vez. Después, los pasajes de documentos que le das como fuente y, por último, la pregunta. La respuesta también ocupa ventana: si la llenas toda con documentos, no le queda espacio al modelo para contestar y la respuesta se corta a la mitad.",
-    "Como se cobra por token, esa misma suma es tu factura. Se cobra lo que entra y lo que sale, normalmente a tarifas distintas. Mandar 200 páginas en cada pregunta significa pagar esas 200 páginas en cada pregunta, aunque la respuesta esté en un solo párrafo. Además, más tokens de entrada hacen la respuesta más lenta."
+    "Como se cobra por token, esa misma suma es tu factura. Se cobra lo que entra y lo que sale, normalmente a tarifas distintas. Mandar 200 páginas en cada pregunta significa pagar esas 200 páginas en cada pregunta, aunque la respuesta esté en un solo párrafo. Además, más tokens de entrada hacen la respuesta más lenta.",
+    "El historial merece atención aparte, porque crece solo. Cada turno de una conversación se reenvía en la llamada siguiente: la pregunta, la respuesta y, si los hubo, los pasajes. Después de varios turnos, el historial puede ocupar más que los documentos de la pregunta actual. Las aplicaciones lo manejan de varias formas: recortar los turnos más viejos, resumirlos o no reenviar los pasajes de preguntas anteriores. Las tres liberan espacio, y las tres tienen un precio: lo que se recorta, el modelo ya no lo ve.",
+    "Hay un caso límite que conviene reconocer: si lo que entra supera la ventana, algo se pierde. Según la aplicación, la llamada falla o el texto se recorta sin avisar, a veces justo donde estaban las instrucciones. Una respuesta que de pronto deja de citar o ignora una regla puede ser síntoma de eso. Por eso el presupuesto de la ventana se arma antes de llamar al modelo, y no después de ver una respuesta rara."
    ]
   },
   {
@@ -691,7 +712,8 @@
    ],
    "text": [
     "Aunque el costo no importara, mandarlo todo seguiría sin ser buena idea, porque los modelos no atienden igual todas las partes de un contexto largo. En 2023, investigadores de Stanford y otras instituciones publicaron el estudio «Lost in the Middle». Le daban al modelo 20 documentos, uno solo con la respuesta, y movían ese documento de posición. Cuando estaba al principio o al final, el modelo acertaba más; cuando estaba en el medio, el acierto caía con claridad.",
-    "El hallazgo más llamativo fue que, en uno de los modelos probados, con la respuesta en el medio, el acierto fue menor que cuando no se le daba ningún documento. Es decir, el documento correcto, enterrado entre otros 19, estorbaba más de lo que ayudaba."
+    "El hallazgo más llamativo fue que, en uno de los modelos probados, con la respuesta en el medio, el acierto fue menor que cuando no se le daba ningún documento. Es decir, el documento correcto, enterrado entre otros 19, estorbaba más de lo que ayudaba.",
+    "Lo que este estudio enseña para tu diseño es que la posición también es una decisión. Si vas a enviar varios pasajes, ordenarlos por relevancia y poner el mejor al principio reduce el riesgo de que quede enterrado. Pero la solución de fondo sigue siendo enviar menos: con 4 cláusulas bien elegidas no hay un medio largo donde perderse. El orden ayuda; la selección resuelve. Y como la selección depende de buscar bien, este es el puente hacia las lecciones de embeddings y búsqueda vectorial."
    ]
   },
   {
@@ -772,12 +794,20 @@
       ]
      ],
      "caption": "Estimación con la proporción medida: ~1,5 tokens por palabra en español."
+    },
+    {
+     "type": "mermaid",
+     "title": "El presupuesto, paso a paso",
+     "caption": "Cada flecha resta una parte; lo que queda al final es el espacio real para documentos.",
+     "code": "flowchart LR\nA[\"Ventana del ejemplo<br/>200.000\"] -->|\"menos instrucciones<br/>1.200\"| B[\"198.800\"]\nB -->|\"menos historial<br/>3.000\"| C[\"195.800\"]\nC -->|\"menos pregunta<br/>60\"| D[\"195.740\"]\nD -->|\"reservar respuesta<br/>1.000\"| E[\"194.740 libres<br/>para documentos\"]"
     }
    ],
    "text": [
     "La demo cuenta tokens con tiktoken, una librería abierta de Python que trae tokenizadores reales, usando la codificación o200k_base. Cada modelo tiene la suya, pero la forma de contar es la misma. El resultado real muestra las diferencias: «invoice» es un solo token, «facturación» son dos y «Nortera Logística» son cinco, porque Nortera es un nombre que el tokenizador nunca vio entero. La frase de la factura ocupa 13 tokens, con el código partido en cuatro.",
     "Después se mide un documento real: tres cláusulas del contrato con Transportes Andinos guardadas en un archivo de texto. Sus 130 palabras dan 194 tokens, casi 1,5 tokens por palabra; el mismo texto traducido al inglés dio 1,28. Con esa proporción ya puedes estimar: 200 páginas de unas 500 palabras son 100.000 palabras, cerca de 150.000 tokens.",
-    "Con eso se arma un presupuesto de ventana: a la ventana del modelo le restas las instrucciones, el historial, la pregunta y lo que reservas para la respuesta, y lo que queda es el espacio para documentos. Los valores del ejemplo son ilustrativos; usa los de tu modelo. La conclusión es clara: en una ventana así cabría el contrato entero, y aun así, por costo y por el efecto perdido en el medio, la mejor respuesta sale de mandar las pocas cláusulas que importan, que caben en menos de 1.000 tokens."
+    "Con eso se arma un presupuesto de ventana: a la ventana del modelo le restas las instrucciones, el historial, la pregunta y lo que reservas para la respuesta, y lo que queda es el espacio para documentos. Los valores del ejemplo son ilustrativos; usa los de tu modelo. La conclusión es clara: en una ventana así cabría el contrato entero, y aun así, por costo y por el efecto perdido en el medio, la mejor respuesta sale de mandar las pocas cláusulas que importan, que caben en menos de 1.000 tokens.",
+    "Recorre el presupuesto con los valores del ejemplo. A una ventana de 200.000 tokens se le restan 1.200 de instrucciones, 3.000 de historial, 60 de pregunta y 1.000 reservados para la respuesta. Quedan 194.740 para documentos, más que los cerca de 150.000 que ocuparía el contrato entero. La cuenta dice que cabe; las dos secciones anteriores dicen que no conviene. Pagarías esos 150.000 tokens en cada pregunta, la respuesta tardaría más y la cláusula del plazo de pago quedaría en algún lugar del medio.",
+    "Fíjate también en la proporción medida: 194 tokens para 130 palabras. Es una medida sobre un extracto concreto, no una constante. Si tu contrato tiene muchas tablas, códigos de ruta o nombres propios, la proporción sube, porque esas piezas se parten más. Antes de estimar el costo de una base completa, repite la medición con varios documentos tuyos y usa la proporción más alta como referencia prudente."
    ]
   },
   {
@@ -798,6 +828,42 @@
    "text": [
     "Los modelos leen tokens, no palabras, y en español una idea suele costar más tokens que en inglés. La ventana de contexto incluye instrucciones, historial, documentos, pregunta y respuesta, y se paga por token, de entrada y de salida. Aunque quepa todo, el modelo atiende peor lo del medio: en lugar de mandar el contrato entero, busca las tres o cuatro cláusulas que responden y manda solo esas. Pagas menos, respondes más rápido y el dato importante no queda enterrado."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Contar palabras en vez de tokens",
+   "text": "Estimar costo o espacio por palabras subestima en español: en la demo salieron casi 1,5 tokens por palabra. Cuenta con el tokenizador."
+  },
+  {
+   "title": "No reservar espacio para la respuesta",
+   "text": "Si llenas la ventana con documentos, la salida no tiene dónde ir y la respuesta se corta a la mitad."
+  },
+  {
+   "title": "Reenviar todo el historial sin control",
+   "text": "Cada turno se vuelve a pagar en la siguiente llamada. Sin recortar o resumir, una conversación larga encarece cada pregunta nueva."
+  },
+  {
+   "title": "Estimar con otro tokenizador",
+   "text": "Una cuenta hecha con una codificación no vale para un modelo que usa otra. Mide con la del modelo que vas a usar."
+  },
+  {
+   "title": "Creer que si cabe, se lee bien",
+   "text": "Que el contrato entero quepa no garantiza que el modelo atienda la cláusula correcta. Si queda en el medio, puede pasarla por alto."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Mide tus propios textos",
+   "text": "Corre tokens.py sobre un párrafo tuyo en español y sobre su traducción al inglés. Compara la proporción de tokens por palabra y fíjate en cómo se parten los nombres propios, las siglas y los códigos."
+  },
+  {
+   "title": "Rompe el presupuesto",
+   "text": "En presupuesto.py sube el historial hasta que el espacio libre quede negativo. Decide qué recortarías primero, historial, pasajes o la reserva de respuesta, y escribe por qué; deberías concluir que la reserva de respuesta es lo último que se toca."
+  },
+  {
+   "title": "Esconde la respuesta en el medio",
+   "text": "Con cualquier modelo abierto, arma un contexto con la cláusula del plazo de pago rodeada de muchos párrafos de relleno, primero al principio y luego en el medio. Haz la misma pregunta varias veces en cada caso y anota cuántas veces acierta."
   }
  ],
  "demoSteps": [

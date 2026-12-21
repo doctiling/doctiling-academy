@@ -69,8 +69,14 @@ function block(v, diagrams) {
       if (!d) return null;
       const byId = Object.fromEntries(d.nodes.map((n) => [n.id, n]));
       const edges = [...d.edges].sort((a, b) => (a.step ?? 99) - (b.step ?? 99));
+      const q = (t) => String(t).replace(/"/g, "'");
+      const ids = Object.fromEntries(d.nodes.map((n, i) => [n.id, `n${i}`]));
+      const shape = (n) => { const t = q(n.label) + (n.sub ? `<br/>${q(n.sub)}` : ""); return n.kind === "model" ? `("${t}")` : n.kind === "index" ? `[("${t}")]` : n.kind === "user" ? `(["${t}"])` : `["${t}"]`; };
+      const mermaid = ["flowchart LR",
+        ...d.nodes.map((n) => `  ${ids[n.id]}${shape(n)}`),
+        ...edges.map((e) => `  ${ids[e.from]} -->${e.label ? `|"${q(e.label)}"|` : ""} ${ids[e.to]}`)].join("\n");
       return {
-        type: "diagram", title: v.title ?? "", caption: v.caption ?? "",
+        type: "diagram", title: v.title ?? "", caption: v.caption ?? "", mermaid,
         nodes: d.nodes.map((n) => ({ label: n.label, sub: n.sub ?? "" })),
         links: edges.map((e) => ({ from: byId[e.from]?.label ?? e.from, to: byId[e.to]?.label ?? e.to, label: e.label ?? "" })),
       };
@@ -120,8 +126,14 @@ for (const l of academy.lessons) {
   // Prose written for reading (content/explicaciones/<id>.json, edited by hand from the same narration).
   const ex = path.join(root, "content/explicaciones", `${l.id}.json`);
   const prose = fs.existsSync(ex) ? read(ex) : { intro: [], sections: {} };
-  const article = sections.filter((s) => s.blocks.length || s.intro).map((s) => ({ ...s, text: prose.sections?.[s.title] ?? [] }));
-  const data = { id: l.id, tutorial: tut, demo, intro: prose.intro ?? [], article, demoSteps };
+  const article = sections.filter((s) => s.blocks.length || s.intro).map((s) => ({
+    ...s,
+    text: [...(prose.sections?.[s.title] ?? []), ...(prose.deepen?.[s.title] ?? [])],
+    blocks: [...s.blocks, ...(prose.diagrams?.[s.title] ?? []).map((m) => ({ type: "mermaid", title: m.title, caption: m.caption ?? "", code: m.mermaid }))],
+  }));
+  const img = path.join(root, "public/img/lecciones", `${l.id}.webp`);
+  const image = fs.existsSync(img) && prose.image ? { src: `/img/lecciones/${l.id}.webp`, alt: prose.image.alt } : null;
+  const data = { id: l.id, tutorial: tut, demo, intro: prose.intro ?? [], image, article, pitfalls: prose.pitfalls ?? [], practice: prose.practice ?? [], demoSteps };
   fs.writeFileSync(path.join(out, `${l.id}.json`), JSON.stringify(data, null, 1) + "\n");
   n++;
 }

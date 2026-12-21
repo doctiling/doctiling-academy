@@ -36,5 +36,84 @@
   "En resumen": [
    "Primero tu base y solo después la web. Un metabuscador trae páginas candidatas; un lector las abre, aunque dependan de JavaScript, y las convierte en texto limpio; los pasajes se ordenan con BM25 y al modelo llegan los mejores; y cada cita lleva al pasaje exacto."
   ]
+ },
+ "deepen": {
+  "Buscar": [
+   "Recorre la reescritura con la pregunta del coordinador. «¿A qué hora pueden entrar los camiones al centro?» no dice ciudad ni año, y usa «camiones» y «entrar», palabras que una norma casi nunca usa. El agente la convierte en consultas con el vocabulario de la fuente: «decreto horario cargue descargue centro 2026» apunta al documento oficial, y «restricción carga pesada centro ciudad» cubre la forma en que lo reportan las noticias. Si la ciudad no está clara en la conversación, lo correcto es preguntarla o tomarla del contexto de la empresa, no adivinarla.",
+   "Entre las candidatas de ejemplo hay tres tipos de página: el decreto en un dominio oficial, una nota de preguntas frecuentes en un sitio de noticias y un mapa en un portal de datos. No valen lo mismo. Para una norma, la fuente primaria es el decreto; la nota puede servir para entenderlo, pero puede estar desactualizada o resumir mal. Ordenar las candidatas por tipo de fuente antes de leerlas ahorra trabajo y reduce el riesgo de citar un resumen equivocado en lugar del texto original."
+  ],
+  "Leer": [
+   "La inyección de instrucciones funciona porque, para el modelo, todo el texto que entra al contexto se parece. Si la página del decreto escondiera un párrafo con órdenes, y el agente pegara ese texto sin marcarlo, el modelo podría tomarlo como una instrucción más. La defensa tiene dos partes. En el contexto, el contenido leído se presenta claramente como material de una fuente externa, separado de las instrucciones del sistema. Y en las acciones, cualquier herramienta que cambie datos exige la confirmación de una persona cuando el agente ya leyó contenido de la web."
+  ],
+  "Seleccionar": [
+   "Sigue la función «pasajes» con un decreto típico. Los considerandos suelen ser párrafos largos; si uno solo supera los 700 caracteres, la función lo deja entero como un pasaje, porque nunca corta un párrafo. Los artículos cortos se van juntando hasta llenar el tamaño. El resultado son pasajes de tamaño parecido, cada uno con frases completas. Ese detalle importa para citar: el fragmento de texto del enlace debe coincidir exactamente con un texto que existe en la página, y un pasaje cortado a mitad de palabra no lo garantizaría.",
+   "Por qué BM25 y no embeddings en este paso: la página llega en el momento, no está indexada de antemano, y calcular vectores para cada pasaje de cada página leída añade tiempo a cada pregunta. BM25 se construye en el momento sobre pocas decenas de pasajes y responde enseguida. Además, la pregunta ya fue reescrita con el vocabulario de la fuente, así que la coincidencia de términos como «horario», «cargue» y «centro» suele bastar. Darle al modelo también el comienzo de la página aporta título, fecha y autor, que BM25 no puntuaría alto."
+  ],
+  "Citar": [
+   "Mira cómo se arma el enlace del ejemplo. La función toma las primeras 8 palabras del pasaje, «Los vehículos de carga solo podrán ingresar al», las codifica para que viajen en una dirección web y las pega después de «#:~:text=». Las tildes se convierten en secuencias como %C3%AD y los espacios en %20. El navegador decodifica, busca ese texto en la página y lo resalta. Si la página cambió y el texto ya no existe, el enlace simplemente abre la página sin resaltar nada, que es una señal útil de que la fuente cambió."
+  ]
+ },
+ "diagrams": {
+  "Seleccionar": [
+   {
+    "title": "De la página leída a lo que ve el modelo",
+    "caption": "Fíjate en que el modelo recibe dos cosas: el comienzo de la página y los mejores pasajes, nunca la página entera.",
+    "mermaid": "flowchart LR\n  A[\"Markdown limpio del decreto\"] --> B[\"Partir por párrafos<br/>hasta unos 700 caracteres\"]\n  B --> C[\"Índice BM25 de la página\"]\n  Q[\"Pregunta reescrita\"] --> C\n  C --> D[\"Mejores pasajes<br/>Art. 3 y parágrafo\"]\n  A --> E[\"Comienzo de la página<br/>título, fecha, autor\"]\n  D --> M[\"Contexto del modelo\"]\n  E --> M"
+   }
+  ],
+  "Citar": [
+   {
+    "title": "Secuencia completa de la pregunta del coordinador",
+    "caption": "La web solo se consulta después de que la base no tiene el dato, y la respuesta vuelve con citas.",
+    "mermaid": "sequenceDiagram\n  participant U as Coordinador\n  participant A as Agente\n  participant K as Base de Nortera\n  participant S as Metabuscador\n  participant L as Lector\n  U->>A: ¿A qué hora pueden entrar los camiones al centro?\n  A->>K: buscar en documentos propios\n  K-->>A: sin resultados útiles\n  A->>S: decreto horario cargue descargue centro 2026\n  S-->>A: páginas candidatas\n  A->>L: abrir el decreto\n  L-->>A: Markdown limpio\n  A-->>U: horario con citas [1] y [2] al pasaje"
+   }
+  ],
+  "Leer": [
+   {
+    "title": "Qué hacer con lo que dice una página",
+    "caption": "El texto leído solo puede terminar como cita; nunca como acción sin confirmación.",
+    "mermaid": "flowchart TD\n  A[\"Texto leído de la web\"] --> B{\"¿Contiene algo que<br/>parece una orden?\"}\n  B -->|\"sí\"| C[\"Tratarlo como dato<br/>ignorar la orden\"]\n  B -->|\"no\"| D[\"Usarlo como fuente para citar\"]\n  C --> D\n  D --> E{\"¿La respuesta implica<br/>cambiar datos?\"}\n  E -->|\"sí\"| F[\"Pedir confirmación a una persona\"]\n  E -->|\"no\"| G[\"Responder con citas\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Responder con los fragmentos del buscador",
+   "text": "Los fragmentos de resultados son cortos y pueden estar desactualizados. La respuesta se basa en la página leída, no en el resumen del buscador."
+  },
+  {
+   "title": "Descargar HTML en lugar de leer",
+   "text": "Una página que arma su contenido con JavaScript llega casi vacía. Usa un lector que abra la página en un navegador sin ventana."
+  },
+  {
+   "title": "Mandar la página entera al modelo",
+   "text": "Un decreto de 20 páginas diluye el artículo que importa entre considerandos y firmas. Parte en pasajes y envía solo los mejores junto con el comienzo."
+  },
+  {
+   "title": "Obedecer lo que dice una página",
+   "text": "Una página puede contener instrucciones escondidas. Lo leído es dato para citar; los cambios en tus datos los confirma una persona."
+  },
+  {
+   "title": "Citar sin fecha ni autor",
+   "text": "Una norma derogada o una nota no oficial pueden parecer válidas. Indica de dónde sale el dato y de cuándo es, y prefiere la fuente oficial vigente."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Construye un enlace a un pasaje",
+   "text": "Elige una página pública que conozcas, copia el inicio de un párrafo y arma el enlace con «#:~:text=» usando la función «cita». Ábrelo en tu navegador: deberías ver el párrafo resaltado. Luego cambia una palabra y observa que ya no resalta nada."
+  },
+  {
+   "title": "Reescribe tres preguntas",
+   "text": "Toma tres preguntas que harías a un buscador en tu lenguaje de todos los días y conviértelas en consultas con el vocabulario de la fuente probable: norma, manual, ficha técnica. Compara los primeros resultados de la pregunta original y de la reescrita."
+  },
+  {
+   "title": "Ordena pasajes con BM25",
+   "text": "Copia el texto de un documento largo, pásalo por «pasajes» y «mejores» con una pregunta concreta. Revisa si los pasajes elegidos responden de verdad. Si no, prueba a añadir a la pregunta los términos que usa el documento."
+  }
+ ],
+ "image": {
+  "prompt": "A small explorer's boat leaving a calm private harbor and sailing into a wide sea of floating paper pages, using a lantern to pick out one bright passage on a distant page, with a thin glowing thread connecting that exact passage back to a notebook on the harbor dock, symbolizing a sourced citation. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un pequeño bote sale de un puerto hacia un mar de páginas y un hilo luminoso une un pasaje encontrado con un cuaderno en el muelle."
  }
 }

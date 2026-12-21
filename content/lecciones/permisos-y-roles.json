@@ -508,6 +508,10 @@
   "Un asistente con acceso a todo responde a cualquiera con todo, y además con una cita impecable. En un asistente con inteligencia artificial, lograr que cada persona vea solo lo que le toca exige decidir con cuidado dónde y cómo se aplica el permiso.",
   "En esta lección ves en qué punto de un RAG se aplica el permiso, cómo se escribe en SQL y cómo organizar roles y espacios."
  ],
+ "image": {
+  "src": "/img/lecciones/permisos-y-roles.webp",
+  "alt": "Un archivo con salas separadas por puertas de vidrio donde una llave ilumina solo la sala permitida y las demás quedan en penumbra."
+ },
  "article": [
   {
    "title": "El problema",
@@ -558,6 +562,7 @@
      "type": "diagram",
      "title": "El permiso va antes del modelo",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0([\"Ana, de bodega<br/>«¿cuál es el salario del gerente?»\"])\n  n1[(\"Recuperar pasajes<br/>solo bases donde Ana tiene acceso\")]\n  n2(\"Modelo<br/>solo ve lo permitido\")\n  n3[\"Respuesta<br/>con cita\"]\n  n4[\"Base RR. HH.<br/>nómina: Ana no tiene acceso\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3\n  n4 -->|\"nunca entra\"| n1",
      "nodes": [
       {
        "label": "Ana, de bodega",
@@ -607,7 +612,8 @@
    "text": [
     "Esta es la idea central de la lección. En un RAG hay dos momentos donde podrías aplicar el permiso: al buscar los pasajes o al mostrar la respuesta, y solo uno de los dos funciona.",
     "Si filtras al final, el pasaje de la nómina ya llegó al modelo y el modelo ya lo usó para escribir; aunque borres la cita, el número puede quedar en el texto, resumido o parafraseado. Si filtras al recuperar, el pasaje prohibido nunca entra al contexto, y el modelo no puede filtrar lo que nunca vio.",
-    "En el recorrido correcto, Ana pregunta y la recuperación solo busca en las bases donde Ana tiene acceso. El modelo recibe solo esos pasajes y responde con su cita. La base de recursos humanos ni siquiera se consulta, así que la respuesta honesta es: no tengo esa información."
+    "En el recorrido correcto, Ana pregunta y la recuperación solo busca en las bases donde Ana tiene acceso. El modelo recibe solo esos pasajes y responde con su cita. La base de recursos humanos ni siquiera se consulta, así que la respuesta honesta es: no tengo esa información.",
+    "Imagina el filtro al final con el caso de Ana. La búsqueda trae 5 pasajes, entre ellos el de la nómina, y el modelo escribe: «El salario del gerente es confidencial, pero los turnos de bodega…». Luego un paso posterior quita la cita a la base de recursos humanos. El texto ya menciona el tema y, si el pasaje traía la cifra, el modelo pudo haberla resumido con otras palabras. Detectar todas las formas en que un dato puede reaparecer en una frase es un problema sin fin. Filtrar al recuperar lo convierte en un problema resuelto: lo que no se recupera no se puede contar."
    ]
   },
   {
@@ -661,13 +667,21 @@
       }
      ],
      "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "La misma pregunta, dos recorridos",
+     "caption": "La sesión decide el usuario y la consulta devuelve pasajes distintos.",
+     "code": "sequenceDiagram\nparticipant A as Ana\nparticipant S as Servidor\nparticipant B as Base de pasajes\nparticipant M as Modelo\nA->>S: pregunta por el salario del gerente\nS->>S: toma usuario ana de la sesión\nS->>B: MATCH salario con JOIN a acceso de ana\nB-->>S: solo turnos de bodega y hora extra\nS->>M: pregunta más pasajes permitidos\nM-->>A: no tengo esa información, cita turnos"
     }
    ],
    "text": [
     "El error más común con la búsqueda vectorial es traer los diez pasajes más parecidos y luego descartar los que el usuario no puede ver. Así a veces te quedas con cero resultados, y el filtro queda en un paso que alguien puede olvidar. El permiso va dentro de la misma consulta.",
     "El ejemplo usa SQLite y búsqueda por palabras. Hay una tabla de pasajes con la base a la que pertenece cada uno y una tabla de acceso que dice qué usuario puede ver qué base y con qué rol: Ana tiene acceso de lectura a operaciones y Marta, de recursos humanos, administra la base de recursos humanos. El truco está en el JOIN con la tabla de acceso y en la condición del usuario, dentro de la misma consulta que busca y ordena con BM25. Así el permiso no es un paso aparte, sino parte de lo que significa buscar.",
     "El resultado es que la misma pregunta, «salario», da respuestas distintas según quién pregunta: Ana solo encuentra los turnos de bodega y las horas extra, y Marta encuentra el pasaje de la nómina. El usuario debe salir de la sesión autenticada, nunca de un valor que escriba el modelo.",
-    "Lo mismo vale para la búsqueda por significado. Si usas un índice vectorial, pásale el filtro de bases permitidas dentro de la búsqueda, para que los vecinos más cercanos salgan solo de ahí. Y en una búsqueda híbrida, el filtro se aplica en las dos ramas, la léxica y la vectorial, antes de fusionar: una sola rama sin filtro basta para que el pasaje prohibido vuelva a colarse."
+    "Lo mismo vale para la búsqueda por significado. Si usas un índice vectorial, pásale el filtro de bases permitidas dentro de la búsqueda, para que los vecinos más cercanos salgan solo de ahí. Y en una búsqueda híbrida, el filtro se aplica en las dos ramas, la léxica y la vectorial, antes de fusionar: una sola rama sin filtro basta para que el pasaje prohibido vuelva a colarse.",
+    "Sigue la consulta para Ana. El MATCH encuentra los dos pasajes que contienen «salario», uno de rrhh y otro de operaciones. El JOIN une cada pasaje con las filas de acceso de su base, y la condición del usuario deja solo las filas donde aparece ana. Como Ana solo tiene acceso a operaciones, el pasaje de la nómina se queda sin pareja y desaparece antes del ORDER BY. BM25 ordena lo que queda y el LIMIT corta en 5. Con Marta ocurre lo contrario: solo tiene acceso a rrhh, así que ve la nómina y no los turnos.",
+    "El detalle de que el usuario venga de la sesión es decisivo. Si la herramienta de búsqueda aceptara el usuario como un parámetro que el modelo rellena, bastaría con que el modelo escribiera marta, por error o porque un texto lo convenció, para que Ana viera la nómina. El valor de :usuario lo pone el servidor a partir de la sesión autenticada, y el modelo ni siquiera tiene forma de cambiarlo."
    ]
   },
   {
@@ -730,12 +744,19 @@
       }
      ],
      "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "¿Qué rol le doy?",
+     "caption": "Empieza por el rol más bajo y sube solo si el trabajo lo exige.",
+     "code": "flowchart TD\nA[\"Persona nueva en la base\"] --> B{\"¿Solo necesita consultar?\"}\nB -->|\"sí\"| L[\"Lector\"]\nB -->|\"no\"| C{\"¿Necesita editar contenido?\"}\nC -->|\"solo eso\"| K[\"Colaborador\"]\nC -->|\"también gestionar accesos\"| D{\"¿Responde por la base?\"}\nD -->|\"no\"| AD[\"Administrador\"]\nD -->|\"sí\"| P[\"Propietario\"]"
     }
    ],
    "text": [
     "No basta con ver o no ver. Leer, editar y administrar son permisos distintos, y mezclarlos es como darle a todo el equipo la llave maestra. La regla práctica es dar a cada persona el rol más bajo que le permita hacer su trabajo y subirlo solo cuando haga falta, no por si acaso.",
     "Un esquema típico tiene cuatro niveles. El lector consulta y pregunta. El colaborador además edita el contenido. El administrador gestiona quién entra y con qué rol. Y el propietario responde por la base. Por encima de todo conviene que haya una persona responsable de la gobernanza, que define las reglas de seguridad y revisa los accesos cada cierto tiempo.",
-    "Para los agentes hay una regla clave: el agente trabaja con los permisos de quien le pregunta, nunca con una cuenta de servicio que lo ve todo. Si Ana es lectora, el agente que le responde tampoco puede editar. De lo contrario, cualquiera usaría al agente como atajo para hacer lo que su rol no le permite."
+    "Para los agentes hay una regla clave: el agente trabaja con los permisos de quien le pregunta, nunca con una cuenta de servicio que lo ve todo. Si Ana es lectora, el agente que le responde tampoco puede editar. De lo contrario, cualquiera usaría al agente como atajo para hacer lo que su rol no le permite.",
+    "Un caso que suele pasarse por alto son las integraciones. Si Marta conecta una herramienta externa a la base de recursos humanos para preparar un informe, esa conexión no debería heredar todo lo que Marta puede hacer: necesita leer esa base y nada más. Un token acotado a una base y a un alcance, que se pueda revocar sin tocar la cuenta de Marta, limita el daño si el token se filtra. Es el mismo principio del rol más bajo posible, aplicado a programas en lugar de personas."
    ]
   },
   {
@@ -788,12 +809,19 @@
       }
      ],
      "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "El ciclo de vida de un acceso",
+     "caption": "El acceso cambia con la persona y se revisa cada cierto tiempo.",
+     "code": "flowchart LR\nA[\"Ingreso<br/>rol más bajo útil\"] --> B[\"Trabajo diario\"]\nB --> C{\"¿Cambia de área?\"}\nC -->|\"sí\"| D[\"Ajustar bases y roles\"]\nD --> B\nB --> E[\"Revisión periódica\"]\nE -->|\"ya no hace falta\"| F[\"Quitar acceso\"]\nB --> G[\"Salida de la empresa\"]\nG --> H[\"Cerrar accesos y tokens el mismo día\"]"
     }
    ],
    "text": [
     "La forma más simple y más segura de separar información es no mezclarla: bases distintas por cliente, por equipo o por caso. Un espacio separado es más fácil de entender, de auditar y de cerrar que un filtro fino dentro de un índice gigante.",
     "En Nortera queda así: una base de operaciones para todo el equipo de bodega, una de recursos humanos solo para su equipo y una por cada cliente grande, como Andina Retail, solo para quienes llevan esa cuenta. Cada base tiene sus miembros y sus roles, de modo que un error de etiquetado en un documento no expone a toda la empresa, solo a su espacio.",
-    "Los permisos no se configuran una vez y se olvidan. Cuando alguien cambia de área, su acceso cambia con él. Cuando alguien sale de la empresa, sus accesos se cierran ese mismo día, incluidos los tokens de las integraciones que creó. Y cada cierto tiempo, el responsable de la gobernanza revisa quién tiene acceso a qué y quita lo que ya no hace falta."
+    "Los permisos no se configuran una vez y se olvidan. Cuando alguien cambia de área, su acceso cambia con él. Cuando alguien sale de la empresa, sus accesos se cierran ese mismo día, incluidos los tokens de las integraciones que creó. Y cada cierto tiempo, el responsable de la gobernanza revisa quién tiene acceso a qué y quita lo que ya no hace falta.",
+    "Separar en espacios tiene una ventaja que se nota cuando algo sale mal. Si alguien sube por error una evaluación de desempeño etiquetada como manual de bodega, en un índice único esa evaluación quedaría al alcance de todo el que busque. Con espacios, el documento solo existe en la base donde se subió, y el error afecta a sus miembros, no a toda la empresa. Además, cerrar la cuenta de Andina Retail cuando termina el contrato es tan simple como archivar su base, sin buscar documentos sueltos con etiquetas."
    ]
   },
   {
@@ -814,6 +842,42 @@
    "text": [
     "El permiso se aplica al recuperar, dentro de la misma consulta y con el usuario de la sesión. Los roles separan leer, editar y administrar, con alguien responsable de la gobernanza. El agente nunca tiene más permisos que la persona, y los espacios separan por cliente, equipo o caso."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Filtrar después de buscar",
+   "text": "Traer los diez pasajes más parecidos y descartar luego los prohibidos. A veces quedan cero resultados y, si alguien olvida el paso, el pasaje vuelve a entrar."
+  },
+  {
+   "title": "Usuario elegido por el modelo",
+   "text": "Dejar que la herramienta reciba el usuario como parámetro que rellena el modelo. El usuario sale siempre de la sesión autenticada."
+  },
+  {
+   "title": "Una rama sin filtro",
+   "text": "En la búsqueda híbrida, filtrar solo la rama léxica o solo la vectorial. Basta una rama abierta para que la nómina se cuele en la fusión."
+  },
+  {
+   "title": "Agente con cuenta de servicio",
+   "text": "Darle al agente una cuenta que lo ve todo lo convierte en un atajo para saltarse el rol de cada persona."
+  },
+  {
+   "title": "Accesos que nunca se revisan",
+   "text": "Configurar permisos una vez y olvidarlos. Cambios de área y salidas dejan accesos y tokens abiertos que nadie recuerda."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Reproduce el ejemplo",
+   "text": "Ejecuta «permisos.sql» en SQLite y lanza la consulta con :usuario igual a ana y luego a marta. Después agrega una fila de acceso para que Ana sea lectora también en rrhh y repite: ahora debería ver los dos pasajes, lo que muestra que todo depende de la tabla de acceso."
+  },
+  {
+   "title": "Simula el filtro tardío",
+   "text": "Escribe una segunda consulta sin el JOIN, que traiga los pasajes con «salario» y luego, en Python, quite los de bases no permitidas. Cambia el LIMIT a 1 y observa qué pasa con Ana: puede quedarse sin resultado aunque exista un pasaje permitido."
+  },
+  {
+   "title": "Diseña los espacios de tu equipo",
+   "text": "Haz una tabla como la de Nortera para tu propio trabajo: qué bases tendrías, quién entra a cada una y con qué rol. Marca qué base te costaría más cerrar si alguien sale, y piensa si conviene partirla."
   }
  ],
  "demoSteps": [

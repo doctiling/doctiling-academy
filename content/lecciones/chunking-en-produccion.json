@@ -632,6 +632,10 @@
   "Un RAG parte los documentos en bloques antes de indexarlos, y la forma de partirlos decide buena parte de la calidad de sus respuestas. Cortar sin criterio produce bloques sin título, tablas sin encabezado y frases partidas por la mitad.",
   "En esta lección aprendes a llevar el chunking a producción: cortar siguiendo la estructura del documento, controlar el tamaño con un mínimo, un máximo y algo de solapamiento, conservar el contexto con migas de pan y mantener las tablas legibles. Al final construyes un chunker estructural en Python."
  ],
+ "image": {
+  "src": "/img/lecciones/chunking-en-produccion.webp",
+  "alt": "Un documento largo separado por sus pliegues en tarjetas con pestaña y una tabla dividida en tiras que conservan su encabezado."
+ },
  "article": [
   {
    "title": "El problema",
@@ -674,11 +678,19 @@
       }
      ],
      "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "El mismo contrato, dos formas de partir",
+     "caption": "Compara las salidas: solo el corte estructural deja el plazo junto a su título.",
+     "code": "flowchart LR\n  C[\"Contrato marco de transporte\"] --> F[\"Corte cada 500 caracteres\"]\n  C --> S[\"Corte por estructura\"]\n  F --> F1[\"Bloque: fin de tarifas + «3. Garantía»\"]\n  F --> F2[\"Bloque: «Plazo: 30 días.» sin título\"]\n  S --> S1[\"Bloque: 2. Tarifas, tabla entera\"]\n  S --> S2[\"Bloque: 3. Garantía + Plazo: 30 días.\"]"
     }
    ],
    "text": [
     "La forma más fácil de partir un documento es cortarlo cada cierta cantidad de caracteres, por ejemplo cada 500. Es una línea de código y, en producción, la causa de muchas respuestas malas.",
-    "En el contrato de Nortera se ve con claridad. El corte fijo cae en medio de la sección de garantía, así que «plazo 30 días» queda en un bloque sin título. La tabla de tarifas se parte en dos, y la segunda mitad pierde el encabezado: son números sin columnas. Y una frase queda partida entre dos bloques, sin sentido en ninguno."
+    "En el contrato de Nortera se ve con claridad. El corte fijo cae en medio de la sección de garantía, así que «plazo 30 días» queda en un bloque sin título. La tabla de tarifas se parte en dos, y la segunda mitad pierde el encabezado: son números sin columnas. Y una frase queda partida entre dos bloques, sin sentido en ninguno.",
+    "Imagina el contrato marco cortado cada 500 caracteres. El título «3. Garantía» cae al final de un bloque que trata sobre todo de la sección 2, y «Plazo: 30 días.» abre el bloque siguiente. Ahora pregunta por la garantía: la búsqueda léxica encuentra «garantía» en el primer bloque, que habla de otra cosa, y la vectorial ve en el segundo un plazo sin tema. Ninguno de los dos bloques contiene a la vez la pregunta y la respuesta. El problema no está en el buscador ni en el modelo: está en cómo se partió el texto.",
+    "El corte fijo además es frágil ante los cambios. Si alguien agrega una línea al comienzo del contrato, todos los cortes se desplazan y cada bloque cambia de contenido, aunque el resto del documento sea idéntico. Con cortes estructurales, agregar un párrafo en la sección 1 solo cambia los bloques de esa sección. Eso importa cuando se reindexa: menos bloques nuevos significa menos embeddings que recalcular y resultados más estables entre versiones del documento."
    ]
   },
   {
@@ -690,6 +702,7 @@
      "type": "diagram",
      "title": "Etapa 2: empaquetar en bloques",
      "caption": "Un bloque nunca mezcla dos secciones.",
+     "mermaid": "flowchart LR\n  n0[\"Contrato marco<br/>títulos, párrafos, tabla de tarifas\"]\n  n1[\"Leer la estructura<br/>títulos, párrafos, tablas, código\"]\n  n2[\"Elementos<br/>cada uno con su miga de pan\"]\n  n3[\"Empaquetar<br/>tamaño objetivo, máximo, solape\"]\n  n4[(\"Bloques<br/>miga + texto → embedding e índice\")]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3\n  n3 --> n4",
      "nodes": [
       {
        "label": "Contrato marco",
@@ -770,7 +783,8 @@
    "text": [
     "La idea del chunking estructural es simple. Un documento ya trae sus propios límites: títulos, párrafos, tablas y bloques de código. En vez de cortar cada cierta cantidad de caracteres, se corta en esos límites naturales.",
     "El proceso tiene dos etapas. Primero se lee la estructura del documento y se convierte en una lista de elementos: un título, un párrafo, una tabla. Cada elemento recuerda bajo qué títulos está. Luego esos elementos se empaquetan en bloques: varios párrafos cortos de la misma sección se juntan hasta un tamaño objetivo, y un cambio de sección siempre cierra el bloque. Cada bloque final se convierte en un embedding y entra al índice.",
-    "Cada tipo de elemento tiene su regla. Los párrafos se pueden juntar. Una lista va entera, con la frase que la introduce. El código no se parte en medio de una función. Y las tablas tienen su propia regla. Ninguna de estas reglas habla de caracteres: todas hablan de la forma del documento. Para aplicarlas necesitas un lector que entienda el formato, sea Markdown, Word o un PDF ya convertido."
+    "Cada tipo de elemento tiene su regla. Los párrafos se pueden juntar. Una lista va entera, con la frase que la introduce. El código no se parte en medio de una función. Y las tablas tienen su propia regla. Ninguna de estas reglas habla de caracteres: todas hablan de la forma del documento. Para aplicarlas necesitas un lector que entienda el formato, sea Markdown, Word o un PDF ya convertido.",
+    "La lista de elementos es la pieza intermedia que hace todo manejable. Del contrato, el lector produce algo como: título «1. Objeto», párrafo, párrafo, título «2. Tarifas», tabla, título «3. Garantía», párrafo, párrafo. Cada elemento sabe su tipo y su ruta de títulos. La segunda etapa ya no mira el documento original, sino esta lista, y aplica reglas simples: junta párrafos vecinos de la misma ruta, deja la tabla como una unidad y cierra el bloque cuando la ruta cambia. Separar leer de empaquetar permite cambiar el formato de entrada sin tocar las reglas."
    ]
   },
   {
@@ -818,11 +832,19 @@
       }
      ],
      "note": "El tamaño y el solape no se adivinan: se miden con preguntas reales."
+    },
+    {
+     "type": "mermaid",
+     "title": "Cómo decide el empaquetador",
+     "caption": "Recorre el árbol por cada elemento: el cambio de sección y el máximo son los únicos que cierran un bloque.",
+     "code": "flowchart TD\n  A[\"Siguiente elemento con su miga\"] --> B{\"¿Cambió la sección?\"}\n  B -->|\"sí\"| C[\"Cerrar bloque<br/>sin solapamiento\"]\n  B -->|\"no\"| D{\"¿Supera el máximo<br/>al añadirlo?\"}\n  D -->|\"sí\"| E[\"Cerrar bloque<br/>arrastrar el último párrafo\"]\n  D -->|\"no\"| F[\"Añadir al bloque actual\"]\n  C --> F\n  E --> F"
     }
    ],
    "text": [
     "Respetar la estructura no basta, porque una sección puede tener una línea o veinte páginas. Por eso se define un tamaño objetivo, con un mínimo y un máximo. Los dos extremos fallan. Un bloque demasiado pequeño, como una línea suelta, no tiene contexto y su embedding dice poco. Uno demasiado grande mezcla muchas ideas: su embedding se vuelve un promedio difuso y, además, gasta contexto del modelo con texto que no hacía falta.",
-    "El solapamiento resuelve otro problema. Cuando una sección larga se tiene que partir, una idea puede quedar justo en la frontera. Si el bloque siguiente repite el último párrafo del anterior, esa idea queda completa en al menos uno de los dos. Basta con un poco: mucho solapamiento solo duplica texto en el índice."
+    "El solapamiento resuelve otro problema. Cuando una sección larga se tiene que partir, una idea puede quedar justo en la frontera. Si el bloque siguiente repite el último párrafo del anterior, esa idea queda completa en al menos uno de los dos. Basta con un poco: mucho solapamiento solo duplica texto en el índice.",
+    "Sigue el solapamiento en la demo. La sección «1. Objeto» tiene dos párrafos y, con el máximo de 90 caracteres, no caben juntos. El primer bloque lleva el primer párrafo. Al cerrarlo, como la sección es la misma, el segundo bloque arranca repitiendo ese párrafo y agrega el siguiente. Si una pregunta depende de las dos frases, por ejemplo qué transporta Nortera y dónde se pactan las condiciones, el segundo bloque la responde entero. La garantía, en cambio, empieza limpia: cambió la sección y no hay nada que solapar.",
+    "Para decidir el tamaño, piensa en la forma de las preguntas. Si la gente pregunta por datos puntuales, como un plazo o una tarifa, bloques más cortos dan embeddings más precisos para esa idea. Si pregunta por explicaciones, como cómo funciona el proceso de reclamo, bloques más largos mantienen juntos los pasos. Como casi siempre hay de ambos tipos, el tamaño se elige midiendo con preguntas reales de los dos tipos, no con una regla general."
    ]
   },
   {
@@ -871,12 +893,20 @@
       "| …        | …           | …             |"
      ],
      "caption": "Tabla ficticia de 2.000 rutas: 40 partes de 50 filas."
+    },
+    {
+     "type": "mermaid",
+     "title": "Una tabla de 2.000 filas convertida en bloques",
+     "caption": "Cada parte repite encabezado y miga, así que se entiende leída sola.",
+     "code": "flowchart LR\n  T[\"Tabla de tarifas<br/>2.000 rutas\"] --> H[\"Separar encabezado<br/>y separador\"]\n  H --> P[\"Grupos de 50 filas\"]\n  P --> B1[\"Parte 1 de 40<br/>miga + encabezado + 50 filas\"]\n  P --> B2[\"Parte 20 de 40<br/>miga + encabezado + 50 filas\"]\n  P --> B3[\"Parte 40 de 40<br/>miga + encabezado + 50 filas\"]"
     }
    ],
    "text": [
     "Dos reglas marcan la diferencia en producción. La primera son las migas de pan: cada bloque lleva delante la ruta de títulos donde vive. Sin miga, el bloque es una línea ambigua. Con miga, el texto que se convierte en embedding empieza por «Contrato marco de transporte › 3. Garantía». Ahora la pregunta por la garantía encuentra este bloque, y el modelo sabe exactamente de qué plazo se trata.",
     "La segunda regla es que las tablas van enteras, porque una fila sin su encabezado es una lista de números sin significado. Pero la tabla de tarifas de Nortera tiene 2.000 filas, una por ruta, y no cabe en un bloque. La solución es dividirla por filas y repetir el encabezado en cada parte.",
-    "El resultado son 40 partes de 50 filas, y cada una empieza con origen, destino y tarifa por kilo. Cualquiera de ellas, leída sola, se entiende. Si además lleva su miga, la parte 20 sigue diciendo que pertenece a la tabla de tarifas del contrato marco."
+    "El resultado son 40 partes de 50 filas, y cada una empieza con origen, destino y tarifa por kilo. Cualquiera de ellas, leída sola, se entiende. Si además lleva su miga, la parte 20 sigue diciendo que pertenece a la tabla de tarifas del contrato marco.",
+    "Haz la cuenta de la tabla de tarifas. Tiene 2.000 filas de datos más el encabezado y la línea separadora. «partir_tabla» toma esas dos primeras líneas como encabezado y recorre las filas de 50 en 50, así que produce 2.000 entre 50, es decir 40 partes. Cada parte tiene 52 líneas: las 2 del encabezado y 50 filas. Si alguien pregunta la tarifa por kilo de Bogotá a Pasto, la parte que contiene esa fila llega al modelo con las columnas origen, destino y tarifa a la vista, y la miga dice que es la tabla de tarifas del contrato marco.",
+    "La miga entra en dos lugares, y conviene que entre en ambos. En el embedding, porque así el vector del bloque de la garantía incluye la idea de garantía aunque el párrafo no la mencione. En el índice de palabras, porque una búsqueda léxica por «garantía» también debe encontrar ese bloque. Lo que no conviene es repetir la miga muchas veces dentro del texto: basta con una línea al comienzo. Si la ruta es muy larga, se pueden conservar solo los últimos niveles, que suelen ser los que dan el sentido."
    ]
   },
   {
@@ -1025,6 +1055,42 @@
    "text": [
     "Corta en los límites naturales del documento, no cada cierta cantidad de caracteres. Usa un tamaño objetivo con mínimo y máximo, y un poco de solapamiento. Pon la miga de pan delante de cada bloque y nunca dejes una tabla sin su encabezado."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Cortar cada N caracteres",
+   "text": "Es una línea de código y deja bloques huérfanos, frases partidas y tablas sin encabezado. Corta en los límites que el documento ya trae."
+  },
+  {
+   "title": "Solapar entre secciones",
+   "text": "Arrastrar el último párrafo de la garantía al bloque de otra sección mezcla temas. El solapamiento solo se aplica dentro de la misma sección."
+  },
+  {
+   "title": "Demasiado solapamiento",
+   "text": "Repetir la mitad de cada bloque duplica texto en el índice y llena el contexto del modelo con lo mismo. Basta un párrafo o unas frases."
+  },
+  {
+   "title": "Medir el máximo en caracteres en producción",
+   "text": "El modelo de embeddings tiene un límite en tokens, no en caracteres. Mide el tamaño con su tokenizador para no truncar bloques sin darte cuenta."
+  },
+  {
+   "title": "Cambiar el chunker sin reindexar ni medir",
+   "text": "Las nuevas reglas no afectan lo ya indexado, y un cambio pequeño mueve todos los resultados. Reindexa y repite la evaluación después de cada cambio."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Añade el mínimo",
+   "text": "Modifica «empaquetar» para que un bloque con menos de, por ejemplo, 40 caracteres se una al siguiente de la misma sección. Pruébalo con un párrafo de una sola línea. Deberías ver que ya no queda un bloque suelto con una frase corta."
+  },
+  {
+   "title": "Prueba la miga con títulos que saltan",
+   "text": "Escribe un Markdown con un título de nivel 1, uno de nivel 3 y luego uno de nivel 2, y pásalo por «elementos». Observa cómo se recorta la miga en cada salto y comprueba si la ruta resultante describe bien dónde está cada párrafo."
+  },
+  {
+   "title": "Parte una tabla pequeña",
+   "text": "Crea una tabla Markdown de 7 filas y ejecuta «partir_tabla» con max_filas = 3. Deberías obtener 3 partes, todas con el encabezado y el separador, y la última con una sola fila."
   }
  ],
  "demoSteps": [

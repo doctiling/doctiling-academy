@@ -32,5 +32,84 @@
   "En resumen": [
    "La similitud coseno mide el ángulo entre dos vectores: 1 es la misma dirección y 0 es sin relación. Con vectores normalizados, es un simple producto punto. Top-k toma los mejores, el umbral descarta lo que se parece poco, y un índice vectorial encuentra los vecinos cercanos sin comparar contra toda la base."
   ]
+ },
+ "deepen": {
+  "Similitud coseno": [
+   "Haz la cuenta del ejemplo de juguete a mano. El producto punto de vacaciones (0,9; 0,1; 0,2) y días libres (0,8; 0,2; 0,3) es 0,72 + 0,02 + 0,06 = 0,80. El largo de vacaciones es la raíz de 0,86, cerca de 0,927, y el de días libres, la raíz de 0,77, cerca de 0,877. Al dividir 0,80 entre su producto, cerca de 0,814, sale 0,98. Con factura (0,1; 0,9; 0,1), el producto punto baja a 0,20 y el resultado a 0,24. La fórmula premia que los valores grandes estén en las mismas posiciones."
+  ],
+  "Top-k y umbral": [
+   "Calibrar el umbral es un ejercicio concreto. Reúne preguntas reales cuya respuesta conoces, e incluye algunas que tu base no puede responder, como la del almuerzo en el casino. Para cada una, anota el puntaje del bloque correcto y, en las que no tienen respuesta, el del mejor bloque que aparezca. El umbral útil cae entre esos dos grupos. Si lo subes demasiado, empiezas a perder respuestas buenas; si lo bajas, vuelven los pasajes que solo se parecen de lejos.",
+   "Elegir k es otra decisión. Un k muy pequeño deja fuera respuestas que necesitan dos pasajes, como la regla de pedir vacaciones con 15 días de anticipación más la excepción de las vacaciones colectivas de diciembre. Un k grande llena el contexto de ruido. El umbral suaviza la elección: con k = 3 y umbral, una pregunta clara puede recibir 3 pasajes y una pregunta sin respuesta, ninguno."
+  ],
+  "Índice vectorial": [
+   "Que la búsqueda sea aproximada tiene consecuencias. Un vecino que se escapa no produce un error visible: simplemente ese bloque no llega al modelo. Los índices ofrecen parámetros para mover el equilibrio entre velocidad y exhaustividad, como cuántos vecinos guarda cada nodo en HNSW o cuántas zonas se revisan en IVF. Una forma de medirlo es comparar, con un grupo de preguntas, lo que devuelve el índice frente a lo que devolvería la fuerza bruta.",
+   "También vale la pena preguntarse si lo necesitas. Con unos pocos miles de bloques, la fuerza bruta con vectores normalizados es una multiplicación de matrices y responde al instante; un índice añade piezas sin un beneficio que se note. El índice se justifica cuando la base es tan grande, o las consultas tan frecuentes, que comparar contra todo empieza a notarse en el tiempo de respuesta."
+  ],
+  "Demo": [
+   "Fíjate en lo que devuelve «buscar»: pares de puntaje y texto, no solo texto. Guardar el puntaje te permite registrar qué tan cerca estuvo cada resultado y, cuando una pregunta no encuentra nada, ver si faltó poco o mucho para el umbral. Esos registros son la materia prima para calibrarlo. Observa también la línea de Faiss: el índice usa producto interno, y eso solo equivale al coseno porque los vectores se normalizaron al calcularlos. Con vectores sin normalizar, ese mismo índice ordenaría por otra cosa."
+  ]
+ },
+ "diagrams": {
+  "Top-k y umbral": [
+   {
+    "title": "Top-k con umbral",
+    "caption": "Mira la salida de la derecha: si nada supera el umbral, la respuesta honesta sale sin llamar al modelo.",
+    "mermaid": "flowchart TD\nA[\"Pregunta convertida en vector\"] --> B[\"Ordenar bloques por similitud\"]\nB --> C[\"Quedarse con los k primeros\"]\nC --> D{\"¿Alguno supera el umbral?\"}\nD -->|\"sí\"| E[\"Enviar solo esos al modelo\"]\nD -->|\"no\"| F[\"Responder «no lo encontré»\"]"
+   }
+  ],
+  "Índice vectorial": [
+   {
+    "title": "Fuerza bruta o índice",
+    "caption": "Compara los dos caminos: uno revisa todo y es exacto; el otro revisa una fracción y es mucho más rápido.",
+    "mermaid": "flowchart LR\nA[\"Pregunta en vector\"] --> B[\"Fuerza bruta<br/>compara contra todos los bloques\"]\nB --> C[\"Resultado exacto<br/>lento con millones\"]\nA --> D[\"Índice HNSW o IVF<br/>revisa solo una fracción\"]\nD --> E[\"Resultado aproximado<br/>mucho más rápido\"]"
+   }
+  ],
+  "Demo": [
+   {
+    "title": "La pregunta del casino",
+    "caption": "Observa que el modelo de lenguaje nunca entra en escena: el umbral corta antes.",
+    "mermaid": "sequenceDiagram\nparticipant U as Usuario\nparticipant S as Sistema\nparticipant E as Modelo de embeddings\nparticipant I as Índice\nU->>S: ¿Qué hay de almuerzo en el casino?\nS->>E: Convertir la pregunta\nE-->>S: Vector de la pregunta\nS->>I: Buscar los 3 vecinos más cercanos\nI-->>S: 3 bloques con puntaje bajo\nS->>S: Descartar los que no llegan al umbral\nS-->>U: No lo encontré en los documentos"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Top-k sin umbral",
+   "text": "Top-k siempre devuelve k pasajes, aunque ninguno responda. Sin umbral, el modelo recibe ruido y puede improvisar con él."
+  },
+  {
+   "title": "Copiar el umbral de un tutorial",
+   "text": "Cada modelo reparte sus puntajes distinto. Un 0,5 que funciona con un modelo puede dejar todo fuera, o todo dentro, con otro."
+  },
+  {
+   "title": "Producto interno sin normalizar",
+   "text": "Un índice de producto interno solo ordena por coseno si los vectores están normalizados. Si no, los bloques largos pueden ganar por tamaño."
+  },
+  {
+   "title": "Indexar con un modelo y preguntar con otro",
+   "text": "La pregunta y los bloques deben convertirse con el mismo modelo de embeddings; si no, las distancias no significan nada."
+  },
+  {
+   "title": "Suponer que el índice es exacto",
+   "text": "HNSW e IVF son aproximados. Si un bloque correcto no aparece, revisa también los parámetros del índice, no solo los bloques."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Agrega un bloque cercano",
+   "text": "Suma a «bloques» la frase «Los permisos por calamidad se solicitan al jefe directo.» y busca «¿Cómo pido mis días libres?» con k = 3. Observa en qué posición queda y si su puntaje está más cerca de las vacaciones o de la factura."
+  },
+  {
+   "title": "Encuentra tu umbral",
+   "text": "Prueba la función «buscar» con UMBRAL en 0,3, 0,5 y 0,7, usando la pregunta del casino y la de los días libres. Anota en qué valor la primera deja de devolver bloques y la segunda sigue devolviendo alguno: ese rango es tu zona de calibración."
+  },
+  {
+   "title": "Calcula un coseno a mano",
+   "text": "Agrega un vector de juguete (0,5; 0,5; 0,5) y, antes de correr coseno.py, estima si quedará más cerca de vacaciones o de factura. Después compruébalo: verás que un vector que apunta a todos lados a la vez no se parece mucho a ninguno."
+  }
+ ],
+ "image": {
+  "prompt": "A lantern beam sweeping across a vast field of small floating dots; only the handful closest to the beam rise gently into a small tray, a faint dotted line marks a cutoff below which the rest stay in shadow, and a layered web of connections suggests shortcuts across the field. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un haz de linterna recorre un campo de puntos y solo los más cercanos suben a una bandeja, mientras una línea punteada marca el corte."
  }
 }

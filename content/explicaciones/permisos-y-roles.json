@@ -33,5 +33,83 @@
   "En resumen": [
    "El permiso se aplica al recuperar, dentro de la misma consulta y con el usuario de la sesión. Los roles separan leer, editar y administrar, con alguien responsable de la gobernanza. El agente nunca tiene más permisos que la persona, y los espacios separan por cliente, equipo o caso."
   ]
+ },
+ "deepen": {
+  "Filtrar al recuperar": [
+   "Imagina el filtro al final con el caso de Ana. La búsqueda trae 5 pasajes, entre ellos el de la nómina, y el modelo escribe: «El salario del gerente es confidencial, pero los turnos de bodega…». Luego un paso posterior quita la cita a la base de recursos humanos. El texto ya menciona el tema y, si el pasaje traía la cifra, el modelo pudo haberla resumido con otras palabras. Detectar todas las formas en que un dato puede reaparecer en una frase es un problema sin fin. Filtrar al recuperar lo convierte en un problema resuelto: lo que no se recupera no se puede contar."
+  ],
+  "El filtro en SQL": [
+   "Sigue la consulta para Ana. El MATCH encuentra los dos pasajes que contienen «salario», uno de rrhh y otro de operaciones. El JOIN une cada pasaje con las filas de acceso de su base, y la condición del usuario deja solo las filas donde aparece ana. Como Ana solo tiene acceso a operaciones, el pasaje de la nómina se queda sin pareja y desaparece antes del ORDER BY. BM25 ordena lo que queda y el LIMIT corta en 5. Con Marta ocurre lo contrario: solo tiene acceso a rrhh, así que ve la nómina y no los turnos.",
+   "El detalle de que el usuario venga de la sesión es decisivo. Si la herramienta de búsqueda aceptara el usuario como un parámetro que el modelo rellena, bastaría con que el modelo escribiera marta, por error o porque un texto lo convenció, para que Ana viera la nómina. El valor de :usuario lo pone el servidor a partir de la sesión autenticada, y el modelo ni siquiera tiene forma de cambiarlo."
+  ],
+  "Roles": [
+   "Un caso que suele pasarse por alto son las integraciones. Si Marta conecta una herramienta externa a la base de recursos humanos para preparar un informe, esa conexión no debería heredar todo lo que Marta puede hacer: necesita leer esa base y nada más. Un token acotado a una base y a un alcance, que se pueda revocar sin tocar la cuenta de Marta, limita el daño si el token se filtra. Es el mismo principio del rol más bajo posible, aplicado a programas en lugar de personas."
+  ],
+  "Espacios": [
+   "Separar en espacios tiene una ventaja que se nota cuando algo sale mal. Si alguien sube por error una evaluación de desempeño etiquetada como manual de bodega, en un índice único esa evaluación quedaría al alcance de todo el que busque. Con espacios, el documento solo existe en la base donde se subió, y el error afecta a sus miembros, no a toda la empresa. Además, cerrar la cuenta de Andina Retail cuando termina el contrato es tan simple como archivar su base, sin buscar documentos sueltos con etiquetas."
+  ]
+ },
+ "diagrams": {
+  "El filtro en SQL": [
+   {
+    "title": "La misma pregunta, dos recorridos",
+    "caption": "La sesión decide el usuario y la consulta devuelve pasajes distintos.",
+    "mermaid": "sequenceDiagram\nparticipant A as Ana\nparticipant S as Servidor\nparticipant B as Base de pasajes\nparticipant M as Modelo\nA->>S: pregunta por el salario del gerente\nS->>S: toma usuario ana de la sesión\nS->>B: MATCH salario con JOIN a acceso de ana\nB-->>S: solo turnos de bodega y hora extra\nS->>M: pregunta más pasajes permitidos\nM-->>A: no tengo esa información, cita turnos"
+   }
+  ],
+  "Roles": [
+   {
+    "title": "¿Qué rol le doy?",
+    "caption": "Empieza por el rol más bajo y sube solo si el trabajo lo exige.",
+    "mermaid": "flowchart TD\nA[\"Persona nueva en la base\"] --> B{\"¿Solo necesita consultar?\"}\nB -->|\"sí\"| L[\"Lector\"]\nB -->|\"no\"| C{\"¿Necesita editar contenido?\"}\nC -->|\"solo eso\"| K[\"Colaborador\"]\nC -->|\"también gestionar accesos\"| D{\"¿Responde por la base?\"}\nD -->|\"no\"| AD[\"Administrador\"]\nD -->|\"sí\"| P[\"Propietario\"]"
+   }
+  ],
+  "Espacios": [
+   {
+    "title": "El ciclo de vida de un acceso",
+    "caption": "El acceso cambia con la persona y se revisa cada cierto tiempo.",
+    "mermaid": "flowchart LR\nA[\"Ingreso<br/>rol más bajo útil\"] --> B[\"Trabajo diario\"]\nB --> C{\"¿Cambia de área?\"}\nC -->|\"sí\"| D[\"Ajustar bases y roles\"]\nD --> B\nB --> E[\"Revisión periódica\"]\nE -->|\"ya no hace falta\"| F[\"Quitar acceso\"]\nB --> G[\"Salida de la empresa\"]\nG --> H[\"Cerrar accesos y tokens el mismo día\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Filtrar después de buscar",
+   "text": "Traer los diez pasajes más parecidos y descartar luego los prohibidos. A veces quedan cero resultados y, si alguien olvida el paso, el pasaje vuelve a entrar."
+  },
+  {
+   "title": "Usuario elegido por el modelo",
+   "text": "Dejar que la herramienta reciba el usuario como parámetro que rellena el modelo. El usuario sale siempre de la sesión autenticada."
+  },
+  {
+   "title": "Una rama sin filtro",
+   "text": "En la búsqueda híbrida, filtrar solo la rama léxica o solo la vectorial. Basta una rama abierta para que la nómina se cuele en la fusión."
+  },
+  {
+   "title": "Agente con cuenta de servicio",
+   "text": "Darle al agente una cuenta que lo ve todo lo convierte en un atajo para saltarse el rol de cada persona."
+  },
+  {
+   "title": "Accesos que nunca se revisan",
+   "text": "Configurar permisos una vez y olvidarlos. Cambios de área y salidas dejan accesos y tokens abiertos que nadie recuerda."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Reproduce el ejemplo",
+   "text": "Ejecuta «permisos.sql» en SQLite y lanza la consulta con :usuario igual a ana y luego a marta. Después agrega una fila de acceso para que Ana sea lectora también en rrhh y repite: ahora debería ver los dos pasajes, lo que muestra que todo depende de la tabla de acceso."
+  },
+  {
+   "title": "Simula el filtro tardío",
+   "text": "Escribe una segunda consulta sin el JOIN, que traiga los pasajes con «salario» y luego, en Python, quite los de bases no permitidas. Cambia el LIMIT a 1 y observa qué pasa con Ana: puede quedarse sin resultado aunque exista un pasaje permitido."
+  },
+  {
+   "title": "Diseña los espacios de tu equipo",
+   "text": "Haz una tabla como la de Nortera para tu propio trabajo: qué bases tendrías, quién entra a cada una y con qué rol. Marca qué base te costaría más cerrar si alguien sale, y piensa si conviene partirla."
+  }
+ ],
+ "image": {
+  "prompt": "A quiet archive hall with separate rooms behind glass doors, each with its own key; a silhouette holds one key and light falls only into the room it opens, while the other rooms stay dim and closed. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un archivo con salas separadas por puertas de vidrio donde una llave ilumina solo la sala permitida y las demás quedan en penumbra."
  }
 }

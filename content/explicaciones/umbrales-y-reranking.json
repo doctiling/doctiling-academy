@@ -34,5 +34,85 @@
   "En resumen": [
    "La búsqueda trae muchos candidatos y al modelo llegan pocos. El reranker lee pregunta y pasaje juntos y ordena mejor, a cambio de latencia y costo, por lo que solo se activa si la evaluación lo justifica. Y el umbral permite responder con honestidad: no lo encontré en tus documentos."
   ]
+ },
+ "deepen": {
+  "Recuperar y reordenar": [
+   "La división en dos etapas responde a una cuenta sencilla. Si la base tiene miles de pasajes, pasar cada uno por un modelo que lee pregunta y pasaje juntos haría esperar al usuario muchísimo en cada pregunta. La búsqueda, en cambio, compara la pregunta con vectores y términos ya calculados, y recorre toda la base en poco tiempo. La primera etapa reduce el problema de miles a 20; la segunda puede gastar más esfuerzo por pasaje porque solo tiene 20. Cada etapa hace el trabajo que le sale barato.",
+   "Fíjate en una consecuencia: el reranker no puede rescatar lo que la búsqueda no trajo. Si la cláusula de la penalidad hubiera quedado en el puesto 25, fuera de los 20 candidatos, el reranker nunca la vería. Por eso la primera etapa se juzga por otra pregunta: ¿está el pasaje correcto entre los candidatos? Si no lo está, el arreglo es pedir más candidatos o mejorar la búsqueda, no cambiar el reranker."
+  ],
+  "Cómo funciona": [
+   "Recorre el ejemplo de Transportes del Valle. La cláusula 3 habla de plazos de entrega y repite palabras como «entrega», «plazo» y «días», así que tanto BM25 como los embeddings la ponen primera. La cláusula 7 dice «penalidad por retraso» y no usa «entregar tarde», así que queda novena. El reranker recibe el par completo, pregunta y cláusula 7, y puede relacionar «retraso» con «tarde» y «penalidad» con lo que se pregunta. Por eso la sube al primer puesto, mientras la cláusula 3 baja al segundo: habla del tema, pero no responde la pregunta.",
+   "La diferencia técnica está en cuándo se mezclan pregunta y pasaje. Con embeddings, cada texto se convierte en un vector por su cuenta y luego se comparan los vectores; el modelo nunca ve los dos textos a la vez. En un cross encoder, ambos textos entran juntos al modelo, que puede atender a cada palabra de la pregunta mientras lee el pasaje. Eso permite captar relaciones finas, como una negación o una condición, pero impide calcular nada por adelantado: cada par nuevo es una pasada nueva."
+  ],
+  "Costo vs. calidad": [
+   "Lee la función de evaluación con calma. Para cada pregunta, el sistema devuelve ids ordenados; se mira si el id esperado está entre los 5 primeros y se cuentan los aciertos. Dividir por el total da una proporción entre 0 y 1. Lo importante es correr las dos configuraciones sobre las mismas preguntas: así la diferencia se debe al reranker y no a que las preguntas cambiaron. Si además mides el tiempo de cada llamada, tienes las dos columnas de la tabla de decisión con tus propios datos."
+  ],
+  "Umbral": [
+   "Lee la tabla de calibración como un intercambio. Con 0,10 el sistema casi siempre responde cuando hay respuesta, pero casi nunca dice que no cuando no la hay: improvisa. Con 0,70 rechaza casi todo lo que no existe, pero también deja sin respuesta muchas preguntas que sí la tenían. El 0,35 del ejemplo es un punto intermedio aceptable. Qué columna proteger más depende del caso: en un asistente legal, inventar es peor que callar; en un buscador interno, callar de más frustra a la gente.",
+   "Hay un caso límite que conviene prever: la pregunta con respuesta parcial. Imagina que alguien pregunta por la penalidad por entregar tarde y por el teletrabajo en la misma frase. El umbral dejará pasar los pasajes de la cláusula 7 y descartará el resto, así que el modelo recibe contexto solo para una mitad. Las instrucciones del modelo deben decirle que responda lo que el contexto respalda y diga explícitamente qué parte no encontró, en lugar de completar la otra mitad por su cuenta."
+  ]
+ },
+ "diagrams": {
+  "Costo vs. calidad": [
+   {
+    "title": "¿Activar el reranker?",
+    "caption": "El reranker se activa solo cuando la medición muestra que la mejora paga la latencia.",
+    "mermaid": "flowchart TD\n  A[\"Conjunto de preguntas con su pasaje esperado\"] --> B[\"Medir acierto top 5 sin reranker\"]\n  A --> C[\"Medir acierto top 5 con reranker\"]\n  B --> D{\"¿La mejora es relevante<br/>para este caso?\"}\n  C --> D\n  D -->|\"no\"| E[\"Seguir sin reranker\"]\n  D -->|\"sí\"| F{\"¿La latencia extra<br/>es aceptable?\"}\n  F -->|\"sí\"| G[\"Activar reranker\"]\n  F -->|\"no\"| E"
+   }
+  ],
+  "Cómo funciona": [
+   {
+    "title": "Embeddings frente a cross encoder",
+    "caption": "Mira dónde se juntan pregunta y pasaje: al final en los embeddings, al principio en el reranker.",
+    "mermaid": "flowchart LR\n  subgraph E[\"Embeddings\"]\n    P1[\"Pregunta\"] --> V1[\"Vector\"]\n    D1[\"Pasaje\"] --> V2[\"Vector precalculado\"]\n    V1 --> S1[\"Coseno\"]\n    V2 --> S1\n  end\n  subgraph R[\"Reranker\"]\n    P2[\"Pregunta + pasaje\"] --> M2[\"Modelo lee el par\"]\n    M2 --> S2[\"Puntaje\"]\n  end"
+   }
+  ],
+  "Umbral": [
+   {
+    "title": "Pregunta sin respuesta en la base",
+    "caption": "Con umbral, la pregunta de teletrabajo termina en un no honesto y el modelo no recibe basura.",
+    "mermaid": "sequenceDiagram\n  participant U as Usuario\n  participant B as Búsqueda\n  participant R as Reranker\n  participant M as Modelo\n  U->>B: ¿Cuál es la política de teletrabajo?\n  B->>R: 20 candidatos que se parecen un poco\n  R->>R: puntajes todos bajo 0,35\n  R-->>U: No lo encontré en tus documentos\n  Note over M: el modelo no se llama"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Pedir pocos candidatos",
+   "text": "El reranker solo reordena lo que recibe. Si el pasaje correcto quedó fuera de los candidatos, ningún reranker lo recupera."
+  },
+  {
+   "title": "Activar el reranker por defecto",
+   "text": "Suma latencia y costo a cada pregunta. Si la búsqueda ya ordena bien, la mejora puede ser mínima; mide antes de encenderlo."
+  },
+  {
+   "title": "Copiar un umbral de otro sistema",
+   "text": "La escala de puntajes depende del modelo. Un 0,35 que funciona con un reranker no significa nada con otro; se calibra con tus preguntas."
+  },
+  {
+   "title": "Evaluar solo preguntas con respuesta",
+   "text": "Así nunca sabrás si el sistema inventa. Incluye preguntas sin respuesta en la base, como la del teletrabajo, para calibrar el umbral."
+  },
+  {
+   "title": "Mezclar puntajes no comparables",
+   "text": "Aplicar un umbral sobre una suma de BM25 y coseno sin normalizar da resultados erráticos. Úsalo sobre el puntaje del reranker o de una sola escala."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Arma tu mini evaluación",
+   "text": "Escribe 10 preguntas sobre documentos que conozcas, cada una con el pasaje que la responde, y 3 preguntas sin respuesta. Con ese archivo ya puedes medir acierto en top 5 y probar umbrales, igual que en «evaluar.py»."
+  },
+  {
+   "title": "Mueve el umbral",
+   "text": "En «reranker.py», prueba UMBRAL con 0,10, 0,35 y 0,70 sobre tus preguntas. Cuenta cuántas veces responde cuando debía y cuántas dice que no cuando debía. Deberías ver el mismo intercambio que en la tabla de calibración."
+  },
+  {
+   "title": "Razona el puesto 25",
+   "text": "Imagina que la cláusula 7 queda en el puesto 25 y pides 20 candidatos. Explica qué etapa falla y qué cambiarías primero. La respuesta correcta apunta a la búsqueda o al número de candidatos, no al reranker."
+  }
+ ],
+ "image": {
+  "prompt": "A wide shallow funnel collecting many paper fragments from a large pile, then a careful hand-held sieve that rearranges a few of them into a neat short row on a shelf, while a thin horizontal line acts as a gate that lets only the best pieces pass and leaves the rest resting below. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un embudo reúne muchos fragmentos de papel y un tamiz con una línea de corte deja pasar solo unos pocos, ordenados."
  }
 }

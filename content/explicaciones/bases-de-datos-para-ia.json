@@ -41,5 +41,87 @@
   "En resumen": [
    "Un RAG guarda documentos, bloques, un índice de palabras y vectores, y los cuatro deben estar de acuerdo. El vector es una columna más, junto al bloque y al modelo que lo generó. El índice ANN busca rápido sin recorrerlo todo, y la comparación exacta es su plan B. Una sola base simplifica borrados, copias y permisos."
   ]
+ },
+ "deepen": {
+  "Qué se guarda": [
+   "Sigue el retiro del proveedor por las cuatro piezas. Borrar el documento debe borrar sus bloques; borrar cada bloque debe sacarlo del índice de palabras, para que «garantía» ya no lo encuentre; y debe borrar su vector, para que la búsqueda por significado tampoco lo devuelva. El índice ANN, a su vez, deja de apuntar a ese vector. Si cualquiera de los cuatro pasos falla, el contrato sigue apareciendo por alguna vía. Por eso la pregunta de diseño no es dónde guardar cada cosa, sino cómo garantizar que las cuatro cambien juntas.",
+   "Poner los permisos en el documento y no en cada bloque tiene una ventaja práctica. Si mañana un informe pasa a ser visible solo para gerencia, se cambia una fila, y todos sus bloques y vectores heredan la regla en la siguiente consulta, porque la búsqueda une con la tabla de documentos para filtrar. Si los permisos estuvieran copiados en cada bloque, el cambio tendría que tocar cientos de filas y, en el intervalo, algunas tendrían el permiso viejo."
+  ],
+  "Vectores": [
+   "Verifica la tabla de tamaños con la cuenta. Cada dimensión en float32 ocupa 4 bytes, así que 768 dimensiones son 768 por 4, es decir 3.072 bytes por vector. Con 10.000 bloques son unos 30,7 millones de bytes, alrededor de 31 MB. Multiplica por 100 para un millón de bloques y por 1.000 para 10 millones. La cuenta sirve para decidir pronto: con decenas de miles de bloques, recorrer todos los vectores es barato; con millones, cada consulta mueve gigabytes y el índice ANN deja de ser opcional."
+  ],
+  "Índice ANN": [
+   "Para entender el salto por el grafo, imagina que cada vector conoce a unos pocos vecinos cercanos. La búsqueda empieza en un punto de entrada, mira a sus vecinos, se mueve al que esté más cerca de la pregunta y repite. Cuando ningún vecino mejora, se detiene y devuelve los más cercanos que encontró. HNSW añade capas: en las capas altas hay pocos nodos con conexiones largas, que acercan rápido a la zona correcta, y en las bajas se afina. Así se visita una fracción pequeña de los vectores en lugar de todos.",
+   "Medir cuánto se equivoca el índice es sencillo con lo que ya tienes. Toma un grupo de preguntas, pide los 10 vecinos al índice y los 10 vecinos con la búsqueda exacta, y cuenta cuántos coinciden. Esa proporción, a veces llamada recall del índice, te dice cuánto estás cediendo por la velocidad. Si baja después de cargar muchos documentos nuevos o de cambiar parámetros, sabes que el problema está en el índice y no en el modelo de embeddings ni en el chunking."
+  ],
+  "Plan B exacto": [
+   "Haz la cuenta de la demo con la pregunta [0.85, 0.2, 0.0, 0.1]. Con la política de vacaciones, el producto punto da 0,805 y las longitudes de los vectores son aproximadamente 0,879 y 0,927, así que el coseno es casi 0,988 y la distancia, que es 1 menos el coseno, queda en 0,0124. Con el contrato marco el coseno baja a unos 0,324 y la distancia sube a 0,676. La factura, que apunta en otra dirección, queda aún más lejos, cerca de 0,94. Ordenar por distancia de menor a mayor da el mismo orden que devolvió el índice."
+  ],
+  "Una base o dos": [
+   "Los disparadores que mantienen al día el índice FTS5 son pequeños pero no opcionales. Con «content = bloques», el índice no guarda el texto, sino que lo lee de la tabla original; si se inserta un bloque y nadie avisa al índice, la búsqueda léxica no lo encuentra, y si se borra sin avisar, el índice queda apuntando a una fila que ya no existe. Un disparador al insertar, otro al actualizar y otro al borrar hacen que cada cambio en «bloques» se refleje en «bloques_fts» dentro de la misma transacción, así nunca hay un momento en que digan cosas distintas."
+  ]
+ },
+ "diagrams": {
+  "Una base o dos": [
+   {
+    "title": "Borrar un documento: dos sistemas frente a una base",
+    "caption": "Con dos sistemas el borrado depende de que nadie olvide el segundo paso; con una base es una sola transacción.",
+    "mermaid": "flowchart TD\n  A[\"Retirar el contrato del proveedor\"] --> B{\"¿Dónde viven los vectores?\"}\n  B -->|\"servicio aparte\"| C[\"Borrar en la base principal\"]\n  C --> D[\"Borrar en el servicio de vectores\"]\n  D -->|\"si se olvida\"| E[\"El asistente sigue citándolo\"]\n  B -->|\"misma base\"| F[\"DELETE en bloques\"]\n  F --> G[\"Cascada borra los vectores<br/>y los disparadores limpian FTS5\"]"
+   }
+  ],
+  "Plan B exacto": [
+   {
+    "title": "Búsqueda con índice, plan B y permisos",
+    "caption": "Fíjate en que el filtro de permisos se aplica sobre muchos candidatos antes de quedarse con 5.",
+    "mermaid": "flowchart TD\n  Q[\"Vector de la pregunta\"] --> A{\"¿Índice ANN disponible?\"}\n  A -->|\"sí\"| B[\"vector_top_k pide 50 candidatos\"]\n  A -->|\"no\"| C[\"vector_distance_cos sobre todos\"]\n  B --> D[\"Join con documentos y permisos\"]\n  C --> D\n  D --> E[\"Quedarse con los 5 mejores\"]"
+   }
+  ],
+  "Demo": [
+   {
+    "title": "La demo paso a paso",
+    "caption": "El último paso es el que resuelve el problema inicial: borrar el bloque borra su vector.",
+    "mermaid": "sequenceDiagram\n  participant U as Usuario\n  participant S as turso db shell\n  participant L as libSQL local\n  U->>S: rag.sql\n  S->>L: crear bloques, embeddings e índice\n  S->>L: insertar 3 bloques con sus vectores\n  S->>L: vector_top_k con la pregunta\n  L-->>S: vacaciones y contrato marco\n  S->>L: vector_distance_cos ordenado\n  L-->>S: mismo orden, 0,0124 y 0,676\n  S->>L: DELETE del contrato marco\n  L-->>S: quedan 2 vectores"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Borrar solo en la base principal",
+   "text": "Si los vectores viven en otro sistema, el documento borrado sigue apareciendo en las búsquedas. Usa claves foráneas con ON DELETE CASCADE o borra en una sola transacción."
+  },
+  {
+   "title": "Mezclar vectores de modelos distintos",
+   "text": "Cada modelo tiene su propio espacio y las distancias entre modelos no significan nada. Guarda la columna «modelo» y regenera todo al cambiarlo."
+  },
+  {
+   "title": "Filtrar permisos después del top-k",
+   "text": "Pedir 5 vecinos y luego quitar los no permitidos puede dejar 2 o ninguno. Pide más candidatos al índice y filtra en la misma consulta."
+  },
+  {
+   "title": "Olvidar PRAGMA foreign_keys",
+   "text": "En SQLite las claves foráneas no se aplican si no se activan en la conexión. Sin ese PRAGMA, la cascada no borra los vectores."
+  },
+  {
+   "title": "Índice FTS5 sin disparadores",
+   "text": "Con «content = bloques», el índice no se actualiza solo. Sin disparadores al insertar, actualizar y borrar, la búsqueda léxica queda desfasada."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Calcula la distancia de la factura",
+   "text": "Con la pregunta [0.85, 0.2, 0.0, 0.1] y el vector de la factura [0.0, 0.2, 0.9, 0.1], calcula a mano el coseno y la distancia. Deberías obtener una distancia cercana a 0,94, mayor que la del contrato, lo que explica por qué no salió entre los 2 primeros."
+  },
+  {
+   "title": "Prueba la cascada sin el PRAGMA",
+   "text": "Repite la demo en SQLite quitando «PRAGMA foreign_keys = ON» y borra el contrato marco. Cuenta las filas de «embeddings»: verás 3 en lugar de 2. Así compruebas que la cascada depende de esa línea."
+  },
+  {
+   "title": "Estima tu propio almacenamiento",
+   "text": "Cuenta cuántos documentos tiene tu organización, estima cuántos bloques salen de cada uno y multiplica por dimensiones por 4 bytes. Compara el resultado con la tabla de la lección para decidir si una búsqueda exacta te alcanzaría."
+  }
+ ],
+ "image": {
+  "prompt": "A single sturdy wooden filing cabinet whose drawers hold paper documents, small index cards and tiny constellations of glowing dots side by side, all bound to each other by fine threads, while a separate loose box of dots floats away to the side, disconnected and slightly faded, contrasting unity with a forgotten duplicate. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un archivador único guarda documentos, fichas y constelaciones de puntos unidos por hilos, mientras una caja suelta se aleja olvidada."
  }
 }

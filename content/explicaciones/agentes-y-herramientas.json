@@ -35,5 +35,85 @@
   "En resumen": [
    "Una herramienta es una función con nombre, descripción y parámetros que el modelo puede pedir. El bucle razonar-actuar repite pedir, ejecutar y leer hasta poder responder. Y ningún agente sale a producción sin topes de pasos, de costo y de permisos."
   ]
+ },
+ "deepen": {
+  "Herramientas": [
+   "Como el modelo solo ve la descripción, escribirla es parte del diseño, no un trámite. Compara dos versiones para la herramienta de recepciones: «Consulta la base» no le dice al modelo cuándo usarla; «Cajas recibidas para una factura. Solo lectura.» le dice qué devuelve, qué necesita y que no cambia nada. Una buena descripción responde tres preguntas: qué hace, cuándo conviene usarla y qué devuelve. Si dos herramientas tienen descripciones parecidas, el modelo dudará entre ellas, así que vale la pena que cada una tenga un propósito claramente distinto.",
+   "Fíjate también en cómo la función de búsqueda arma la consulta. No pasa el texto del modelo tal cual a MATCH: extrae las palabras con una expresión regular, pone cada una entre comillas y las une con OR. Eso evita que un guion o un asterisco que el modelo escribió se interprete como operador de búsqueda. Los argumentos que propone el modelo cumplen el esquema, pero siguen siendo entrada externa: tu código los valida y los usa con parámetros, igual que harías con lo que escribe un usuario en un formulario."
+  ],
+  "Bucle razonar-actuar": [
+   "Recorre el historial de mensajes para entender qué ve el modelo en cada vuelta. En la primera recibe solo la pregunta. En la segunda recibe la pregunta, su propia petición de buscar la factura y el resultado con las 12 cajas. En la tercera se suma la petición de recepciones y su resultado. Cada vuelta el historial crece, y el modelo vuelve a leerlo completo. Eso explica dos cosas: por qué puede cruzar datos de pasos distintos, y por qué cada paso cuesta un poco más que el anterior, ya que el contexto es más largo.",
+   "Un detalle del código que se pasa por alto: un mismo turno del modelo puede traer varias peticiones de herramienta a la vez, por ejemplo buscar la factura y consultar recepciones en paralelo cuando no dependen una de otra. Por eso el bucle recorre todos los bloques de tipo herramienta y devuelve un resultado por cada uno, con su identificador. Si devolvieras solo el primero, el modelo quedaría esperando respuestas que nunca llegan y la conversación se rompería."
+  ],
+  "Límites": [
+   "Piensa qué pasa cuando se alcanza el tope de 8 pasos. Si el bucle simplemente termina, el último mensaje del modelo puede ser una petición de herramienta y no una respuesta, y la persona no ve nada útil. Lo correcto es detectar que se salió por el tope y producir un cierre honesto: qué se averiguó, qué faltó y por qué. Una forma sencilla es hacer una última llamada sin herramientas pidiendo un resumen del estado. Así el tope protege el costo sin dejar a la persona sin respuesta.",
+   "El permiso más fuerte no es una instrucción en el contexto, sino lo que tu código ofrece. Si la lista de herramientas no incluye una que escriba, el agente no puede escribir aunque un documento malicioso se lo pida. Por eso conviene armar la lista de herramientas por tarea y por usuario, en lugar de darle todas al agente y confiar en que solo use las apropiadas. La base abierta en modo solo lectura es una segunda capa: aunque alguien agregue por error una consulta que modifica, la base la rechaza."
+  ],
+  "Ejemplo práctico": [
+   "El paso que más enseña es el 4, cuando el modelo decide no pedir nada más. Llega a esa decisión porque tiene los tres datos que la pregunta exige: qué se facturó, qué llegó y cuándo vence el pago. El plazo del 3 de abril no estaba escrito en ningún documento; salió de sumar 30 días al 4 de marzo, la fecha de recepción. Esa es la clase de respuesta que justifica un agente: un dato nuevo, calculado a partir de fuentes citadas, que una persona puede verificar abriendo cada una de las tres citas."
+  ]
+ },
+ "diagrams": {
+  "Bucle razonar-actuar": [
+   {
+    "title": "Secuencia completa de la pregunta sobre la FE-20931",
+    "caption": "Observa quién ejecuta: el modelo solo pide, y es el programa el que consulta la base y devuelve cada resultado.",
+    "mermaid": "sequenceDiagram\n  participant U as Coordinador\n  participant P as Programa\n  participant M as Modelo\n  participant B as Base de Nortera\n  U->>P: ¿Ya puedo pagar la FE-20931?\n  P->>M: Pregunta y lista de herramientas\n  M-->>P: Pide buscar_documentos sobre la factura\n  P->>B: Busca la factura\n  B-->>P: 12 cajas de Empaques del Valle\n  P->>M: Resultado con su identificador\n  M-->>P: Pide consultar_recepciones y luego las condiciones de pago\n  P->>B: Consulta recepciones y contrato\n  M-->>P: Responde sin pedir más herramientas\n  P-->>U: Sí, vence el 3 de abril, con 3 citas"
+   }
+  ],
+  "Límites": [
+   {
+    "title": "Qué hace el programa con cada petición",
+    "caption": "Cada rama termina devolviendo algo al modelo o cerrando con un mensaje claro: nunca una excepción que tumbe el bucle.",
+    "mermaid": "flowchart TD\n  A[\"El modelo pide una herramienta\"] --> B{\"¿Está en la lista<br/>permitida para esta tarea?\"}\n  B -->|\"no\"| C[\"Devuelve «herramienta desconocida»\"]\n  B -->|\"sí\"| D[\"ejecutar_seguro()\"]\n  D --> E{\"¿Falló?\"}\n  E -->|\"sí\"| F[\"Devuelve el error en palabras claras\"]\n  E -->|\"no\"| G[\"Devuelve el resultado\"]\n  C --> H{\"¿Se alcanzó el tope<br/>de pasos o de costo?\"}\n  F --> H\n  G --> H\n  H -->|\"sí\"| I[\"Cierra: qué logró y qué faltó\"]\n  H -->|\"no\"| J[\"Siguiente vuelta del bucle\"]"
+   }
+  ],
+  "Ejemplo práctico": [
+   {
+    "title": "Mismo agente, dato distinto",
+    "caption": "La respuesta cambia solo porque cambió lo que devolvió la herramienta: la decisión sale de los datos, no de la memoria del modelo.",
+    "mermaid": "flowchart LR\n  Q[\"¿Ya puedo pagar la FE-20931?\"] --> R{\"consultar_recepciones\"}\n  R -->|\"12 cajas el 4 de marzo\"| S[\"Sí, se puede pagar<br/>vence el 3 de abril\"]\n  R -->|\"10 cajas\"| T[\"Todavía no<br/>faltan 2 cajas\"]\n  S --> C[\"Citas: factura,<br/>recepciones y contrato\"]\n  T --> D[\"Cita: tabla de recepciones\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Descripciones vagas",
+   "text": "Si la descripción de una herramienta no dice qué devuelve ni cuándo usarla, el modelo la usará mal o no la usará. Escríbela como si fuera la única documentación que existe, porque para el modelo lo es."
+  },
+  {
+   "title": "Devolver solo el primer resultado",
+   "text": "Un turno puede traer varias peticiones de herramienta. Si respondes solo una, los identificadores no cuadran y la conversación falla; devuelve un resultado por cada petición."
+  },
+  {
+   "title": "Dejar que una excepción tumbe el bucle",
+   "text": "Una factura que no existe no debería terminar la tarea con un error técnico. Devuelve el error como resultado legible y deja que el modelo corrija o que el tope lo detenga."
+  },
+  {
+   "title": "Terminar en el tope sin explicar",
+   "text": "Cortar el bucle en el paso 8 sin cerrar deja a la persona sin respuesta. Al salir por el tope, informa qué se averiguó y qué quedó pendiente."
+  },
+  {
+   "title": "Dar herramientas de escritura por si acaso",
+   "text": "Cada herramienta disponible es algo que el agente puede hacer, incluso por un texto malicioso que leyó. Ofrece solo las que la tarea necesita y abre la base en solo lectura cuando no hace falta escribir."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Cambia el dato de la tabla",
+   "text": "En tu copia de la base, cambia las recepciones de la FE-20931 a 10 cajas y repite la pregunta. Deberías ver que el agente responde que todavía no se puede pagar y que la cita apunta a la tabla de recepciones, no a la factura."
+  },
+  {
+   "title": "Provoca un error controlado",
+   "text": "Pregunta por una factura que no existe, por ejemplo FE-99999. Observa en el historial que la herramienta devuelve «sin recepciones» o un error legible, y que el modelo lo usa para responder en lugar de inventar una fecha."
+  },
+  {
+   "title": "Baja el tope de pasos",
+   "text": "Cambia range(8) por range(2) y repite la pregunta original. Verás que el bucle se corta antes de leer el contrato; escribe el cierre que debería mostrarse en ese caso, con lo que se logró y lo que faltó."
+  }
+ ],
+ "image": {
+  "prompt": "A calm central figure made of simple geometric shapes, representing a thinking engine, surrounded by a neat ring of tools hanging on a pegboard: a magnifying glass, a ledger, a small crate, a calendar page. Curved arrows form a loop from the engine to one tool, back to the engine, and onward, showing repeated decide-act-observe cycles, with a small gate at the edge of the ring symbolising limits. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un motor central rodeado de herramientas en un tablero, unidos por flechas que forman un ciclo, con una pequeña puerta que marca los límites."
  }
 }

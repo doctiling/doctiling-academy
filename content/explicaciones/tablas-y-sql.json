@@ -33,5 +33,85 @@
   "En resumen": [
    "Una tabla grande no se lee: se consulta. El modelo recibe el esquema y los valores reales de las categorías, no las filas; traduce la pregunta a SQL y la base calcula. Todo corre con protecciones: solo lectura, una sentencia, límites y la consulta a la vista."
   ]
+ },
+ "deepen": {
+  "Esquema primero": [
+   "Piensa en lo que pasa con la pregunta de la gerente si el modelo solo ve los nombres de columna. «fecha» podría ser un número, una fecha nativa o texto; «valor_flete» podría estar en pesos o en miles de pesos; «a_tiempo» podría ser sí o no, o un 1 y un 0. Cada duda es una oportunidad de escribir una consulta que corre sin errores y devuelve una cifra falsa. Los comentarios del esquema cierran esas dudas antes de que existan, y por eso valen más que cualquier instrucción general sobre cómo escribir SQL.",
+   "Los valores reales de las categorías tienen un límite práctico. Seis ciudades caben en una línea; diez mil clientes no. Para columnas con muchos valores distintos conviene otra estrategia: mostrar solo los más frecuentes, o darle al modelo una herramienta para buscar el valor exacto antes de usarlo, por ejemplo una consulta con LIKE sobre el nombre del cliente. La idea de fondo es la misma: el filtro debe usar un valor que de verdad exista en la tabla, no uno que el modelo supone."
+  ],
+  "De la pregunta a SQL": [
+   "Recorre la consulta con los datos de la demo. WHERE ciudad_destino = 'Medellín' deja solo los envíos a esa ciudad, con tilde, tal como aparece en los valores reales. La condición de fecha compara textos: como el formato es año-mes-día, el orden alfabético coincide con el orden del calendario, y '2026-03-15' cae entre '2026-03-01' y '2026-03-31'. Sobre esas filas, COUNT cuenta 1.460 envíos y SUM suma su valor de flete. Si la fecha incluyera hora, el último día quedaría fuera, porque '2026-03-31 14:00' es mayor que '2026-03-31'.",
+   "Un detalle que hace la respuesta confiable es devolverle al usuario la consulta junto con la cifra. La gerente no necesita saber SQL para notar que el filtro dice Medellín y marzo; un analista puede copiarla, ejecutarla y obtener lo mismo. Si la cifra parece rara, el error suele verse en la consulta: una ciudad mal escrita, un mes equivocado, una columna que no era la que se pensaba. Mostrar el cálculo convierte una respuesta opaca en una que se puede revisar."
+  ],
+  "Demo": [
+   "Las protecciones de la demo están en capas, y cada una cubre algo distinto. El modo solo lectura actúa en la conexión: aunque la validación fallara, la base no acepta escrituras. La regla de una sola sentencia impide que una consulta legítima traiga otra pegada detrás. El LIMIT evita que una consulta sin filtros devuelva 50.000 filas al modelo, y el tiempo máximo evita que una consulta mal hecha, como un cruce de la tabla consigo misma, deje la base ocupada. Ninguna basta sola; juntas reducen mucho lo que puede salir mal.",
+   "El ciclo de corrección funciona porque el error de la base es preciso. «no such column: flete» dice exactamente qué está mal, así que el modelo vuelve al esquema, encuentra «valor_flete» y reescribe. Conviene limitar los reintentos a un número pequeño: si después de dos o tres intentos la consulta sigue fallando, lo probable es que la pregunta no se pueda responder con esa tabla, y lo correcto es decirlo en lugar de seguir probando variantes hasta que algo devuelva un número."
+  ],
+  "No leer la tabla": [
+   "Un caso límite útil para entender el principio es la tabla pequeña. Si la tabla tuviera 20 filas, cabría en el contexto y el modelo podría leerla. Aun así, la suma seguiría hecha de cabeza y no habría consulta que mostrar ni repetir. El criterio no es solo el tamaño: es que una cifra que alguien va a usar para decidir debe salir de un cálculo que se pueda volver a ejecutar. Por eso el patrón es el mismo para 20 filas que para 50.000."
+  ]
+ },
+ "diagrams": {
+  "Demo": [
+   {
+    "title": "Secuencia de una pregunta con un error corregido",
+    "caption": "Mira cómo el error de la base vuelve al modelo y la segunda consulta ya usa la columna correcta.",
+    "mermaid": "sequenceDiagram\n  participant U as Usuario\n  participant M as Modelo\n  participant V as Validador\n  participant B as Base de datos\n  U->>M: ¿Cuánto facturamos a Medellín en marzo?\n  M->>V: SELECT SUM(flete) ...\n  V->>B: consulta de solo lectura\n  B-->>M: no such column flete\n  M->>B: SELECT SUM(valor_flete) ...\n  B-->>M: 1460 envíos y el total\n  M-->>U: cifra, consulta y tabla de origen"
+   }
+  ],
+  "De la pregunta a SQL": [
+   {
+    "title": "¿SQL o búsqueda en texto?",
+    "caption": "La pregunta decide la herramienta: números y filtros van a la base, significado va a la búsqueda.",
+    "mermaid": "flowchart TD\n  A[\"Pregunta del usuario\"] --> B{\"¿Pide contar, sumar,<br/>promediar o filtrar?\"}\n  B -->|\"sí\"| C{\"¿Hay una tabla con<br/>esas columnas?\"}\n  C -->|\"sí\"| D[\"Texto a SQL sobre el esquema\"]\n  C -->|\"no\"| E[\"Decir que no se puede responder\"]\n  B -->|\"no\"| F[\"Búsqueda en documentos (RAG)\"]"
+   }
+  ],
+  "Esquema primero": [
+   {
+    "title": "Qué entra al contexto del modelo",
+    "caption": "El contexto se arma con piezas pequeñas que no crecen cuando la tabla crece.",
+    "mermaid": "flowchart LR\n  A[\"Esquema con comentarios\"] --> P[\"Contexto del modelo\"]\n  B[\"Valores reales de ciudad_destino\"] --> P\n  C[\"3 filas de ejemplo\"] --> P\n  D[\"Reglas: un SELECT,<br/>sin inventar columnas\"] --> P\n  T[(\"Tabla de 50.000 filas\")] -.->|\"no entra\"| P"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Pegar la tabla en el chat",
+   "text": "Además de no caber, deja una suma hecha de cabeza que nadie puede repetir. La tabla se consulta; al modelo solo le llega el resultado."
+  },
+  {
+   "title": "Filtrar con un valor que no existe",
+   "text": "«Medellin» sin tilde devuelve 0 filas y la respuesta parece válida. Muestra al modelo los valores reales de las columnas de categorías."
+  },
+  {
+   "title": "Confiar en la validación sin modo solo lectura",
+   "text": "Revisar que la consulta empiece por SELECT no basta. La conexión misma debe abrirse en solo lectura para que ninguna escritura sea posible."
+  },
+  {
+   "title": "Esquema sin significado",
+   "text": "Nombres de columna sin comentarios dejan dudas sobre unidades y formatos. Documenta en el esquema que la fecha es año-mes-día y que el flete está en pesos."
+  },
+  {
+   "title": "Usar SQL para preguntas de texto",
+   "text": "«¿Qué dice el contrato de devoluciones?» no tiene nada que sumar. Esa pregunta se responde con búsqueda en documentos, no con una consulta."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Pregunta por el mejor cliente",
+   "text": "Con el esquema de «envios», escribe la consulta para saber qué cliente envió más kilos en marzo. Deberías usar SUM(peso_kg), GROUP BY cliente, ORDER BY descendente y LIMIT 1, y el resultado será una sola fila."
+  },
+  {
+   "title": "Prueba la protección de solo lectura",
+   "text": "Crea una base SQLite pequeña, ábrela con «mode=ro» como en «consulta.py» e intenta un UPDATE. Luego ejecuta «SELECT 1; DROP TABLE envios». Deberías ver dos errores distintos: escritura bloqueada y una sola sentencia permitida."
+  },
+  {
+   "title": "Encuentra el error silencioso",
+   "text": "Cambia el filtro a ciudad_destino = 'Medellin' sin tilde y ejecuta la consulta. Verás 0 envíos y total vacío, sin ningún error. Piensa qué contexto habría evitado ese resultado."
+  }
+ ],
+ "image": {
+  "prompt": "A vast archive of tall shelves filled with identical small boxes stretching into the distance, and in the foreground a single slim key-shaped beam of light that passes through the shelves and selects a neat handful of boxes, which flow into one precise stacked column on a small pedestal, suggesting an exact calculation drawn from a huge dataset. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un haz de luz atraviesa un enorme archivo de cajas y selecciona solo las necesarias para formar una columna exacta."
  }
 }

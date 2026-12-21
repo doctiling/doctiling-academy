@@ -34,5 +34,85 @@
   "En resumen": [
    "Una clase es un tipo de cosa de tu dominio, con nombre canónico y definición. Los sinónimos normalizan lo que escribe el agente y amplían la búsqueda, y la jerarquía permite que buscar lo general encuentre lo particular. Para empezar, basta un vocabulario pequeño en SKOS o en una tabla."
   ]
+ },
+ "deepen": {
+  "El problema": [
+   "Mira de cerca cómo se fragmenta el grafo. Al leer el contrato CT-0457, el agente crea una entidad «Transportes del Valle» de tipo proveedor. Al leer la factura FE-20931 encuentra «Transportes del Valle S.A.S.» y, como el documento dice vendedor, crea otra de tipo vendedor. Al leer el acta aparece «TdV», con tipo contratista. Ninguna de las tres decisiones es absurda por sí sola; el problema es que cada documento se procesó con su propio vocabulario. El resultado son tres nodos y tres tipos para una sola empresa, y cualquier conteo o filtro sobre el grafo hereda ese error."
+  ],
+  "Clases": [
+   "Una forma práctica de arrancar: reúne 20 o 30 preguntas reales que la gente hace sobre los documentos y subraya los sustantivos que se repiten. En Nortera saldrán contrato, proveedor, factura, orden de compra, cliente. Cada sustantivo que aparece en varias preguntas es candidato a clase; los que aparecen una sola vez probablemente son un atributo o una instancia. Después escribe la definición de cada candidata y comprueba si puedes decir, para 3 o 4 casos dudosos, si entran o no. Si la definición no te permite decidir, todavía no es una clase útil.",
+   "Distingue siempre clase, instancia y atributo. Proveedor es la clase; Transportes del Valle es una instancia; su NIT o su ciudad son atributos de esa instancia. Un error frecuente es crear clases como «Proveedor de Medellín» o «Proveedor activo»: eso no es un tipo nuevo, es un proveedor con un atributo. Mezclar los niveles multiplica las clases y vuelve a fragmentar el grafo que querías ordenar."
+  ],
+  "Sinónimos": [
+   "Los dos usos se aplican en momentos distintos. Normalizar ocurre al escribir: cuando el agente crea o etiqueta una entidad, su tipo pasa por la ontología y queda como clase canónica. Ampliar ocurre al leer: cuando alguien busca, la consulta se expande con los sinónimos antes de llegar al índice. Puedes tener uno sin el otro, pero juntos cierran el círculo: lo que se guardó con el nombre canónico se encuentra aunque el usuario use la jerga de su área, y lo que se busca por sinónimo cae en el mismo tipo que se guardó.",
+   "Los sinónimos no deciden por sí solos que tres nombres son la misma empresa. Unifican el tipo, Proveedor, y con eso reducen mucho el espacio de comparación: ya solo hay que decidir si «Transportes del Valle», «Transportes del Valle S.A.S.» y «TdV» son la misma instancia, comparando dentro de una sola clase. Esa segunda decisión usa otras pistas, como el NIT o el contrato que comparten. Confundir unificar tipos con unificar instancias es una fuente común de expectativas falsas."
+  ],
+  "Jerarquía": [
+   "Sigue la consulta de ejemplo paso a paso. El usuario pide documentos comerciales con Transportes del Valle. El sistema mira la ontología y ve que Documento comercial tiene tres hijas: Orden de compra, Factura y Nota crédito. Cada hija aporta su nombre y sus sinónimos, como OC, pedido o factura electrónica. La consulta final busca todos esos términos a la vez, unidos con OR, y se combina con el nombre del proveedor. Así una pregunta escrita en lenguaje general llega a documentos que nunca usan la palabra general."
+  ],
+  "Demo": [
+   "Un detalle de la función «ampliar» que conviene entender: es recursiva. Si mañana agregas una subclase de Factura, como Factura de exportación, no tienes que tocar el código; basta con declarar su padre en el diccionario y la ampliación de Documento comercial la incluirá automáticamente. El otro lado de esa comodidad es que un ciclo en la jerarquía, por ejemplo una clase que termine siendo su propio ancestro, haría que la función no termine. Por eso, al cargar la ontología, valida que el árbol no tenga ciclos antes de usarlo."
+  ]
+ },
+ "diagrams": {
+  "Sinónimos": [
+   {
+    "title": "Los dos usos de los sinónimos",
+    "caption": "Arriba, la ontología normaliza lo que el agente escribe; abajo, amplía lo que el usuario busca. Las dos rutas pasan por la misma tabla.",
+    "mermaid": "flowchart LR\n  D[\"Documento dice<br/>«vendedor»\"] --> AG[\"Agente propone tipo\"]\n  AG --> O[(\"Ontología<br/>clases y sinónimos\")]\n  O -->|\"normalizar\"| C[\"Clase canónica<br/>Proveedor\"]\n  C --> G[\"Grafo con un solo tipo\"]\n  U[\"Usuario busca<br/>«proveedor»\"] --> O\n  O -->|\"ampliar\"| Q[\"proveedor OR vendedor<br/>OR contratista OR suplidor\"]\n  Q --> I[\"Índice de texto completo\"]"
+   }
+  ],
+  "Demo": [
+   {
+    "title": "Ciclo de vida de un tipo propuesto por el agente",
+    "caption": "Observa la rama de lo desconocido: no se inventa una clase, se marca y una persona decide si la ontología crece.",
+    "mermaid": "flowchart TD\n  A[\"El agente propone un tipo<br/>«contratista »\"] --> B[\"normalizar()<br/>minúsculas y sin espacios\"]\n  B --> C{\"¿Coincide con una clase<br/>o un sinónimo?\"}\n  C -->|\"sí\"| D[\"Se guarda como Proveedor\"]\n  C -->|\"no\"| E[\"Sin clasificar\"]\n  E --> F[\"Revisión semanal<br/>del dueño de la ontología\"]\n  F -->|\"clase o sinónimo nuevo\"| G[\"Se prueba con preguntas reales\"]\n  G --> H[\"Se agrega a la ontología\"]"
+   },
+   {
+    "title": "Antes y después de la ontología",
+    "caption": "Compara el conteo: sin ontología la pregunta ve tres entidades sueltas; con ella, un solo tipo donde comparar nombres.",
+    "mermaid": "flowchart LR\n  A1[\"Transportes del Valle<br/>tipo proveedor\"] --> X{\"Sin ontología<br/>tres tipos\"}\n  A2[\"Transportes del Valle S.A.S.<br/>tipo vendedor\"] --> X\n  A3[\"TdV<br/>tipo contratista\"] --> X\n  X -->|\"clases y sinónimos acordados\"| O[(\"Ontología\")]\n  O --> B1[\"Un solo tipo<br/>clase Proveedor\"]\n  B1 --> R[\"Conteo correcto<br/>de proveedores\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Sinónimos ambiguos",
+   "text": "Agregar «pedido» como sinónimo de Orden de compra en una empresa donde los clientes también hacen pedidos mezcla compras y ventas en la búsqueda y en el grafo. Si un sinónimo cambia de sentido según el área, no lo agregues o acláralo en la definición."
+  },
+  {
+   "title": "Jerarquías con excepciones",
+   "text": "Si «es un» no es verdad siempre, no es jerarquía. Poner Nota crédito bajo Factura porque a veces se parecen hará que buscar facturas traiga notas crédito que nadie pidió."
+  },
+  {
+   "title": "Clases que son atributos",
+   "text": "Crear «Proveedor activo» o «Proveedor nacional» como clases multiplica los tipos y vuelve a fragmentar el grafo. Eso son atributos de la instancia, no clases nuevas."
+  },
+  {
+   "title": "Dejar que el agente invente clases",
+   "text": "Si el contexto no dice explícitamente que no se inventan clases, el agente creará tipos nuevos cada vez que dude. La regla de marcar como «sin clasificar» es la que mantiene el vocabulario bajo control."
+  },
+  {
+   "title": "Ontología sin dueño",
+   "text": "Un vocabulario que nadie revisa se queda atrás del negocio en pocas semanas. Sin alguien que lea la lista de entidades sin clasificar y decida, la ontología deja de reflejar cómo habla la gente."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Extiende la ontología de Nortera",
+   "text": "Agrega al código de la demo la clase Nota crédito con padre Documento comercial y el sinónimo «nota de crédito». Llama a ampliar(\"Documento comercial\") y comprueba que la lista de términos creció. Luego llama a normalizar(\"Nota de Crédito\") y verifica que devuelve la clase canónica."
+  },
+  {
+   "title": "Detecta un ciclo",
+   "text": "En el diccionario PADRE, haz que Documento comercial tenga como padre a Factura. Antes de ejecutar ampliar, razona qué va a pasar y luego compruébalo. Escribe una función corta que recorra PADRE y avise si una clase llega a sí misma subiendo por sus ancestros."
+  },
+  {
+   "title": "Decide si es clase, instancia o atributo",
+   "text": "Clasifica estos términos: Cliente, Transportes del Valle, Factura vencida, Contrato, NIT, Orden de compra urgente. Deberías concluir que Cliente y Contrato son clases, Transportes del Valle una instancia, y que vencida, urgente y el NIT son atributos, no clases nuevas."
+  }
+ ],
+ "image": {
+  "prompt": "Three scattered puzzle pieces of slightly different shapes and shades drifting apart on the left, and on the right the same pieces locked together into one solid tile that sits as a leaf on a small, neat branching tree. A thin bridge of thread connects the scattered side to the tree, suggesting a shared vocabulary that unifies many names into one concept within a clear hierarchy. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Tres piezas sueltas que, al otro lado, encajan en una sola y forman una hoja de un árbol ordenado."
  }
 }

@@ -452,6 +452,10 @@
   "En 2023, en Nueva York, dos abogados presentaron ante un juez federal un escrito con seis sentencias que no existían. Las había generado un chat de inteligencia artificial, con nombres, fechas y citas que sonaban perfectas, y el juez los multó. Es el caso Mata contra Avianca.",
   "En esta lección aprendes qué es exactamente una alucinación, por qué no es un fallo raro sino algo esperable, y cómo se construye un sistema que las reduce y las deja al descubierto."
  ],
+ "image": {
+  "src": "/img/lecciones/alucinaciones.webp",
+  "alt": "Una lupa revisa una página cuyas líneas están atadas con hilos a fichas de fuente, salvo una línea con un hilo suelto que no lleva a ninguna parte."
+ },
  "article": [
   {
    "title": "El problema",
@@ -505,7 +509,8 @@
    ],
    "text": [
     "La palabra alucinación suena a algo extraño o excepcional. En realidad describe algo muy concreto, y muy común: contenido inventado, presentado con la misma seguridad que un dato real. Lo peligroso no es que sea falso, sino que no se nota. Tiene el formato correcto, el tono correcto y las palabras correctas.",
-    "En una empresa como Nortera Logística toma tres formas típicas. Una cifra: un plazo, un monto o un porcentaje que no está en ningún documento. Una cita: una cláusula o una sección que no existe. Y una norma: un artículo de ley o una política interna inventados."
+    "En una empresa como Nortera Logística toma tres formas típicas. Una cifra: un plazo, un monto o un porcentaje que no está en ningún documento. Una cita: una cláusula o una sección que no existe. Y una norma: un artículo de ley o una política interna inventados.",
+    "Una forma útil de reconocer una alucinación es preguntarse quién va a usar el dato sin volver al documento. Las 3 formas típicas comparten eso. Un plazo de 45 días se copia en un correo a un proveedor, una cláusula novena se cita en una reclamación, una norma inventada termina en un informe. El daño no ocurre cuando el modelo escribe, sino cuando ese texto sale de la conversación y se trata como un hecho. Por eso el riesgo crece con lo concreto: una cifra o una referencia pesan más que una opinión general."
    ]
   },
   {
@@ -531,13 +536,21 @@
       }
      ],
      "note": "Por eso pedirle «no inventes» ayuda poco: no cambia el mecanismo."
+    },
+    {
+     "type": "mermaid",
+     "title": "Cuándo se abre la puerta a inventar",
+     "caption": "Sigue las ramas: sin pasaje, o sin reglas claras, el camino termina en un dato inventado.",
+     "code": "flowchart TD\nA[\"Pregunta sobre un dato de Nortera\"] --> B{\"¿Hay un pasaje en el contexto?\"}\nB -->|\"no\"| C[\"Completa lo más probable\"]\nC --> F[\"Cifra, cita o norma inventada\"]\nB -->|\"sí\"| D{\"¿Hay reglas de citar<br/>y de decir no lo encuentro?\"}\nD -->|\"no\"| E[\"Puede mezclar pasaje y memoria\"]\nE --> F\nD -->|\"sí\"| G[\"Responde desde el pasaje<br/>o admite que falta\"]"
     }
    ],
    "text": [
     "Si se sabe que el modelo inventa, cabe preguntarse por qué no se corrige sin más. La razón es que la alucinación sale del mismo mecanismo que hace útil al modelo.",
     "La primera causa es que un modelo genera la continuación más probable. Si le preguntas por el plazo de pago de un contrato que nunca vio, lo más probable después de «el plazo es de» es un número con días. Y eso escribe, porque completar es lo único que sabe hacer.",
     "La segunda causa es la frecuencia en el entrenamiento. Lo que vio muchas veces, como la capital de un país, lo reproduce bien. Lo que vio pocas veces, como el nombre de un proveedor pequeño o una resolución local, lo recuerda mal y lo mezcla con datos parecidos.",
-    "La tercera está en cómo se evalúa a los modelos: en muchas evaluaciones, un «no sé» vale lo mismo que una respuesta equivocada, cero puntos. Un modelo que adivina saca mejor nota que uno que se abstiene, y por eso, por defecto, tiende a contestar algo."
+    "La tercera está en cómo se evalúa a los modelos: en muchas evaluaciones, un «no sé» vale lo mismo que una respuesta equivocada, cero puntos. Un modelo que adivina saca mejor nota que uno que se abstiene, y por eso, por defecto, tiende a contestar algo.",
+    "La nota de la sección lo advierte: pedirle «no inventes» ayuda poco. La razón es que el modelo no tiene una lista interna de lo que sabe y lo que no; para él, escribir un dato real y uno inventado es el mismo acto de continuar el texto. Lo que sí cambia el comportamiento es cambiar lo que tiene delante: pasajes concretos, la instrucción de citar cada dato y una frase exacta para cuando falta información. Esas piezas le dan algo que copiar en lugar de algo que imaginar.",
+    "La segunda causa explica un patrón que verás a menudo: el modelo acierta lo general y falla lo particular. Sabe qué es un contrato de transporte, pero no el plazo de pago del contrato de Nortera con Transportes Andinos. Los datos que más le importan a una empresa, sus proveedores, sus códigos, sus políticas internas, son justo los que menos aparecen en un texto de entrenamiento, o los que nunca aparecieron."
    ]
   },
   {
@@ -549,6 +562,7 @@
      "type": "diagram",
      "title": "Verificar cada cita",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0([\"Pregunta<br/>«¿plazo de pago con Transportes Andinos?»\"])\n  n1[\"Buscar pasajes<br/>P1 · cláusula sexta\"]\n  n2(\"Modelo<br/>responde solo desde P1 y cita [P1]\")\n  n3[\"Verificar citas<br/>¿cada cita es un pasaje leído?\"]\n  n4[\"Respuesta citada<br/>un clic lleva al pasaje\"]\n  n5[\"Cita inventada<br/>se descarta\"]\n  n0 --> n1\n  n1 --> n2\n  n2 --> n3\n  n3 -->|\"sí\"| n4\n  n3 -->|\"no\"| n5",
      "nodes": [
       {
        "label": "Pregunta",
@@ -624,13 +638,21 @@
      },
      "win": "right",
      "verdict": "OWASP incluye la desinformación entre los 10 riesgos de las aplicaciones con LLM."
+    },
+    {
+     "type": "mermaid",
+     "title": "La pregunta de la demo, con verificación",
+     "caption": "Observa el paso que casi todos olvidan: el sistema revisa las citas antes de responder.",
+     "code": "sequenceDiagram\nparticipant U as Usuario\nparticipant S as Sistema\nparticipant B as Buscador\nparticipant M as Modelo\nU->>S: ¿Cuáles son el plazo de pago y la multa por mora?\nS->>B: Buscar pasajes del contrato\nB-->>S: P1 cláusula sexta y P2 cláusula octava\nS->>M: Pasajes y reglas de anclaje\nM-->>S: Respuesta que cita P1, P2 y P7\nS->>S: Verificar citas contra P1 y P2\nS-->>U: Plazo de 30 días citado y aviso de que la multa no aparece"
     }
    ],
    "text": [
     "La idea central para combatir las alucinaciones se llama anclaje, o grounding en inglés. En vez de pedirle al modelo que recuerde, le das el texto y le exiges que responda desde ahí.",
     "El flujo funciona así. Llega la pregunta por el plazo de pago con Transportes Andinos. Primero se buscan los pasajes que hablan de eso, por ejemplo la cláusula sexta, con una etiqueta como P1. Luego el modelo responde solo desde ese pasaje y marca de dónde sale cada dato.",
     "Después viene el paso que casi todos olvidan: verificar. Cada cita de la respuesta se compara con los pasajes que de verdad se entregaron. Si cita algo que existe, la respuesta queda con un enlace a la fuente. Si cita algo que nunca leyó, esa cita se descarta.",
-    "La última pieza es el «no sé». Si los pasajes no responden la pregunta, un buen sistema lo dice: «no lo encuentro en los documentos». Para quien usa la respuesta, un «no sé» honesto vale mucho más que un dato probable que alguien va a copiar en un correo."
+    "La última pieza es el «no sé». Si los pasajes no responden la pregunta, un buen sistema lo dice: «no lo encuentro en los documentos». Para quien usa la respuesta, un «no sé» honesto vale mucho más que un dato probable que alguien va a copiar en un correo.",
+    "Recorre el flujo con la pregunta de la demo, el plazo de pago y la multa por mora. La búsqueda trae 2 pasajes: P1, la cláusula sexta con el pago a 30 días, y P2, la cláusula octava con la póliza del 20 %. Ninguno habla de multa por mora. Un sistema anclado responde el plazo citando P1 y dice que no encuentra la multa. Si en cambio el modelo escribe que la multa es del 5 % y cita P7, la verificación ve que P7 nunca se entregó y descarta esa frase antes de que llegue a quien preguntó.",
+    "Qué hacer con una frase descartada es una decisión de diseño. Puedes quitarla en silencio, mostrarla marcada como no verificada o pedirle al modelo que reescriba la respuesta sin ella. Quitarla sin aviso deja una respuesta más corta que quizá ya no responde todo; marcarla deja que la persona decida. Lo que no debe pasar es que se muestre con el mismo aspecto que una frase citada y comprobada."
    ]
   },
   {
@@ -665,12 +687,19 @@
       "FUERA El contrato se renueva solo."
      ],
      "caption": "Comprobar que la cita existe no prueba que el pasaje diga eso: el clic a la fuente sigue siendo clave."
+    },
+    {
+     "type": "mermaid",
+     "title": "Qué decide citas.py para cada frase",
+     "caption": "Mira que una frase necesita pasar las dos preguntas para quedar en OK.",
+     "code": "flowchart LR\nA[\"Frase de la respuesta\"] --> B{\"¿Tiene al menos una cita?\"}\nB -->|\"no\"| X[\"FUERA\"]\nB -->|\"sí\"| C{\"¿Todas las citas<br/>estaban entre los leídos?\"}\nC -->|\"no\"| X\nC -->|\"sí\"| O[\"OK\"]"
     }
    ],
    "text": [
     "El ejemplo empieza por las instrucciones al modelo, con tres reglas: responder solo con los pasajes, citar cada dato con su etiqueta entre corchetes y usar una frase exacta para cuando el dato no está.",
     "La verificación está escrita en Python puro, sin librerías externas. Recibe los pasajes que se leyeron, P1 y P2, y una respuesta del modelo. El código parte la respuesta en frases, extrae las citas de cada una y marca como fuera toda frase sin cita o con una cita que no se leyó.",
-    "El resultado real es elocuente. Las dos primeras frases pasan, porque citan pasajes que existen. La frase sobre una multa del 5 % cita P7, que nadie leyó, así que queda fuera. Y la frase sobre la renovación automática no cita nada, así que también queda fuera. Lo inventado queda al descubierto sin que nadie tenga que revisarlo a mano."
+    "El resultado real es elocuente. Las dos primeras frases pasan, porque citan pasajes que existen. La frase sobre una multa del 5 % cita P7, que nadie leyó, así que queda fuera. Y la frase sobre la renovación automática no cita nada, así que también queda fuera. Lo inventado queda al descubierto sin que nadie tenga que revisarlo a mano.",
+    "Fíjate en lo que hace cada expresión regular del código. La primera parte la respuesta después de cada punto seguido de espacio, así que una abreviatura como «art.» o «núm.» podría cortar mal una frase; con textos reales conviene un separador más cuidadoso. La segunda busca etiquetas con la forma P más dígitos entre corchetes. Y la condición final exige dos cosas a la vez: que la frase tenga al menos una cita y que ninguna sea desconocida. Basta que falle una de las dos para que la frase quede fuera."
    ]
   },
   {
@@ -691,6 +720,42 @@
    "text": [
     "Una alucinación es una respuesta plausible pero falsa, dicha con seguridad. Ocurre porque el modelo completa sin fuente. Se combate con anclaje: pasajes, una cita por dato y la verificación de cada cita. Y un buen sistema prefiere decir «no lo encuentro» antes que inventar."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Confiar en «no inventes»",
+   "text": "Una instrucción así no cambia el mecanismo. Sin pasajes y sin una frase para cuando falta el dato, el modelo sigue completando lo probable."
+  },
+  {
+   "title": "Mostrar citas sin verificarlas",
+   "text": "Una cita con el formato correcto puede apuntar a un pasaje que nunca se entregó. Si no se compara con lo leído, la cita inventada da más credibilidad al error."
+  },
+  {
+   "title": "Dar por probado el contenido",
+   "text": "Que la cita exista no prueba que el pasaje diga eso. Una frase con 45 días que cite P1 pasaría la verificación aunque P1 diga 30."
+  },
+  {
+   "title": "Castigar el «no lo encuentro»",
+   "text": "Si mides tu sistema solo por cuántas preguntas responde, lo empujas a adivinar. Cuenta las abstenciones correctas como aciertos."
+  },
+  {
+   "title": "Juzgar por el tono",
+   "text": "Una respuesta segura y bien escrita no es señal de verdad. La única señal útil es el pasaje que la respalda."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Una frase con una cita buena y una mala",
+   "text": "Agrega a la respuesta de citas.py la frase «La póliza es del 20 % del valor [P2] [P9].» y predice el resultado antes de correrlo. Debería quedar FUERA con P9 en la lista, porque basta una cita desconocida."
+  },
+  {
+   "title": "El límite de la verificación",
+   "text": "Cambia la primera frase a «El plazo de pago es de 45 días [P1].» y córrelo. Verás que pasa como OK aunque el dato es falso: el código comprueba que P1 se leyó, no lo que dice. Piensa cómo comprobarías que el número aparece en el texto de P1."
+  },
+  {
+   "title": "Escribe la respuesta correcta",
+   "text": "Con las instrucciones de la demo y solo P1 y P2, pregunta por la fecha de vencimiento del contrato. Antes de probarlo con un modelo, escribe tú la respuesta ideal: debería ser exactamente la frase acordada para cuando el dato no está."
   }
  ],
  "demoSteps": [

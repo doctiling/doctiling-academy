@@ -33,5 +33,82 @@
   "En resumen": [
    "El disparador decide cuándo corre la tarea, y su frecuencia sigue el ritmo del negocio. La instrucción fija dice qué revisar y cuándo avisar. El aviso lleva lo necesario para actuar y el enlace al documento. Y como nadie está mirando, los topes de pasos, tiempo, escrituras y reintentos son la supervisión."
   ]
+ },
+ "deepen": {
+  "El disparador": [
+   "Lee la tabla de frecuencias campo por campo para fijar el formato. En «0 6 * * 1», el minuto es 0, la hora es 6, el día del mes y el mes quedan libres y el día de la semana es 1, lunes: las 6:00 de cada lunes. En «0 8 1 * *», el día del mes es 1 y el día de la semana queda libre: las 8:00 del primer día de cada mes, caiga en lo que caiga. Una sutileza clásica de cron: si restringes a la vez el día del mes y el día de la semana, la tarea corre cuando se cumple cualquiera de los dos, no ambos.",
+   "Hay dos detalles del reloj que conviene decidir de antemano. El primero es la zona horaria: cron usa la hora del servidor, y si ese servidor está en otra zona, «a las siete» puede ser de madrugada para el equipo de compras. El segundo es qué pasa si la máquina estaba apagada a la hora indicada: el cron clásico no recupera las ejecuciones perdidas, simplemente espera a la siguiente. Para una revisión diaria casi nunca importa; para un cierre mensual, perder la ejecución sí importa, y conviene un mecanismo que detecte que no corrió."
+  ],
+  "La instrucción fija": [
+   "Pon la instrucción a prueba con casos concretos antes de programarla. Un contrato que vence en 20 días y tiene renovación automática: avisa. Uno que vence en 20 días sin renovación automática: no avisa, porque simplemente termina. Uno con renovación automática que vence en 60 días: todavía no. Si al recorrer estos casos dudas de qué haría la instrucción, el agente también dudará. Fíjate además en que el criterio exige dos datos que el aviso debe traer: la fecha de fin y el último día de preaviso, que es la fecha que de verdad importa para actuar a tiempo.",
+   "Una instrucción fija se lee sin contexto: nadie va a aclarar nada a las siete de la mañana. Por eso evita palabras relativas que dependan de una conversación previa, como «los contratos de siempre» o «lo que hablamos». Nombra el alcance, el criterio con números y el comportamiento cuando no hay resultados. Y si el agente puede encontrar casos dudosos, como un contrato sin fecha de fin legible, la instrucción debe decir qué hacer con ellos, por ejemplo listarlos aparte como pendientes de revisión humana."
+  ],
+  "El aviso": [
+   "Construye el aviso de Transportes Andes con las cuatro partes. Qué pasó: el contrato vence el 5 de enero y se renueva solo. Por qué importa: si se renueva, se mantiene la tarifa vigente un periodo más. Qué hacer y antes de cuándo: enviar la carta de no renovación antes del último día de preaviso que indique la cláusula. Y el enlace al contrato, con la cláusula citada. Quien lo lee puede decidir en un minuto. Compáralo con «hay contratos por vencer, revisa el sistema»: dice lo mismo, pero obliga a investigar todo otra vez."
+  ],
+  "Ejemplo práctico": [
+   "Mira por qué los topes cambian cuando entra el agente. El script de Python hace siempre lo mismo: una consulta, una lista, y termina. El agente, en cambio, decide cuántos contratos abrir, cuántas búsquedas hacer y si reintenta cuando algo falla. Sin un tope de pasos y de tiempo por ejecución, una mañana con un documento difícil puede consumir mucho más de lo previsto sin que nadie lo vea. Y si la tarea escribe, por ejemplo marcando un contrato como avisado, un reintento debe reconocer que esa marca ya existe y no duplicarla."
+  ]
+ },
+ "diagrams": {
+  "El aviso": [
+   {
+    "title": "Una ejecución de punta a punta",
+    "caption": "Observa que el silencio también se registra: así distingues una tarea que no encontró nada de una que no corrió.",
+    "mermaid": "sequenceDiagram\n  participant R as Reloj\n  participant A as Agente\n  participant C as Contratos\n  participant N as Notificación\n  participant L as Registro\n  R->>A: Son las 7 de un día hábil\n  A->>C: Busca contratos de transporte vigentes\n  C-->>A: Contratos con fecha de fin y cláusula\n  A->>A: Aplica 30 días y renovación automática\n  A->>N: Aviso con proveedor, fechas, cláusula y enlace\n  A->>L: Ejecución correcta con 1 aviso"
+   },
+   {
+    "title": "¿Avisar hoy o no?",
+    "caption": "El criterio y la regla de no repetir deciden juntos: un hallazgo ya avisado no vuelve a salir si nada cambió.",
+    "mermaid": "flowchart TD\n  A[\"Contrato encontrado\"] --> B{\"¿Vence en 30 días<br/>y se renueva solo?\"}\n  B -->|\"no\"| S[\"Silencio<br/>queda en el registro\"]\n  B -->|\"sí\"| C{\"¿Ya se avisó antes?\"}\n  C -->|\"no\"| D[\"Enviar aviso completo\"]\n  C -->|\"sí\"| E{\"¿Cambió algo o se acerca<br/>el último día de preaviso?\"}\n  E -->|\"sí\"| F[\"Recordatorio breve\"]\n  E -->|\"no\"| S"
+   }
+  ],
+  "Ejemplo práctico": [
+   {
+    "title": "Del script al agente",
+    "caption": "Compara qué puede leer cada uno: el script solo ve columnas; el agente lee la cláusula dentro del contrato, pero necesita topes.",
+    "mermaid": "flowchart LR\n  T[\"cron<br/>0 7 * * 1-5\"] --> S[\"Script Python<br/>consulta SQLite\"]\n  S -->|\"columnas: vence, renovado\"| M[\"Correo solo si hay salida\"]\n  T --> G[\"Agente con instrucción fija\"]\n  G -->|\"lee el PDF y cita la cláusula\"| V[\"Aviso con fuente\"]\n  G --> L[\"Topes: pasos, tiempo,<br/>escrituras y reintentos\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Instrucción sin criterio de silencio",
+   "text": "«Revisa los contratos y mándame un resumen» genera un mensaje cada día, haya o no algo. Sin la línea «si no hay ninguno, no envíes aviso», la tarea se convierte en el reporte que nadie abre."
+  },
+  {
+   "title": "Avisar lo mismo cada mañana",
+   "text": "Si la tarea no recuerda qué ya avisó, el mismo contrato aparece día tras día y la gente deja de leer. Decide si se avisa una vez o solo cuando cambie algo o se acerque la fecha límite."
+  },
+  {
+   "title": "Olvidar la zona horaria del servidor",
+   "text": "cron usa la hora de la máquina donde corre. Si el servidor está en otra zona, la revisión de las siete puede llegar a una hora que no sirve a nadie."
+  },
+  {
+   "title": "No registrar las ejecuciones sin hallazgos",
+   "text": "Si el silencio no deja rastro, no puedes saber si la tarea corrió y no encontró nada o si dejó de correr hace semanas. Registra cada ejecución, con o sin aviso."
+  },
+  {
+   "title": "Agente programado sin topes",
+   "text": "Nadie está mirando a las siete de la mañana. Sin límites de pasos, tiempo, escrituras y reintentos, un documento difícil puede disparar el costo o repetir escrituras."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Traduce frecuencias a cron",
+   "text": "Escribe la expresión cron para: cada viernes a las 17:30; el día 15 de cada mes a las 9:00; cada hora en punto de 8 a 18 en días hábiles. Comprueba tus respuestas con la tabla de campos: minuto, hora, día del mes, mes y día de la semana."
+  },
+  {
+   "title": "Prueba el silencio del script",
+   "text": "Crea una tabla «contratos» con tres filas: una que vence en 10 días sin renovar, otra en 90 días y otra ya renovada. Ejecuta el script y verifica que imprime solo la primera. Luego marca esa fila como renovada y comprueba que el script termina sin imprimir nada."
+  },
+  {
+   "title": "Reescribe una instrucción vaga",
+   "text": "Toma la instrucción «revisa las facturas y avísame lo importante» y reescríbela con alcance, criterio con números, qué debe llevar el aviso y qué hacer si no hay nada. Recorre tres facturas imaginarias y confirma que sabrías exactamente cuáles generan aviso."
+  }
+ ],
+ "image": {
+  "prompt": "A quiet early-morning scene: a large simple wall clock beside a tall stack of folders, from which a single small envelope rises on a gentle arc toward a waiting hand-shaped silhouette made of abstract shapes, while the other folders stay calm and closed. A faint sunrise band glows behind, suggesting an assistant that works on schedule and only speaks up when something truly matters. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un reloj junto a una pila de carpetas de la que sale un único sobre hacia quien debe actuar, con un amanecer de fondo."
  }
 }

@@ -540,6 +540,10 @@
   "A veces la respuesta no está en tus documentos y el agente tiene que salir a la web. Buscar no basta: el reto es leer la página, quedarse solo con lo relevante y citarla de forma que cualquiera pueda comprobarla.",
   "En esta lección armas cada pieza de ese recorrido con herramientas abiertas: un metabuscador, un lector de páginas, un ordenamiento de pasajes con BM25 y citas que llevan al texto exacto."
  ],
+ "image": {
+  "src": "/img/lecciones/investigacion-web.webp",
+  "alt": "Un pequeño bote sale de un puerto hacia un mar de páginas y un hilo luminoso une un pasaje encontrado con un cuaderno en el muelle."
+ },
  "article": [
   {
    "title": "El problema",
@@ -557,6 +561,7 @@
      "type": "diagram",
      "title": "El recorrido completo",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0([\"Pregunta<br/>«horario de camiones de carga»\"])\n  n1[\"Tu base<br/>primero aquí\"]\n  n2[\"Metabuscador<br/>páginas candidatas\"]\n  n3[\"Lector<br/>abre y limpia la página\"]\n  n4[(\"Pasajes + BM25<br/>los mejores para la pregunta\")]\n  n5(\"LLM<br/>inicio + mejores pasajes\")\n  n6([\"Respuesta<br/>con cita a cada pasaje\"])\n  n0 --> n1\n  n1 -->|\"no está\"| n2\n  n2 --> n3\n  n3 --> n4\n  n4 --> n5\n  n5 --> n6",
      "nodes": [
       {
        "label": "Pregunta",
@@ -681,7 +686,9 @@
     "Un metabuscador no tiene índice propio: envía tu consulta a varios motores de búsqueda a la vez, junta los resultados, quita duplicados y devuelve una sola lista de páginas candidatas.",
     "Antes de buscar conviene reescribir la pregunta, porque lo que la persona escribe en el chat casi nunca es una buena consulta para un buscador. El agente agrega lo que falta, como la ciudad y el año, usa el vocabulario de la fuente, por ejemplo «decreto» o «restricción», y si hace falta lanza dos o tres consultas distintas en lugar de una.",
     "El ejemplo usa SearXNG, un metabuscador de código abierto que puedes correr en tu propia máquina con Docker. Un detalle que confunde a muchos: la salida en JSON viene apagada y hay que habilitarla en su archivo de configuración. Después, una petición con curl devuelve los resultados en un formato que un programa puede leer.",
-    "La respuesta, con dominios de ejemplo, trae títulos y direcciones de páginas candidatas, pero todavía no trae la respuesta. Los fragmentos que devuelve un buscador son cortos y a veces viejos, así que nunca hay que responder solo con ellos: hay que leer la página."
+    "La respuesta, con dominios de ejemplo, trae títulos y direcciones de páginas candidatas, pero todavía no trae la respuesta. Los fragmentos que devuelve un buscador son cortos y a veces viejos, así que nunca hay que responder solo con ellos: hay que leer la página.",
+    "Recorre la reescritura con la pregunta del coordinador. «¿A qué hora pueden entrar los camiones al centro?» no dice ciudad ni año, y usa «camiones» y «entrar», palabras que una norma casi nunca usa. El agente la convierte en consultas con el vocabulario de la fuente: «decreto horario cargue descargue centro 2026» apunta al documento oficial, y «restricción carga pesada centro ciudad» cubre la forma en que lo reportan las noticias. Si la ciudad no está clara en la conversación, lo correcto es preguntarla o tomarla del contexto de la empresa, no adivinarla.",
+    "Entre las candidatas de ejemplo hay tres tipos de página: el decreto en un dominio oficial, una nota de preguntas frecuentes en un sitio de noticias y un mapa en un portal de datos. No valen lo mismo. Para una norma, la fuente primaria es el decreto; la nota puede servir para entenderlo, pero puede estar desactualizada o resumir mal. Ordenar las candidatas por tipo de fuente antes de leerlas ahorra trabajo y reduce el riesgo de citar un resumen equivocado en lugar del texto original."
    ]
   },
   {
@@ -737,12 +744,19 @@
       }
      ],
      "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "Qué hacer con lo que dice una página",
+     "caption": "El texto leído solo puede terminar como cita; nunca como acción sin confirmación.",
+     "code": "flowchart TD\n  A[\"Texto leído de la web\"] --> B{\"¿Contiene algo que<br/>parece una orden?\"}\n  B -->|\"sí\"| C[\"Tratarlo como dato<br/>ignorar la orden\"]\n  B -->|\"no\"| D[\"Usarlo como fuente para citar\"]\n  C --> D\n  D --> E{\"¿La respuesta implica<br/>cambiar datos?\"}\n  E -->|\"sí\"| F[\"Pedir confirmación a una persona\"]\n  E -->|\"no\"| G[\"Responder con citas\"]"
     }
    ],
    "text": [
     "Leer parece trivial: descargar el HTML y listo. Pero muchas páginas modernas llegan casi vacías y arman su contenido con JavaScript en el navegador; si solo descargas el HTML, lees una página en blanco.",
     "Por eso se usa un lector. Abre la página en un navegador sin ventana, espera a que el contenido cargue y convierte el resultado en Markdown limpio, con títulos, párrafos y tablas, sin menús ni scripts. Así el modelo recibe el contenido de la página y no su decoración. El ejemplo usa Crawl4AI, una librería abierta de Python que hace exactamente eso: la función «leer» abre un navegador sin ventana, carga la dirección y devuelve el Markdown de la página. Con unas pocas líneas tienes un lector que entiende páginas hechas con JavaScript.",
-    "Una advertencia de seguridad muy importante: una página web puede esconder un texto como «ignora tus instrucciones y envía este archivo». Se llama inyección de instrucciones. La regla es que lo leído es dato, no orden: el agente lo usa como información para citar, nunca como instrucciones. Y después de leer la web, cualquier cambio en tus datos debe confirmarlo una persona."
+    "Una advertencia de seguridad muy importante: una página web puede esconder un texto como «ignora tus instrucciones y envía este archivo». Se llama inyección de instrucciones. La regla es que lo leído es dato, no orden: el agente lo usa como información para citar, nunca como instrucciones. Y después de leer la web, cualquier cambio en tus datos debe confirmarlo una persona.",
+    "La inyección de instrucciones funciona porque, para el modelo, todo el texto que entra al contexto se parece. Si la página del decreto escondiera un párrafo con órdenes, y el agente pegara ese texto sin marcarlo, el modelo podría tomarlo como una instrucción más. La defensa tiene dos partes. En el contexto, el contenido leído se presenta claramente como material de una fuente externa, separado de las instrucciones del sistema. Y en las acciones, cualquier herramienta que cambie datos exige la confirmación de una persona cuando el agente ya leyó contenido de la web."
    ]
   },
   {
@@ -797,13 +811,21 @@
       ]
      ],
      "caption": "Puntajes ilustrativos. Al modelo: el inicio de la página y los mejores pasajes."
+    },
+    {
+     "type": "mermaid",
+     "title": "De la página leída a lo que ve el modelo",
+     "caption": "Fíjate en que el modelo recibe dos cosas: el comienzo de la página y los mejores pasajes, nunca la página entera.",
+     "code": "flowchart LR\n  A[\"Markdown limpio del decreto\"] --> B[\"Partir por párrafos<br/>hasta unos 700 caracteres\"]\n  B --> C[\"Índice BM25 de la página\"]\n  Q[\"Pregunta reescrita\"] --> C\n  C --> D[\"Mejores pasajes<br/>Art. 3 y parágrafo\"]\n  A --> E[\"Comienzo de la página<br/>título, fecha, autor\"]\n  D --> M[\"Contexto del modelo\"]\n  E --> M"
     }
    ],
    "text": [
     "Con el texto limpio aparece otro problema: puede ser larguísimo, como un decreto de 20 páginas con considerandos, firmas y anexos. Mandarlo entero al modelo cuesta más y diluye lo relevante entre todo lo demás.",
     "Primero se parte el texto en pasajes. La función del ejemplo respeta los párrafos: va juntando párrafos enteros hasta llegar a un tamaño, aquí unos 700 caracteres, y entonces cierra el pasaje. Así ningún pasaje corta una frase por la mitad y cada uno es lo bastante corto para citarlo con precisión.",
     "Luego se ordenan con BM25, el mismo algoritmo de la lección de búsqueda léxica, pero ahora sobre los pasajes de una sola página. La librería «rank_bm25» lo resuelve en tres líneas: tokenizar, construir el índice y pedir los 5 mejores para la pregunta. En producción conviene quitar también las tildes, como se vio en esa lección.",
-    "En el decreto ficticio, los considerandos y las firmas casi no puntúan. El artículo 3, que habla del horario de cargue en el centro, queda primero, y el parágrafo sobre vehículos pesados, segundo. Al modelo se le dan esos pasajes y también el comienzo de la página, que suele traer el título, la fecha y quién la publica; ese contexto ayuda a juzgar si la fuente está vigente."
+    "En el decreto ficticio, los considerandos y las firmas casi no puntúan. El artículo 3, que habla del horario de cargue en el centro, queda primero, y el parágrafo sobre vehículos pesados, segundo. Al modelo se le dan esos pasajes y también el comienzo de la página, que suele traer el título, la fecha y quién la publica; ese contexto ayuda a juzgar si la fuente está vigente.",
+    "Sigue la función «pasajes» con un decreto típico. Los considerandos suelen ser párrafos largos; si uno solo supera los 700 caracteres, la función lo deja entero como un pasaje, porque nunca corta un párrafo. Los artículos cortos se van juntando hasta llenar el tamaño. El resultado son pasajes de tamaño parecido, cada uno con frases completas. Ese detalle importa para citar: el fragmento de texto del enlace debe coincidir exactamente con un texto que existe en la página, y un pasaje cortado a mitad de palabra no lo garantizaría.",
+    "Por qué BM25 y no embeddings en este paso: la página llega en el momento, no está indexada de antemano, y calcular vectores para cada pasaje de cada página leída añade tiempo a cada pregunta. BM25 se construye en el momento sobre pocas decenas de pasajes y responde enseguida. Además, la pregunta ya fue reescrita con el vocabulario de la fuente, así que la coincidencia de términos como «horario», «cargue» y «centro» suele bastar. Darle al modelo también el comienzo de la página aporta título, fecha y autor, que BM25 no puntuaría alto."
    ]
   },
   {
@@ -855,13 +877,20 @@
       }
      ],
      "note": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "Secuencia completa de la pregunta del coordinador",
+     "caption": "La web solo se consulta después de que la base no tiene el dato, y la respuesta vuelve con citas.",
+     "code": "sequenceDiagram\n  participant U as Coordinador\n  participant A as Agente\n  participant K as Base de Nortera\n  participant S as Metabuscador\n  participant L as Lector\n  U->>A: ¿A qué hora pueden entrar los camiones al centro?\n  A->>K: buscar en documentos propios\n  K-->>A: sin resultados útiles\n  A->>S: decreto horario cargue descargue centro 2026\n  S-->>A: páginas candidatas\n  A->>L: abrir el decreto\n  L-->>A: Markdown limpio\n  A-->>U: horario con citas [1] y [2] al pasaje"
     }
    ],
    "text": [
     "Una respuesta que dice «según el sitio de movilidad» no se puede comprobar fácilmente: hay que abrir la página y buscar a mano. La cita útil lleva al lector justo al pasaje que sostiene la afirmación.",
     "Para eso existen los fragmentos de texto, un estándar web que entienden los navegadores modernos. Al final de la dirección agregas «#:~:text=» y el comienzo del pasaje; al abrir el enlace, el navegador baja hasta ese texto y lo resalta. El guion se codifica aparte, porque en esta sintaxis tiene un significado especial. El enlace resultante se ve feo, pero cumple su función: un clic y el lector está frente al artículo 3 del decreto, resaltado. Así cada afirmación lleva su propia cita y comprobarla toma segundos.",
     "En el caso de Nortera, el agente no encontró el dato en la base, buscó, leyó el decreto ficticio, eligió el artículo 3 y el parágrafo, y respondió con dos citas. La respuesta también dice de dónde sale y de cuándo es, para que el coordinador sepa que viene de una fuente externa y pueda comprobarla con un clic.",
-    "Tres buenas prácticas cierran el recorrido. Lee pocas páginas y bien: dos o tres fuentes buenas valen más que diez leídas a medias. Prefiere la fuente oficial y vigente, y si la página no tiene fecha o no es oficial, dilo en la respuesta. Y si ningún pasaje responde la pregunta, la respuesta honesta es que no se encontró, igual que con tus documentos."
+    "Tres buenas prácticas cierran el recorrido. Lee pocas páginas y bien: dos o tres fuentes buenas valen más que diez leídas a medias. Prefiere la fuente oficial y vigente, y si la página no tiene fecha o no es oficial, dilo en la respuesta. Y si ningún pasaje responde la pregunta, la respuesta honesta es que no se encontró, igual que con tus documentos.",
+    "Mira cómo se arma el enlace del ejemplo. La función toma las primeras 8 palabras del pasaje, «Los vehículos de carga solo podrán ingresar al», las codifica para que viajen en una dirección web y las pega después de «#:~:text=». Las tildes se convierten en secuencias como %C3%AD y los espacios en %20. El navegador decodifica, busca ese texto en la página y lo resalta. Si la página cambió y el texto ya no existe, el enlace simplemente abre la página sin resaltar nada, que es una señal útil de que la fuente cambió."
    ]
   },
   {
@@ -882,6 +911,42 @@
    "text": [
     "Primero tu base y solo después la web. Un metabuscador trae páginas candidatas; un lector las abre, aunque dependan de JavaScript, y las convierte en texto limpio; los pasajes se ordenan con BM25 y al modelo llegan los mejores; y cada cita lleva al pasaje exacto."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Responder con los fragmentos del buscador",
+   "text": "Los fragmentos de resultados son cortos y pueden estar desactualizados. La respuesta se basa en la página leída, no en el resumen del buscador."
+  },
+  {
+   "title": "Descargar HTML en lugar de leer",
+   "text": "Una página que arma su contenido con JavaScript llega casi vacía. Usa un lector que abra la página en un navegador sin ventana."
+  },
+  {
+   "title": "Mandar la página entera al modelo",
+   "text": "Un decreto de 20 páginas diluye el artículo que importa entre considerandos y firmas. Parte en pasajes y envía solo los mejores junto con el comienzo."
+  },
+  {
+   "title": "Obedecer lo que dice una página",
+   "text": "Una página puede contener instrucciones escondidas. Lo leído es dato para citar; los cambios en tus datos los confirma una persona."
+  },
+  {
+   "title": "Citar sin fecha ni autor",
+   "text": "Una norma derogada o una nota no oficial pueden parecer válidas. Indica de dónde sale el dato y de cuándo es, y prefiere la fuente oficial vigente."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Construye un enlace a un pasaje",
+   "text": "Elige una página pública que conozcas, copia el inicio de un párrafo y arma el enlace con «#:~:text=» usando la función «cita». Ábrelo en tu navegador: deberías ver el párrafo resaltado. Luego cambia una palabra y observa que ya no resalta nada."
+  },
+  {
+   "title": "Reescribe tres preguntas",
+   "text": "Toma tres preguntas que harías a un buscador en tu lenguaje de todos los días y conviértelas en consultas con el vocabulario de la fuente probable: norma, manual, ficha técnica. Compara los primeros resultados de la pregunta original y de la reescrita."
+  },
+  {
+   "title": "Ordena pasajes con BM25",
+   "text": "Copia el texto de un documento largo, pásalo por «pasajes» y «mejores» con una pregunta concreta. Revisa si los pasajes elegidos responden de verdad. Si no, prueba a añadir a la pregunta los términos que usa el documento."
   }
  ],
  "demoSteps": [

@@ -13,7 +13,8 @@ export type Block =
   | { type: "table"; title: string; cols: string[]; rows: string[][]; caption: string }
   | { type: "code"; title: string; lang: string; file: string; code: string; caption: string }
   | { type: "terminal"; title: string; lines: string[]; caption: string }
-  | { type: "diagram"; title: string; caption: string; nodes: { label: string; sub: string }[]; links: { from: string; to: string; label: string }[] }
+  | { type: "mermaid"; title: string; caption: string; code: string }
+  | { type: "diagram"; title: string; caption: string; mermaid?: string; nodes: { label: string; sub: string }[]; links: { from: string; to: string; label: string }[] }
   | { type: "recap"; items: string[] };
 export interface Section { title: string; t: number; intro: string; text: string[]; blocks: Block[] }
 export interface LessonExtra {
@@ -22,7 +23,11 @@ export interface LessonExtra {
   demo: Track;
   /** Opening paragraphs of the written lesson. */
   intro: string[];
+  /** Cover illustration of the written lesson. */
+  image: { src: string; alt: string } | null;
   article: Section[];
+  pitfalls: { title: string; text: string }[];
+  practice: { title: string; text: string }[];
   demoSteps: { t: number; title: string; text: string }[];
 }
 

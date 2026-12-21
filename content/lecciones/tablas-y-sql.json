@@ -520,6 +520,10 @@
   "Hacerle preguntas en lenguaje natural a una tabla y obtener cifras exactas es posible, pero no pegando la tabla en un chat. El modelo no debe leer las filas: debe entender el esquema y dejar que la base de datos haga las cuentas.",
   "En esta lección verás por qué un modelo no debe leer una tabla grande, qué necesita ver en su lugar, cómo se traduce una pregunta a SQL y cómo ejecutar esa consulta con protecciones de solo lectura, con una demo en Python y SQLite."
  ],
+ "image": {
+  "src": "/img/lecciones/tablas-y-sql.webp",
+  "alt": "Un haz de luz atraviesa un enorme archivo de cajas y selecciona solo las necesarias para formar una columna exacta."
+ },
  "article": [
   {
    "title": "El problema",
@@ -567,7 +571,8 @@
    "text": [
     "El punto de partida es entender un límite. Un modelo de lenguaje es muy bueno con las palabras, pero no es una calculadora. Y una tabla grande no es texto para leer: es un conjunto de datos para consultar.",
     "Hay tres razones. La primera es el tamaño: 50.000 filas no caben en la ventana de contexto y, aunque cupieran, cada consulta costaría una fortuna en tokens. La segunda es la aritmética: un modelo predice texto, y al sumar cientos de números se equivoca con facilidad.",
-    "La tercera es la que más importa en una empresa: una suma hecha de cabeza no se puede auditar. Si el resultado sale de una consulta, cualquiera puede leerla, ejecutarla otra vez y obtener exactamente la misma cifra."
+    "La tercera es la que más importa en una empresa: una suma hecha de cabeza no se puede auditar. Si el resultado sale de una consulta, cualquiera puede leerla, ejecutarla otra vez y obtener exactamente la misma cifra.",
+    "Un caso límite útil para entender el principio es la tabla pequeña. Si la tabla tuviera 20 filas, cabría en el contexto y el modelo podría leerla. Aun así, la suma seguiría hecha de cabeza y no habría consulta que mostrar ni repetir. El criterio no es solo el tamaño: es que una cifra que alguien va a usar para decidir debe salir de un cálculo que se pueda volver a ejecutar. Por eso el patrón es el mismo para 20 filas que para 50.000."
    ]
   },
   {
@@ -620,12 +625,20 @@
      "file": "prompt.txt",
      "code": "Eres un asistente que escribe SQL para SQLite.\nTabla disponible:\n{esquema}\nValores de ciudad_destino: {ciudades}\n\nReglas:\n- Escribe UNA sola consulta SELECT. Nunca modifiques datos.\n- Usa solo las columnas del esquema.\n- Si la pregunta no se responde con esta tabla, dilo.",
      "caption": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "Qué entra al contexto del modelo",
+     "caption": "El contexto se arma con piezas pequeñas que no crecen cuando la tabla crece.",
+     "code": "flowchart LR\n  A[\"Esquema con comentarios\"] --> P[\"Contexto del modelo\"]\n  B[\"Valores reales de ciudad_destino\"] --> P\n  C[\"3 filas de ejemplo\"] --> P\n  D[\"Reglas: un SELECT,<br/>sin inventar columnas\"] --> P\n  T[(\"Tabla de 50.000 filas\")] -.->|\"no entra\"| P"
     }
    ],
    "text": [
     "Para escribir una buena consulta, el modelo no necesita ver las filas. Necesita saber cómo es la tabla: cómo se llama, qué columnas tiene, de qué tipo es cada una y qué significan. En el esquema de la tabla de envíos, los comentarios son decisivos: la fecha se guarda como texto en formato año-mes-día, el valor del flete está en pesos y la columna «a tiempo» vale 1 cuando el envío llegó en el plazo. Esos detalles son los que evitan consultas equivocadas.",
     "Pero el esquema solo no basta. Si el modelo escribe Medellín sin tilde, o en mayúsculas, la consulta no encuentra nada y responde cero con total seguridad. Por eso, para las columnas de categorías, se le muestran los valores que existen, algo que una consulta sencilla devuelve en un segundo. El contexto final queda formado por el esquema con sus comentarios, los valores posibles de las categorías y, si quieres, tres filas de ejemplo para que vea el formato. Son unas pocas líneas, da igual si la tabla tiene 50.000 filas o 50 millones.",
-    "Las instrucciones también caben en pocas líneas: le das el esquema y los valores, le pides una sola consulta de lectura en el dialecto de tu base, aquí SQLite, y le prohíbes inventar columnas. La última regla es importante: si la pregunta no se puede responder con esa tabla, debe decirlo en lugar de forzar una consulta."
+    "Las instrucciones también caben en pocas líneas: le das el esquema y los valores, le pides una sola consulta de lectura en el dialecto de tu base, aquí SQLite, y le prohíbes inventar columnas. La última regla es importante: si la pregunta no se puede responder con esa tabla, debe decirlo en lugar de forzar una consulta.",
+    "Piensa en lo que pasa con la pregunta de la gerente si el modelo solo ve los nombres de columna. «fecha» podría ser un número, una fecha nativa o texto; «valor_flete» podría estar en pesos o en miles de pesos; «a_tiempo» podría ser sí o no, o un 1 y un 0. Cada duda es una oportunidad de escribir una consulta que corre sin errores y devuelve una cifra falsa. Los comentarios del esquema cierran esas dudas antes de que existan, y por eso valen más que cualquier instrucción general sobre cómo escribir SQL.",
+    "Los valores reales de las categorías tienen un límite práctico. Seis ciudades caben en una línea; diez mil clientes no. Para columnas con muchos valores distintos conviene otra estrategia: mostrar solo los más frecuentes, o darle al modelo una herramienta para buscar el valor exacto antes de usarlo, por ejemplo una consulta con LIKE sobre el nombre del cliente. La idea de fondo es la misma: el filtro debe usar un valor que de verdad exista en la tabla, no uno que el modelo supone."
    ]
   },
   {
@@ -637,6 +650,7 @@
      "type": "diagram",
      "title": "La base calcula, el modelo explica",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0([\"Pregunta<br/>«¿Cuánto facturamos a Medellín en marzo?»\"])\n  n1[\"Esquema<br/>columnas, tipos, valores de ejemplo\"]\n  n2(\"Modelo<br/>escribe la consulta\")\n  n3[\"Validar<br/>un solo SELECT, solo lectura\"]\n  n4[\"Base de datos<br/>filtra, suma y agrupa\"]\n  n5[\"Respuesta<br/>cifra + SQL + tabla citada\"]\n  n0 --> n2\n  n1 --> n2\n  n2 --> n3\n  n3 --> n4\n  n4 --> n5",
      "nodes": [
       {
        "label": "Pregunta",
@@ -698,11 +712,19 @@
      "file": "pregunta.sql",
      "code": "SELECT COUNT(*) AS envios,\n       SUM(valor_flete) AS total\nFROM envios\nWHERE ciudad_destino = 'Medellín'\n  AND fecha BETWEEN '2026-03-01' AND '2026-03-31';",
      "caption": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "¿SQL o búsqueda en texto?",
+     "caption": "La pregunta decide la herramienta: números y filtros van a la base, significado va a la búsqueda.",
+     "code": "flowchart TD\n  A[\"Pregunta del usuario\"] --> B{\"¿Pide contar, sumar,<br/>promediar o filtrar?\"}\n  B -->|\"sí\"| C{\"¿Hay una tabla con<br/>esas columnas?\"}\n  C -->|\"sí\"| D[\"Texto a SQL sobre el esquema\"]\n  C -->|\"no\"| E[\"Decir que no se puede responder\"]\n  B -->|\"no\"| F[\"Búsqueda en documentos (RAG)\"]"
     }
    ],
    "text": [
     "A este paso se le llama texto a SQL: el modelo traduce el lenguaje de la gerente a una consulta estructurada sobre el esquema, y la base de datos la ejecuta. El flujo es el siguiente. La pregunta y el esquema entran al modelo, que escribe una consulta. Antes de ejecutarla, se valida que sea una sola sentencia y de solo lectura. Luego la base de datos hace lo que mejor sabe hacer: filtra, suma y agrupa sobre todas las filas, sin errores de aritmética. Finalmente, el modelo redacta la respuesta con la cifra, mostrando la consulta que usó y la tabla de donde sale.",
-    "Para la pregunta del ejemplo, la consulta filtra por ciudad y por las fechas de marzo, cuenta los envíos y suma el valor del flete. Como la fecha está en formato año-mes-día, comparar textos con BETWEEN funciona igual que comparar fechas."
+    "Para la pregunta del ejemplo, la consulta filtra por ciudad y por las fechas de marzo, cuenta los envíos y suma el valor del flete. Como la fecha está en formato año-mes-día, comparar textos con BETWEEN funciona igual que comparar fechas.",
+    "Recorre la consulta con los datos de la demo. WHERE ciudad_destino = 'Medellín' deja solo los envíos a esa ciudad, con tilde, tal como aparece en los valores reales. La condición de fecha compara textos: como el formato es año-mes-día, el orden alfabético coincide con el orden del calendario, y '2026-03-15' cae entre '2026-03-01' y '2026-03-31'. Sobre esas filas, COUNT cuenta 1.460 envíos y SUM suma su valor de flete. Si la fecha incluyera hora, el último día quedaría fuera, porque '2026-03-31 14:00' es mayor que '2026-03-31'.",
+    "Un detalle que hace la respuesta confiable es devolverle al usuario la consulta junto con la cifra. La gerente no necesita saber SQL para notar que el filtro dice Medellín y marzo; un analista puede copiarla, ejecutarla y obtener lo mismo. Si la cifra parece rara, el error suele verse en la consulta: una ciudad mal escrita, un mes equivocado, una columna que no era la que se pensaba. Mostrar el cálculo convierte una respuesta opaca en una que se puede revisar."
    ]
   },
   {
@@ -815,6 +837,12 @@
      },
      "win": "",
      "verdict": "Números y filtros: SQL. Significado y texto: búsqueda."
+    },
+    {
+     "type": "mermaid",
+     "title": "Secuencia de una pregunta con un error corregido",
+     "caption": "Mira cómo el error de la base vuelve al modelo y la segunda consulta ya usa la columna correcta.",
+     "code": "sequenceDiagram\n  participant U as Usuario\n  participant M as Modelo\n  participant V as Validador\n  participant B as Base de datos\n  U->>M: ¿Cuánto facturamos a Medellín en marzo?\n  M->>V: SELECT SUM(flete) ...\n  V->>B: consulta de solo lectura\n  B-->>M: no such column flete\n  M->>B: SELECT SUM(valor_flete) ...\n  B-->>M: 1460 envíos y el total\n  M-->>U: cifra, consulta y tabla de origen"
     }
    ],
    "text": [
@@ -822,7 +850,9 @@
     "Sobre la tabla de prueba, el resultado es de 1.460 envíos a Medellín en marzo, por 1.247 millones de pesos. Lo calculó la base de datos, recorriendo las 50.000 filas en milisegundos, y el intento de borrar fue rechazado. Si mañana entran mil envíos nuevos, la misma consulta da la cifra actualizada.",
     "Hay una segunda protección que viene gratis: el método «execute» de Python ejecuta una sola sentencia. Si la consulta trae un punto y coma con algo más pegado, como un DROP TABLE, falla antes de empezar. Si le sumas un límite de filas y un tiempo máximo, el modelo no puede hacer daño ni colgar la base. Además, cuando algo falla, el error es útil: si el modelo escribe una columna que no existe, la base responde «no such column», ese mensaje vuelve al modelo y este corrige la consulta. Un par de reintentos bastan para la mayoría de errores.",
     "Con el mismo patrón se responden preguntas más ricas, como qué ciudad tuvo el mejor cumplimiento en marzo: el promedio de la columna «a tiempo», agrupado por ciudad, da el porcentaje de entregas a tiempo, y ese resultado de seis filas sí es perfecto para una gráfica. El modelo nunca vio las 50.000 filas: vio el esquema, escribió la consulta y recibió seis filas.",
-    "Eso sí, SQL es para preguntas de números y filtros, como cuánto, cuántos o cuál es el mayor. Si la pregunta es qué dice el contrato sobre las devoluciones, no hay nada que sumar: se responde buscando en el texto, como en la lección de RAG. Un buen agente elige la herramienta según la pregunta."
+    "Eso sí, SQL es para preguntas de números y filtros, como cuánto, cuántos o cuál es el mayor. Si la pregunta es qué dice el contrato sobre las devoluciones, no hay nada que sumar: se responde buscando en el texto, como en la lección de RAG. Un buen agente elige la herramienta según la pregunta.",
+    "Las protecciones de la demo están en capas, y cada una cubre algo distinto. El modo solo lectura actúa en la conexión: aunque la validación fallara, la base no acepta escrituras. La regla de una sola sentencia impide que una consulta legítima traiga otra pegada detrás. El LIMIT evita que una consulta sin filtros devuelva 50.000 filas al modelo, y el tiempo máximo evita que una consulta mal hecha, como un cruce de la tabla consigo misma, deje la base ocupada. Ninguna basta sola; juntas reducen mucho lo que puede salir mal.",
+    "El ciclo de corrección funciona porque el error de la base es preciso. «no such column: flete» dice exactamente qué está mal, así que el modelo vuelve al esquema, encuentra «valor_flete» y reescribe. Conviene limitar los reintentos a un número pequeño: si después de dos o tres intentos la consulta sigue fallando, lo probable es que la pregunta no se pueda responder con esa tabla, y lo correcto es decirlo en lugar de seguir probando variantes hasta que algo devuelva un número."
    ]
   },
   {
@@ -843,6 +873,42 @@
    "text": [
     "Una tabla grande no se lee: se consulta. El modelo recibe el esquema y los valores reales de las categorías, no las filas; traduce la pregunta a SQL y la base calcula. Todo corre con protecciones: solo lectura, una sentencia, límites y la consulta a la vista."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Pegar la tabla en el chat",
+   "text": "Además de no caber, deja una suma hecha de cabeza que nadie puede repetir. La tabla se consulta; al modelo solo le llega el resultado."
+  },
+  {
+   "title": "Filtrar con un valor que no existe",
+   "text": "«Medellin» sin tilde devuelve 0 filas y la respuesta parece válida. Muestra al modelo los valores reales de las columnas de categorías."
+  },
+  {
+   "title": "Confiar en la validación sin modo solo lectura",
+   "text": "Revisar que la consulta empiece por SELECT no basta. La conexión misma debe abrirse en solo lectura para que ninguna escritura sea posible."
+  },
+  {
+   "title": "Esquema sin significado",
+   "text": "Nombres de columna sin comentarios dejan dudas sobre unidades y formatos. Documenta en el esquema que la fecha es año-mes-día y que el flete está en pesos."
+  },
+  {
+   "title": "Usar SQL para preguntas de texto",
+   "text": "«¿Qué dice el contrato de devoluciones?» no tiene nada que sumar. Esa pregunta se responde con búsqueda en documentos, no con una consulta."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Pregunta por el mejor cliente",
+   "text": "Con el esquema de «envios», escribe la consulta para saber qué cliente envió más kilos en marzo. Deberías usar SUM(peso_kg), GROUP BY cliente, ORDER BY descendente y LIMIT 1, y el resultado será una sola fila."
+  },
+  {
+   "title": "Prueba la protección de solo lectura",
+   "text": "Crea una base SQLite pequeña, ábrela con «mode=ro» como en «consulta.py» e intenta un UPDATE. Luego ejecuta «SELECT 1; DROP TABLE envios». Deberías ver dos errores distintos: escritura bloqueada y una sola sentencia permitida."
+  },
+  {
+   "title": "Encuentra el error silencioso",
+   "text": "Cambia el filtro a ciudad_destino = 'Medellin' sin tilde y ejecuta la consulta. Verás 0 envíos y total vacío, sin ningún error. Piensa qué contexto habría evitado ese resultado."
   }
  ],
  "demoSteps": [

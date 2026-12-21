@@ -37,5 +37,86 @@
   "En resumen": [
    "Un modelo por API es potente y no requiere infraestructura, pero tus datos viajan. Uno abierto corre en tu servidor, y la regla de parámetros por bits te da un piso de memoria. La soberanía abarca toda la cadena: embeddings, índice, modelo y registros. Y antes de elegir, mides con la misma evaluación y varias rondas."
   ]
+ },
+ "deepen": {
+  "Por API o local": [
+   "Cuál camino conviene depende sobre todo de qué documentos pasan por el modelo y de cuánto uso tendrá. Si el asistente de legal responde unas pocas preguntas al día, pagar por uso a un proveedor sería barato, pero los contratos son confidenciales y no pueden salir, así que el criterio del dato decide antes que el del costo. Si en cambio fuera un asistente sobre el catálogo público de servicios, la capacidad y la comodidad pesarían más. Una misma empresa puede usar los dos caminos a la vez, cada uno para el tipo de documento que le corresponde."
+  ],
+  "Modelos abiertos": [
+   "Aplica la regla a otros casos con el mismo modelo. Con 7,5 mil millones de parámetros a 16 bits, el piso sería 7,5 × 16 ÷ 8, unos 15 GB; a 8 bits, unos 7,5 GB; a 4 bits, los 3,8 GB del ejemplo. A eso se suma el margen para el contexto, que crece con la longitud de lo que le das a leer: un contrato completo como contexto ocupa más memoria que una pregunta corta. Por eso, si piensas pasar documentos largos, deja holgura y mide con tus propios documentos.",
+   "Elegir la cuantización es un balance. Bajar de 16 a 4 bits permite correr el modelo en una máquina mucho más modesta, pero puede afectar tareas delicadas como el cálculo de fechas o el seguimiento de instrucciones precisas. No hay una respuesta general: si tienes memoria de sobra, prueba también una versión con más bits y compara con la misma evaluación. Si el resultado no cambia en tus casos, quédate con la más liviana."
+  ],
+  "Soberanía": [
+   "Un ejemplo de fuga que no se ve. Nortera instala el modelo de chat en su propio servidor, pero el indexador calcula los embeddings llamando a un servicio externo. Cada vez que se sube un contrato, cada fragmento viaja afuera para obtener su vector, aunque luego nunca se pregunte nada sobre él. Igual pasa con los registros: si los logs con preguntas como la fecha límite con Transportes Andes se envían a un servicio de monitoreo en la nube, la pregunta ya salió. Para verificar la soberanía, haz la lista de cada componente y pregúntate a dónde se conecta."
+  ],
+  "Demo": [
+   "Recorre el cálculo para entender el error. El contrato vence el 30 de junio de 2026. Retroceder 30 días lleva al 31 de mayo y otros 30 días llevan al 1 de mayo, así que la fecha límite correcta es el 1 de mayo. El 30 de abril sale al razonar «dos meses antes» o al restar 60 sin contar bien los días de cada mes. Es el tipo de error que un modelo comete de forma intermitente, justo porque suena razonable, y por eso las fechas conviene calcularlas con código y pasarle al modelo el resultado."
+  ],
+  "Medir antes de elegir": [
+   "Fíjate en el caso de «NO CONSTA». Esa pregunta mide algo que las demás no: si el modelo inventa cuando el contrato no responde. Un modelo que acierta fecha, tarifa y penalización pero se inventa un firmante es peligroso, porque sus errores parecen datos reales. Al armar tu propia evaluación, incluye siempre al menos una pregunta cuya respuesta correcta sea que no está en el documento, y otra que requiera un cálculo. Son los dos tipos de falla que más daño hacen en un asistente sobre contratos."
+  ]
+ },
+ "diagrams": {
+  "Soberanía": [
+   {
+    "title": "Auditar la soberanía pieza por pieza",
+    "caption": "Basta una respuesta afirmativa para que el dato salga de casa.",
+    "mermaid": "flowchart TD\nA[\"Asistente sobre contratos\"] --> B{\"¿Embeddings por servicio externo?\"}\nB -->|\"sí\"| X[\"El dato sale al indexar\"]\nB -->|\"no\"| C{\"¿Índice o base fuera de tu nube?\"}\nC -->|\"sí\"| X\nC -->|\"no\"| D{\"¿Modelo de chat por API?\"}\nD -->|\"sí\"| X\nD -->|\"no\"| E{\"¿Logs a monitoreo externo?\"}\nE -->|\"sí\"| X\nE -->|\"no\"| S[\"Soberanía de punta a punta\"]"
+   }
+  ],
+  "Demo": [
+   {
+    "title": "La pregunta de legal, en la propia máquina",
+    "caption": "Toda la conversación ocurre en localhost: nada cruza la red.",
+    "mermaid": "sequenceDiagram\nparticipant U as Legal\nparticipant C as curl\nparticipant S as Servidor local puerto 1234\nparticipant M as Modelo abierto en memoria\nU->>C: pregunta.json con vencimiento y preaviso\nC->>S: POST a localhost /v1/chat/completions\nS->>M: mensajes con temperatura 0\nM-->>S: 1 de mayo de 2026\nS-->>C: respuesta en JSON\nC-->>U: texto extraído con jq"
+   }
+  ],
+  "Medir antes de elegir": [
+   {
+    "title": "De la evaluación a la decisión",
+    "caption": "El nivel del dato filtra los candidatos y la medición decide entre ellos.",
+    "mermaid": "flowchart TD\nA[\"Documentos del caso\"] --> B{\"¿Son confidenciales?\"}\nB -->|\"sí\"| C[\"Candidato: modelo local\"]\nB -->|\"no\"| D[\"Candidatos: local y por API\"]\nC --> E[\"Misma evaluación, varias rondas\"]\nD --> E\nE --> F{\"¿Pasa en tus casos?\"}\nF -->|\"sí\"| G[\"Elegir, por costo si hay varios\"]\nF -->|\"no\"| H[\"Guiar mejor y calcular con código\"]\nH --> E"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Solo el chat en casa",
+   "text": "Instalar el modelo de chat local y dejar los embeddings o los logs en servicios externos. Los fragmentos salen igual, solo que por otra puerta."
+  },
+  {
+   "title": "Tomar la regla de memoria como exacta",
+   "text": "Parámetros por bits entre 8 es un piso. El archivo real y el contexto ocupan más, como en el ejemplo de 3,8 GB contra 6,3 GB."
+  },
+  {
+   "title": "Decidir con una sola respuesta",
+   "text": "Una pregunta acertada no prueba nada. Repite cada caso varias rondas y con el contexto real, porque con el contrato completo el mismo modelo puede fallar."
+  },
+  {
+   "title": "Evaluar sin preguntas trampa",
+   "text": "Si ninguna pregunta tiene como respuesta correcta «no consta», no sabes si el modelo inventa."
+  },
+  {
+   "title": "Dejar fechas al modelo",
+   "text": "Pedirle al modelo que reste días es pedir errores intermitentes. Calcula con código y dale el resultado."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Calcula la memoria de varios tamaños",
+   "text": "Con la regla parámetros por bits entre 8, calcula el piso de memoria para un modelo de 7,5 mil millones de parámetros a 4, 8 y 16 bits. Luego piensa cuál cabría en tu equipo dejando margen, recordando que el ejemplo real pesó casi el doble del piso."
+  },
+  {
+   "title": "Amplía la evaluación",
+   "text": "En «evaluar.py» agrega dos casos: una pregunta sobre otra cláusula con su respuesta esperada y otra cuya respuesta sea «NO CONSTA». Si tienes un servidor local compatible, corre la evaluación; si no, razona qué respuestas de un modelo harían fallar a la función de normalización aunque fueran correctas."
+  },
+  {
+   "title": "Corrige la fecha con código",
+   "text": "Escribe una función en Python que reciba la fecha de vencimiento y los días de preaviso y devuelva la fecha límite. Comprueba que para el 30 de junio de 2026 y 60 días da el 1 de mayo de 2026, y piensa cómo cambiarías el mensaje de sistema para pasarle ese resultado al modelo."
+  }
+ ],
+ "image": {
+  "prompt": "A small greenhouse inside a walled garden, with a compact glowing engine of gears growing under the glass beside sealed documents; nothing crosses the wall, and a distant cloud-shaped structure floats beyond it, connected to nothing. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un invernadero dentro de un jardín amurallado con un motor de engranajes y documentos sellados, mientras una nube lejana queda desconectada fuera del muro."
  }
 }

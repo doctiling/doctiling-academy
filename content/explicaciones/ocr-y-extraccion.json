@@ -33,5 +33,86 @@
   "En resumen": [
    "Un escaneado es una imagen: primero compruebas si tiene texto y, si no, lo rasterizas nítido y derecho. El OCR te da palabras con su posición y su confianza; con la geometría recuperas líneas, celdas y campos; y cada valor se verifica con umbral, reglas y el original a la vista."
   ]
+ },
+ "deepen": {
+  "Preparar": [
+   "Recorre la prueba con la remisión RM-4471: «pdffonts» devuelve solo el encabezado de la tabla, sin una sola fuente, y «pdftotext» cuenta 0 palabras. Esas dos señales juntas confirman que el archivo es una imagen. Ojo con el caso mixto: un PDF puede tener páginas digitales y páginas escaneadas pegadas en el mismo archivo, como un contrato con anexos firmados. Por eso conviene hacer la prueba página por página y enviar al OCR solo las que no tienen texto, en lugar de decidir una sola vez para todo el documento.",
+   "Limpiar la imagen no es cosmético. El motor reconoce formas de letras sobre una cuadrícula de píxeles, así que una hoja girada unos pocos grados hace que las líneas se crucen entre sí y que las palabras de un renglón terminen agrupadas con las del siguiente. Las manchas y el ruido se leen como puntos, comas o letras sueltas. Enderezar, subir el contraste y binarizar antes del OCR suele corregir más errores que cualquier ajuste posterior, porque el resto de la cadena hereda lo que salga de este paso."
+  ],
+  "OCR": [
+   "Mira la salida de la prueba línea por línea. «Remisión N..: RM4471» muestra dos fallos típicos: el símbolo de número se convirtió en puntos y el guion desapareció. «Cable 12 ANG» es una confusión de formas parecidas, la W y la N. Y «Ciudad: Medellín Bultos: 12» no es un error de letras, sino de geometría: el motor leyó bien cada palabra, pero las puso en un solo renglón. Separar mentalmente esos dos tipos de error ayuda, porque los de letras se atacan con reglas y catálogos, y los de forma se atacan con posiciones.",
+   "Elegir el modo de segmentación es una decisión sobre el tipo de página, no sobre el documento. Una carta corrida funciona bien con el modo 3; una etiqueta o un recibo angosto, con el 6; y una página de formulario con campos repartidos por la hoja suele mejorar con el 11. Una forma práctica de decidir es correr dos o tres modos sobre la misma página de muestra y comparar cuál conserva mejor los campos que te importan, en lugar de comparar cuál produce más texto."
+  ],
+  "Estructura": [
+   "Sigue el código con la línea de Ciudad y Bultos. Las palabras «Ciudad:» y «Medellín» están cerca, así que el hueco entre ellas es menor que 3 veces la altura del texto y quedan en la misma celda. Entre «Medellín» y «Bultos:» hay un espacio ancho, porque en el papel son dos columnas del formulario; ese hueco supera el umbral y el código abre una celda nueva. El resultado es «Ciudad: Medellín | Bultos: 12». El umbral es relativo a la altura de la letra, por eso sirve igual con una página escaneada en grande o en pequeño.",
+   "El caso límite es una tabla con celdas vacías. Si en una fila falta la cantidad, el método de huecos no lo nota: la fila sale con dos celdas en lugar de tres y los valores se corren de columna. Para tablas conviene un paso adicional: tomar las posiciones de las columnas del encabezado y asignar cada palabra a la columna cuyo rango horizontal la contiene. Así una celda vacía queda vacía, y no se llena con el valor de la columna de al lado."
+  ],
+  "Verificar": [
+   "Mira la tabla de confianza con atención. «RM4471» y «CB-015» salieron con 52 y 54: el umbral los manda a revisión, aunque CB-015 estaba bien. «ANG» salió con 97 y estaba mal. Eso muestra los dos costos de un umbral: si es alto, una persona revisa valores correctos; si es bajo, pasan errores seguros de sí mismos. Las reglas de negocio cubren el hueco: «RM4471» no cumple el formato RM-0000 y «ANG» no existe en el catálogo, así que ambos se detienen aunque la confianza diga otra cosa.",
+   "Guardar el rastro de cada valor cambia la forma de corregir. Con la página y la caja, por ejemplo 1 · 1463, 313 para el peso, la interfaz puede recortar ese recuadro y mostrarlo junto al valor leído. La persona que revisa no lee la remisión entera: compara dos cosas pequeñas, lado a lado, y confirma o corrige. Ese mismo rastro sirve después como evidencia: cualquier cifra que llegue a una factura se puede seguir hasta el pedazo de papel de donde salió."
+  ]
+ },
+ "diagrams": {
+  "Verificar": [
+   {
+    "title": "Qué pasa con cada valor leído",
+    "caption": "Fíjate en que un valor con confianza alta todavía debe pasar las reglas antes de guardarse.",
+    "mermaid": "flowchart TD\n  A[\"Valor leído por el OCR\"] --> B{\"¿Confianza sobre el umbral?\"}\n  B -->|\"no\"| R[\"Revisión humana<br/>con el recorte al lado\"]\n  B -->|\"sí\"| C{\"¿Cumple formato, catálogo<br/>y totales?\"}\n  C -->|\"no\"| R\n  C -->|\"sí\"| G[\"Guardar con página, caja y confianza\"]\n  R --> D{\"¿Se puede leer en el original?\"}\n  D -->|\"sí\"| G\n  D -->|\"no\"| I[\"Marcar como ilegible\"]"
+   }
+  ],
+  "Preparar": [
+   {
+    "title": "¿Hace falta OCR en esta página?",
+    "caption": "La decisión se toma por página: solo las que no traen texto pasan al OCR.",
+    "mermaid": "flowchart LR\n  A[\"Página del PDF\"] --> B{\"¿pdffonts lista fuentes<br/>y pdftotext da palabras?\"}\n  B -->|\"sí\"| T[\"Usar el texto que ya trae\"]\n  B -->|\"no\"| C[\"Rasterizar a 300 ppp\"]\n  C --> D[\"Enderezar y limpiar\"]\n  D --> E[\"OCR con -l spa\"]"
+   }
+  ],
+  "Estructura": [
+   {
+    "title": "Antes y después de usar las posiciones",
+    "caption": "Las mismas palabras, pero solo con posiciones cada valor queda junto a su campo.",
+    "mermaid": "flowchart LR\n  subgraph P[\"Texto plano\"]\n    A[\"Ciudad: Medellín Bultos: 12\"]\n  end\n  subgraph E[\"Con cajas y huecos\"]\n    B[\"Ciudad → Medellín\"]\n    C[\"Bultos → 12\"]\n  end\n  A -->|\"hueco mayor que 3 alturas\"| B\n  A -->|\"hueco mayor que 3 alturas\"| C"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Pasar por OCR un PDF digital",
+   "text": "Si el PDF ya trae texto, el OCR solo puede añadir errores. Comprueba primero con «pdffonts» o «pdftotext» y aplica OCR únicamente a las páginas sin texto."
+  },
+  {
+   "title": "Olvidar el idioma",
+   "text": "Sin «-l spa», Tesseract usa inglés y las tildes, la eñe y los signos de apertura salen mal. El idioma se indica siempre, también en pytesseract con el parámetro «lang»."
+  },
+  {
+   "title": "Confiar solo en la confianza",
+   "text": "En la prueba, «ANG» salió con 97 y estaba mal. El umbral de confianza debe ir acompañado de reglas de negocio y del original a la vista."
+  },
+  {
+   "title": "Guardar texto plano de un formulario",
+   "text": "Si se guarda «Ciudad: Medellín Bultos: 12» como una sola línea, cualquier extracción posterior mezcla campos. Hay que conservar las posiciones y separar celdas antes de guardar."
+  },
+  {
+   "title": "Completar lo ilegible",
+   "text": "Rellenar un valor dudoso con lo más probable lo convierte en un dato falso que nadie vuelve a revisar. Lo que no se pudo leer se marca como ilegible."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Cambia el modo de segmentación",
+   "text": "Toma una página escaneada de un formulario y córrela con «--psm 3», «--psm 6» y «--psm 11». Compara en cuál quedan mejor separados los campos. Deberías notar que el modo 11 rescata campos sueltos pero pierde el orden de los párrafos."
+  },
+  {
+   "title": "Ajusta el umbral de huecos",
+   "text": "En «celdas.py», cambia el factor 3 por 1 y luego por 6. Con 1 verás palabras de una misma celda partidas en varias; con 6, campos distintos fundidos otra vez. Así entiendes por qué el umbral se mide en alturas de letra."
+  },
+  {
+   "title": "Escribe una regla de negocio",
+   "text": "Añade una validación que exija el formato RM- seguido de 4 dígitos al número de remisión. Pásale «RM4471» y «RM-4471». La primera debería ir a revisión aunque su confianza fuera alta."
+  }
+ ],
+ "image": {
+  "prompt": "A crumpled, slightly tilted paper delivery form lying on a desk, with a soft beam of light passing through a magnifying lens that straightens and sharpens one section of the form into clean, neatly separated rectangular cells and aligned rows, while a few doubtful cells glow faintly as if flagged for review. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un formulario de papel torcido que, bajo una lupa, se convierte en celdas ordenadas, con algunas marcadas para revisión."
  }
 }

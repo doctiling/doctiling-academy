@@ -1,4 +1,5 @@
 import { getLesson, getPathway, lessonsOf, pathwayOf, site, LEVEL_LABEL } from "./content";
+import { getLessonExtra } from "./lessonExtra";
 
 export interface Meta {
   title: string;
@@ -86,7 +87,9 @@ export function metaFor(pathname: string): Meta {
         description: l.summary,
         canonical: abs(path),
         ogType: "article",
-        image: l.videoId ? `https://i.ytimg.com/vi/${l.videoId}/hqdefault.jpg` : undefined,
+        // Share preview: the lesson's own illustration (JPG: every network reads it), else the video thumbnail.
+        image: getLessonExtra(l.id)?.image ? abs(`/img/lecciones/og/${l.id}.jpg`)
+          : l.videoId ? `https://i.ytimg.com/vi/${l.videoId}/hqdefault.jpg` : undefined,
         jsonLd: ld,
         status: 200,
       };

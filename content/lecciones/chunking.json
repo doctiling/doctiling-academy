@@ -520,6 +520,10 @@
   "Hay un paso que decide buena parte de la calidad de una búsqueda con inteligencia artificial y que casi nunca se mira: cómo se parten los documentos en bloques, lo que se conoce como chunking.",
   "En esta lección ves qué es un bloque y por qué no se indexa el documento entero, cómo elegir su tamaño, por qué conviene partir respetando la estructura del documento y cómo guardar la procedencia de cada bloque para poder citarlo. Al final lo pones en práctica con una función en Python."
  ],
+ "image": {
+  "src": "/img/lecciones/chunking.webp",
+  "alt": "Un rollo de papel se corta por sus pliegues naturales en tarjetas con etiquetas que señalan su origen, junto a un corte torpe que parte una línea."
+ },
  "article": [
   {
    "title": "El problema",
@@ -569,7 +573,8 @@
    ],
    "text": [
     "Un bloque, o chunk, es la unidad que se indexa y se recupera: un párrafo, una sección o una fila de tabla. Cada bloque recibe su propio vector. Cuando alguien pregunta, el sistema no devuelve documentos: devuelve bloques.",
-    "Hay tres razones para no indexar el documento entero. Un solo vector para un contrato de 40 páginas es el promedio de todo lo que dice, y no se parece mucho a ninguna pregunta concreta. El modelo de lenguaje tiene un contexto limitado, y no le caben veinte contratos enteros. Y está la cita: decir «está en el contrato» no ayuda; decir «está en la cláusula siete», sí."
+    "Hay tres razones para no indexar el documento entero. Un solo vector para un contrato de 40 páginas es el promedio de todo lo que dice, y no se parece mucho a ninguna pregunta concreta. El modelo de lenguaje tiene un contexto limitado, y no le caben veinte contratos enteros. Y está la cita: decir «está en el contrato» no ayuda; decir «está en la cláusula siete», sí.",
+    "Piensa en lo que pasa con el promedio. Un contrato de 40 páginas habla de penalidades, tarifas, seguros, vigencia y firmas. Un solo vector para todo eso queda en algún punto intermedio entre esos temas, sin acercarse de verdad a ninguno. La pregunta «cuándo se cobra la penalidad» apunta a un tema concreto, así que se parece mucho más a un bloque que solo habla de penalidades que a un vector que resume el contrato entero. Partir en bloques es, en el fondo, darle a cada idea su propia dirección."
    ]
   },
   {
@@ -595,11 +600,19 @@
       }
      ],
      "note": "No hay un tamaño mágico: se elige midiendo con preguntas reales."
+    },
+    {
+     "type": "mermaid",
+     "title": "Tres tamaños de bloque",
+     "caption": "Compara los tres caminos: solo el del medio se encuentra y además responde.",
+     "code": "flowchart LR\nA[\"Bloque muy grande<br/>10 páginas\"] -->|\"el vector promedia\"| B[\"Se diluye<br/>la cita apunta a todo\"]\nC[\"Bloque muy pequeño<br/>«paga una penalidad del 5 %»\"] -->|\"falta quién y cuándo\"| D[\"Se encuentra<br/>pero no responde\"]\nE[\"Una idea completa<br/>la cláusula 7 entera\"] -->|\"con algo de solapamiento\"| F[\"Se encuentra<br/>y responde\"]"
     }
    ],
    "text": [
     "El tamaño del bloque implica una tensión: los bloques muy grandes diluyen el significado y los muy pequeños pierden el contexto. El trabajo está en encontrar el punto medio. Si el bloque es muy grande, mezcla penalidades, tarifas y seguros en un solo vector, que no se parece de verdad a ninguna pregunta; además, la cita te manda a leer diez páginas. Si es muy pequeño, el bloque dice «paga una penalidad del 5 %», pero no dice quién, ni de qué contrato, ni bajo qué condición. Se encuentra, pero no sirve para responder.",
-    "El punto medio es una idea completa por bloque. Un truco común es el solapamiento: repetir un poco del final de un bloque al inicio del siguiente, para que una idea que cruza el borde no quede huérfana. No hay un tamaño mágico: depende de tus documentos y se mide con preguntas reales."
+    "El punto medio es una idea completa por bloque. Un truco común es el solapamiento: repetir un poco del final de un bloque al inicio del siguiente, para que una idea que cruza el borde no quede huérfana. No hay un tamaño mágico: depende de tus documentos y se mide con preguntas reales.",
+    "Mira cómo actúa el solapamiento con la frase de la cláusula 7. Si un corte por tamaño cae justo después de «se retrasa más», el bloque siguiente empieza en «de 48 horas». Con solapamiento, el segundo bloque repite el final del primero, de modo que la frase completa, con su condición y su penalidad del 5 %, aparece entera en al menos uno de los dos. El precio es duplicar algo de texto en el índice y, a veces, recuperar dos bloques casi iguales que ocupan contexto.",
+    "Medir con preguntas reales significa algo concreto. Escribe preguntas cuya respuesta sabes dónde está, parte el documento con un tamaño, busca y anota si el bloque correcto aparece entre los primeros y si contiene la respuesta completa. Repite con otro tamaño. La pregunta de la penalidad es un buen caso de prueba, porque falla en las dos direcciones: con bloques enormes el bloque correcto se diluye, y con bloques mínimos llega la penalidad sin su condición."
    ]
   },
   {
@@ -631,6 +644,7 @@
      "type": "diagram",
      "title": "Partir por estructura",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0[\"Contrato CT-0412<br/>títulos, párrafos y una tabla\"]\n  n1[\"Leer la estructura<br/>títulos · párrafos · tablas\"]\n  n2[(\"Bloque: párrafo<br/>Cláusula 7 · penalidad + condición\")]\n  n3[(\"Bloque: tabla<br/>Cláusula 8 · entera, con encabezado\")]\n  n4[\"Procedencia<br/>doc · sección · posición\"]\n  n0 --> n1\n  n1 --> n2\n  n1 --> n3\n  n1 --> n4",
      "nodes": [
       {
        "label": "Contrato CT-0412",
@@ -697,13 +711,21 @@
       ]
      ],
      "caption": "Cada fila se entiende sola, sin el resto de la tabla."
+    },
+    {
+     "type": "mermaid",
+     "title": "Cómo decidir dónde cortar",
+     "caption": "Sigue el árbol: el corte por tamaño es el último recurso, no el primero.",
+     "code": "flowchart TD\nA[\"Documento a partir\"] --> B{\"¿Tiene títulos o secciones?\"}\nB -->|\"sí\"| C[\"Cortar por títulos\"]\nB -->|\"no\"| D[\"Cortar por párrafos\"]\nC --> E{\"¿Es una tabla grande?\"}\nE -->|\"sí\"| F[\"Un bloque por fila<br/>con encabezado repetido\"]\nE -->|\"no\"| G{\"¿Sigue siendo muy largo?\"}\nD --> G\nG -->|\"sí\"| H[\"Partir por tamaño<br/>con solapamiento\"]\nG -->|\"no\"| I[\"Bloque listo<br/>con su procedencia\"]\nF --> I\nH --> I"
     }
    ],
    "text": [
     "La forma más fácil de partir es contar caracteres, por ejemplo un bloque cada 500. Es fácil, pero ciego. El contrato de ejemplo, en Markdown, tiene un título, la cláusula siete con su párrafo y la cláusula ocho con una tabla de tarifas por ruta. El autor ya hizo el trabajo: cada cláusula tiene su título y cada idea, su párrafo.",
     "Si se parte a ciegas cada 100 caracteres, el primer trozo termina en «se retrasa más» y el segundo empieza en «de 48 horas»: la condición quedó partida en dos. El tercer trozo trae la tabla de tarifas sin su título, así que nadie sabe de qué contrato ni de qué cláusula son esos precios.",
     "Si en cambio se parte por estructura, los cortes caen donde el autor los puso. Primero se leen los títulos y los párrafos. La cláusula siete queda como un bloque, con la penalidad y su condición juntas, y la tabla queda entera, con su encabezado. Si la tabla fuera enorme, se parte por filas repitiendo el encabezado en cada bloque.",
-    "En una tabla partida por filas, cada bloque lleva el contrato, la cláusula y el encabezado de las columnas, y después una sola fila. Si alguien pregunta cuánto cuesta el kilo de Bogotá a Cali, el bloque que llega dice de qué contrato es, qué significa cada columna y el valor: 455 pesos."
+    "En una tabla partida por filas, cada bloque lleva el contrato, la cláusula y el encabezado de las columnas, y después una sola fila. Si alguien pregunta cuánto cuesta el kilo de Bogotá a Cali, el bloque que llega dice de qué contrato es, qué significa cada columna y el valor: 455 pesos.",
+    "La regla de repetir el encabezado en cada fila tiene una razón concreta. Una fila como «Bogotá–Cali | 455 COP», sola, no dice si 455 es una tarifa, un peso o un plazo, ni de qué contrato sale. Al anteponerle «CT-0412 › Cláusula 8 · Ruta | Tarifa por kg», el bloque se entiende sin el resto de la tabla, su vector se acerca a preguntas sobre tarifas y la cita puede llevar a la fila exacta. Es el mismo principio de una idea completa por bloque, aplicado a datos en tabla.",
+    "No todos los documentos traen estructura. Un texto extraído de un PDF puede llegar como una tira sin títulos, y un correo largo rara vez tiene secciones. En esos casos se combinan estrategias: cortar primero por lo que sí hay, como párrafos o líneas en blanco, y solo si un fragmento sigue siendo demasiado largo, partirlo por tamaño con solapamiento, procurando que el corte caiga al final de una frase y no en medio de ella."
    ]
   },
   {
@@ -715,6 +737,7 @@
      "type": "diagram",
      "title": "Cada bloque sabe de dónde viene",
      "caption": "",
+     "mermaid": "flowchart LR\n  n0[\"Contrato CT-0412<br/>títulos, párrafos y una tabla\"]\n  n1[\"Leer la estructura<br/>títulos · párrafos · tablas\"]\n  n2[(\"Bloque: párrafo<br/>Cláusula 7 · penalidad + condición\")]\n  n3[(\"Bloque: tabla<br/>Cláusula 8 · entera, con encabezado\")]\n  n4[\"Procedencia<br/>doc · sección · posición\"]\n  n0 --> n1\n  n1 --> n2\n  n1 --> n3\n  n1 --> n4",
      "nodes": [
       {
        "label": "Contrato CT-0412",
@@ -811,13 +834,21 @@
       ]
      ],
      "caption": ""
+    },
+    {
+     "type": "mermaid",
+     "title": "De la pregunta al párrafo",
+     "caption": "Observa que la procedencia viaja con el bloque hasta convertirse en un enlace.",
+     "code": "sequenceDiagram\nparticipant U as Usuario\nparticipant S as Sistema\nparticipant I as Índice\nparticipant M as Modelo\nU->>S: ¿Cuándo se cobra la penalidad?\nS->>I: Buscar bloques cercanos\nI-->>S: Bloque 0 de CT-0412, Cláusula 7\nS->>M: Bloque con su procedencia y la pregunta\nM-->>S: Respuesta que cita el bloque 0\nS-->>U: Respuesta con enlace a la cláusula 7\nU->>S: Clic en la cita\nS-->>U: Documento abierto en el párrafo citado"
     }
    ],
    "text": [
     "Cada bloque guarda de qué documento salió, en qué sección y en qué posición: es su procedencia. Sin ella, el sistema encuentra el texto pero no puede decirte de dónde viene, y una respuesta sin fuente no se puede comprobar.",
     "La demo es una función en Python que parte un documento Markdown por títulos y luego por párrafos. Cada vez que encuentra un título, lo recuerda como la sección actual, y cada bloque se guarda con su documento, su sección y su orden. Esa es la procedencia.",
     "Al correrla sobre el contrato salen dos bloques. El bloque 0 es la cláusula siete, con la condición y la penalidad juntas. El bloque 1 es la tabla de tarifas, entera, con su título de sección. Cada bloque sabe de qué contrato y de qué cláusula viene.",
-    "Esa procedencia es la que permite citar. Cuando la respuesta diga que la penalidad aplica después de 48 horas, puede señalar el contrato CT-0412, cláusula siete, bloque 0, y quien lee puede comprobarlo con un clic. Con documentos escaneados o imágenes, antes de partir hay que sacar el texto con OCR; el resto del camino es el mismo."
+    "Esa procedencia es la que permite citar. Cuando la respuesta diga que la penalidad aplica después de 48 horas, puede señalar el contrato CT-0412, cláusula siete, bloque 0, y quien lee puede comprobarlo con un clic. Con documentos escaneados o imágenes, antes de partir hay que sacar el texto con OCR; el resto del camino es el mismo.",
+    "Recorre la función con el contrato. La primera división corta justo antes de cada línea que empieza con 1 a 3 almohadillas y un espacio, es decir, antes de cada título. Cada parte que empieza con almohadilla separa su primera línea como nombre de sección. Luego la parte se divide por líneas en blanco, que en Markdown separan párrafos. El título del documento también se procesa, pero como no tiene párrafo debajo no genera bloque; por eso salen solo 2, la cláusula 7 y la tabla de la cláusula 8.",
+    "La procedencia también sirve cuando un documento cambia. Si alguien edita la cláusula 7, el sistema puede volver a partir solo ese documento, reemplazar sus bloques y recalcular sus vectores, porque cada bloque dice de dónde salió. Sin procedencia quedarían en el índice bloques viejos que nadie sabe a qué versión pertenecen, y una respuesta podría citar una penalidad que ya no está en el contrato."
    ]
   },
   {
@@ -838,6 +869,42 @@
    "text": [
     "El bloque es la unidad que se indexa, se recupera y se cita. Muy grande diluye el significado; muy pequeño pierde el contexto. Partir por títulos, párrafos y tablas da mejores bloques que contar caracteres, y cada bloque guarda su procedencia para poder citarlo."
    ]
+  }
+ ],
+ "pitfalls": [
+  {
+   "title": "Cortar cada N caracteres",
+   "text": "Es fácil, pero parte frases por la mitad: la condición de las 48 horas queda en un bloque y la penalidad en otro."
+  },
+  {
+   "title": "Separar la tabla de su título",
+   "text": "Una tabla sin su encabezado ni su sección no dice de qué contrato son los precios. Repite el contexto en cada bloque."
+  },
+  {
+   "title": "Perder la procedencia",
+   "text": "Guardar solo el texto del bloque impide citar. Sin documento, sección y orden, la respuesta no se puede comprobar."
+  },
+  {
+   "title": "Bloques diminutos por precisión",
+   "text": "Partir en frases sueltas parece preciso, pero el bloque pierde quién, qué contrato y bajo qué condición."
+  },
+  {
+   "title": "Partir escaneos sin extraer el texto",
+   "text": "Un PDF escaneado es una imagen. Sin OCR previo no hay texto que partir, y el documento queda fuera de la búsqueda."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Agrega una cláusula",
+   "text": "Añade al contrato una «## Cláusula 9. Seguros» con dos párrafos separados por una línea en blanco. Antes de correr partir.py, predice cuántos bloques saldrán: deberían ser 4, y los dos nuevos con la misma sección."
+  },
+  {
+   "title": "Compara con el corte ciego",
+   "text": "Corre el corte cada 100 caracteres y luego cada 200 sobre el mismo contrato. Busca en qué trozo queda «más de 48 horas» completo y si en algún caso la condición y la penalidad caen juntas por casualidad."
+  },
+  {
+   "title": "Parte la tabla por filas",
+   "text": "Escribe una función que tome la tabla de la cláusula 8 y produzca un bloque por fila, con «CT-0412 › Cláusula 8 · Ruta | Tarifa por kg» delante. Comprueba que cada bloque se entiende leído solo."
   }
  ],
  "demoSteps": [

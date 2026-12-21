@@ -33,5 +33,84 @@
   "En resumen": [
    "Una alucinación es una respuesta plausible pero falsa, dicha con seguridad. Ocurre porque el modelo completa sin fuente. Se combate con anclaje: pasajes, una cita por dato y la verificación de cada cita. Y un buen sistema prefiere decir «no lo encuentro» antes que inventar."
   ]
+ },
+ "deepen": {
+  "Qué es": [
+   "Una forma útil de reconocer una alucinación es preguntarse quién va a usar el dato sin volver al documento. Las 3 formas típicas comparten eso. Un plazo de 45 días se copia en un correo a un proveedor, una cláusula novena se cita en una reclamación, una norma inventada termina en un informe. El daño no ocurre cuando el modelo escribe, sino cuando ese texto sale de la conversación y se trata como un hecho. Por eso el riesgo crece con lo concreto: una cifra o una referencia pesan más que una opinión general."
+  ],
+  "Por qué ocurre": [
+   "La nota de la sección lo advierte: pedirle «no inventes» ayuda poco. La razón es que el modelo no tiene una lista interna de lo que sabe y lo que no; para él, escribir un dato real y uno inventado es el mismo acto de continuar el texto. Lo que sí cambia el comportamiento es cambiar lo que tiene delante: pasajes concretos, la instrucción de citar cada dato y una frase exacta para cuando falta información. Esas piezas le dan algo que copiar en lugar de algo que imaginar.",
+   "La segunda causa explica un patrón que verás a menudo: el modelo acierta lo general y falla lo particular. Sabe qué es un contrato de transporte, pero no el plazo de pago del contrato de Nortera con Transportes Andinos. Los datos que más le importan a una empresa, sus proveedores, sus códigos, sus políticas internas, son justo los que menos aparecen en un texto de entrenamiento, o los que nunca aparecieron."
+  ],
+  "Anclaje y citas": [
+   "Recorre el flujo con la pregunta de la demo, el plazo de pago y la multa por mora. La búsqueda trae 2 pasajes: P1, la cláusula sexta con el pago a 30 días, y P2, la cláusula octava con la póliza del 20 %. Ninguno habla de multa por mora. Un sistema anclado responde el plazo citando P1 y dice que no encuentra la multa. Si en cambio el modelo escribe que la multa es del 5 % y cita P7, la verificación ve que P7 nunca se entregó y descarta esa frase antes de que llegue a quien preguntó.",
+   "Qué hacer con una frase descartada es una decisión de diseño. Puedes quitarla en silencio, mostrarla marcada como no verificada o pedirle al modelo que reescriba la respuesta sin ella. Quitarla sin aviso deja una respuesta más corta que quizá ya no responde todo; marcarla deja que la persona decida. Lo que no debe pasar es que se muestre con el mismo aspecto que una frase citada y comprobada."
+  ],
+  "Demo": [
+   "Fíjate en lo que hace cada expresión regular del código. La primera parte la respuesta después de cada punto seguido de espacio, así que una abreviatura como «art.» o «núm.» podría cortar mal una frase; con textos reales conviene un separador más cuidadoso. La segunda busca etiquetas con la forma P más dígitos entre corchetes. Y la condición final exige dos cosas a la vez: que la frase tenga al menos una cita y que ninguna sea desconocida. Basta que falle una de las dos para que la frase quede fuera."
+  ]
+ },
+ "diagrams": {
+  "Por qué ocurre": [
+   {
+    "title": "Cuándo se abre la puerta a inventar",
+    "caption": "Sigue las ramas: sin pasaje, o sin reglas claras, el camino termina en un dato inventado.",
+    "mermaid": "flowchart TD\nA[\"Pregunta sobre un dato de Nortera\"] --> B{\"¿Hay un pasaje en el contexto?\"}\nB -->|\"no\"| C[\"Completa lo más probable\"]\nC --> F[\"Cifra, cita o norma inventada\"]\nB -->|\"sí\"| D{\"¿Hay reglas de citar<br/>y de decir no lo encuentro?\"}\nD -->|\"no\"| E[\"Puede mezclar pasaje y memoria\"]\nE --> F\nD -->|\"sí\"| G[\"Responde desde el pasaje<br/>o admite que falta\"]"
+   }
+  ],
+  "Anclaje y citas": [
+   {
+    "title": "La pregunta de la demo, con verificación",
+    "caption": "Observa el paso que casi todos olvidan: el sistema revisa las citas antes de responder.",
+    "mermaid": "sequenceDiagram\nparticipant U as Usuario\nparticipant S as Sistema\nparticipant B as Buscador\nparticipant M as Modelo\nU->>S: ¿Cuáles son el plazo de pago y la multa por mora?\nS->>B: Buscar pasajes del contrato\nB-->>S: P1 cláusula sexta y P2 cláusula octava\nS->>M: Pasajes y reglas de anclaje\nM-->>S: Respuesta que cita P1, P2 y P7\nS->>S: Verificar citas contra P1 y P2\nS-->>U: Plazo de 30 días citado y aviso de que la multa no aparece"
+   }
+  ],
+  "Demo": [
+   {
+    "title": "Qué decide citas.py para cada frase",
+    "caption": "Mira que una frase necesita pasar las dos preguntas para quedar en OK.",
+    "mermaid": "flowchart LR\nA[\"Frase de la respuesta\"] --> B{\"¿Tiene al menos una cita?\"}\nB -->|\"no\"| X[\"FUERA\"]\nB -->|\"sí\"| C{\"¿Todas las citas<br/>estaban entre los leídos?\"}\nC -->|\"no\"| X\nC -->|\"sí\"| O[\"OK\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Confiar en «no inventes»",
+   "text": "Una instrucción así no cambia el mecanismo. Sin pasajes y sin una frase para cuando falta el dato, el modelo sigue completando lo probable."
+  },
+  {
+   "title": "Mostrar citas sin verificarlas",
+   "text": "Una cita con el formato correcto puede apuntar a un pasaje que nunca se entregó. Si no se compara con lo leído, la cita inventada da más credibilidad al error."
+  },
+  {
+   "title": "Dar por probado el contenido",
+   "text": "Que la cita exista no prueba que el pasaje diga eso. Una frase con 45 días que cite P1 pasaría la verificación aunque P1 diga 30."
+  },
+  {
+   "title": "Castigar el «no lo encuentro»",
+   "text": "Si mides tu sistema solo por cuántas preguntas responde, lo empujas a adivinar. Cuenta las abstenciones correctas como aciertos."
+  },
+  {
+   "title": "Juzgar por el tono",
+   "text": "Una respuesta segura y bien escrita no es señal de verdad. La única señal útil es el pasaje que la respalda."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Una frase con una cita buena y una mala",
+   "text": "Agrega a la respuesta de citas.py la frase «La póliza es del 20 % del valor [P2] [P9].» y predice el resultado antes de correrlo. Debería quedar FUERA con P9 en la lista, porque basta una cita desconocida."
+  },
+  {
+   "title": "El límite de la verificación",
+   "text": "Cambia la primera frase a «El plazo de pago es de 45 días [P1].» y córrelo. Verás que pasa como OK aunque el dato es falso: el código comprueba que P1 se leyó, no lo que dice. Piensa cómo comprobarías que el número aparece en el texto de P1."
+  },
+  {
+   "title": "Escribe la respuesta correcta",
+   "text": "Con las instrucciones de la demo y solo P1 y P2, pregunta por la fecha de vencimiento del contrato. Antes de probarlo con un modelo, escribe tú la respuesta ideal: debería ser exactamente la frase acordada para cuando el dato no está."
+  }
+ ],
+ "image": {
+  "prompt": "A magnifying glass held over an answer page whose lines are tied by thin threads to a neat row of source cards; most threads are firmly anchored, while one confident line floats with a frayed loose thread that leads nowhere, gently highlighted in brick red. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Una lupa revisa una página cuyas líneas están atadas con hilos a fichas de fuente, salvo una línea con un hilo suelto que no lleva a ninguna parte."
  }
 }

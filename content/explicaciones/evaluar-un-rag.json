@@ -1,1 +1,118 @@
-{"id": "evaluar-un-rag", "intro": ["Un cambio en un sistema RAG puede mejorar unas respuestas y romper otras sin que nadie lo note. Probar dos preguntas a mano no basta para saberlo.", "En esta lección aprendes a armar un conjunto de preguntas con su respuesta y su fuente, a medir por separado la recuperación, la fidelidad y la cita, y a usar ese conjunto como prueba de regresión para saber, con números, si un cambio mejoró o empeoró tu sistema."], "sections": {"El problema": ["El equipo de Nortera Logística cambia el tamaño de los bloques de su base de conocimiento. Alguien prueba dos preguntas a mano, las respuestas se ven bien y el cambio sale. Una semana después, nadie encuentra el preaviso de los contratos de transporte.", "Nadie lo midió, así que nadie lo vio venir. Para evitarlo hace falta un conjunto de evaluación, saber qué medir en cada respuesta y correr ese conjunto como prueba de regresión antes de cada cambio."], "Conjunto de evaluación": ["Un conjunto de evaluación es una lista de preguntas reales, cada una con la respuesta que esperas y el documento de donde sale esa respuesta. Es el equivalente a las pruebas automáticas del software: sin ellas, cada cambio es una apuesta.", "En Nortera, la primera pregunta es cuántos días de vacaciones tiene un empleado al año; la respuesta esperada es 15 días hábiles y la fuente es la política de vacaciones. La segunda pide el total de la factura FE-20931. La tercera, el preaviso para terminar el contrato con Transportes Andinos. La fuente no es opcional: sin ella no sabes si el sistema acertó por la razón correcta.", "Las mejores preguntas salen de lo que la gente ya pregunta: el historial del chat, los correos a recursos humanos, los tiquetes de soporte. Incluye también preguntas difíciles a propósito, como códigos exactos o preguntas que cruzan dos documentos. Y, muy importante, preguntas cuya respuesta no está en la base: ahí lo correcto es decir que no se encontró, en lugar de inventar.", "No necesitas miles de preguntas para empezar: unas decenas de casos bien escogidos ya detectan los errores graves. Lo importante es que el conjunto sea fijo, con las mismas preguntas y respuestas cada vez que midas, y que lo revise alguien que conoce los documentos, porque una respuesta esperada mal escrita te hará perseguir errores que no existen."], "Qué medir": ["Una respuesta de un RAG puede fallar en tres lugares distintos, y conviene medir cada uno por separado, porque cada falla se arregla en una parte diferente del sistema. La primera medida es la recuperación: antes de mirar la respuesta, mira si el buscador trajo el pasaje correcto. La métrica más simple es recall@5, en cuántas preguntas apareció el documento fuente entre los cinco primeros resultados. Si la fuente no llegó, el modelo no tenía cómo responder bien.", "La segunda es la fidelidad: si la respuesta dice lo mismo que los pasajes recuperados, sin agregar nada. Una respuesta puede sonar perfecta y contener un dato que no está en ningún documento; eso es una alucinación, y es lo que más daña la confianza. Se revisa con una persona o con otro modelo que actúa como juez, afirmación por afirmación. La tercera es la cita: aunque la respuesta sea correcta, si la cita apunta al documento equivocado, quien verifica llega a otro lado y deja de confiar. Se mide fácil, porque la cita debe incluir el documento fuente anotado en el conjunto.", "Separar las tres medidas te dice dónde está el problema. Si falla la recuperación, revisa los bloques, la búsqueda o el umbral. Si recupera bien pero la respuesta inventa, el problema está en el prompt o en el modelo. Y si responde bien pero cita mal, revisa cómo se arman las citas."], "Regresión": ["Una prueba de regresión responde una sola pregunta: lo que funcionaba ayer, ¿sigue funcionando hoy? Cada cambio, por pequeño que parezca, se corre contra el mismo conjunto antes de salir a producción.", "El flujo es siempre el mismo. Propones un cambio, por ejemplo pasar los bloques de 300 a 800 palabras. Corres la evaluación con el sistema actual y con el nuevo, y comparas las tres medidas caso por caso. Si alguna empeora, el cambio vuelve a la mesa; si todas se mantienen o mejoran, sale.", "No te quedes solo con el promedio. Un cambio puede subir el promedio y, al mismo tiempo, romper justo la pregunta que tu equipo usa todos los días. Por eso el reporte debe listar qué casos pasaron de bien a mal."], "Demo": ["La demo mide la recuperación sobre la base de Nortera indexada con SQLite FTS5. El conjunto vive en un archivo «eval.jsonl», una línea por caso, con pregunta, respuesta y fuente. La función «buscar» convierte la pregunta en una consulta de palabras y devuelve los cinco títulos con mejor puntaje BM25. La evaluación son dos líneas: para cada caso se comprueba si la fuente esperada está entre los resultados y se cuentan los aciertos. Eso es el recall@5, un número que puedes repetir mañana con el mismo archivo y comparar.", "Una segunda función suma las otras dos medidas. Recibe un caso y la salida completa del sistema, con el texto, los documentos recuperados y las citas. Revisa si recuperó la fuente, si la citó, y hace una aproximación barata a la fidelidad: si el texto contiene la respuesta esperada. Para la fidelidad completa necesitas un juez, humano o modelo, pero esta prueba simple ya atrapa muchos errores.", "En el ejemplo, la respuesta es correcta y el sistema recuperó la política de vacaciones, pero citó la resolución. La revisión lo marca como cita incorrecta; a ojo, esa respuesta habría pasado como buena.", "La regresión compara bloques de 300 palabras con bloques de 800, con números ilustrativos. La recuperación y las citas suben, pero la respuesta empeora en un caso, y el reporte lo señala: el preaviso del contrato con Transportes Andinos, que en un bloque más largo quedó enterrado. Con eso decides con evidencia, no con intuición."], "En resumen": ["Un conjunto de evaluación son preguntas reales con su respuesta y su fuente esperadas. Mide por separado la recuperación, la fidelidad y la cita, porque cada falla se arregla en un lugar distinto. Y corre el mismo conjunto antes y después de cada cambio, revisando caso por caso."]}}
+{
+ "id": "evaluar-un-rag",
+ "intro": [
+  "Un cambio en un sistema RAG puede mejorar unas respuestas y romper otras sin que nadie lo note. Probar dos preguntas a mano no basta para saberlo.",
+  "En esta lección aprendes a armar un conjunto de preguntas con su respuesta y su fuente, a medir por separado la recuperación, la fidelidad y la cita, y a usar ese conjunto como prueba de regresión para saber, con números, si un cambio mejoró o empeoró tu sistema."
+ ],
+ "sections": {
+  "El problema": [
+   "El equipo de Nortera Logística cambia el tamaño de los bloques de su base de conocimiento. Alguien prueba dos preguntas a mano, las respuestas se ven bien y el cambio sale. Una semana después, nadie encuentra el preaviso de los contratos de transporte.",
+   "Nadie lo midió, así que nadie lo vio venir. Para evitarlo hace falta un conjunto de evaluación, saber qué medir en cada respuesta y correr ese conjunto como prueba de regresión antes de cada cambio."
+  ],
+  "Conjunto de evaluación": [
+   "Un conjunto de evaluación es una lista de preguntas reales, cada una con la respuesta que esperas y el documento de donde sale esa respuesta. Es el equivalente a las pruebas automáticas del software: sin ellas, cada cambio es una apuesta.",
+   "En Nortera, la primera pregunta es cuántos días de vacaciones tiene un empleado al año; la respuesta esperada es 15 días hábiles y la fuente es la política de vacaciones. La segunda pide el total de la factura FE-20931. La tercera, el preaviso para terminar el contrato con Transportes Andinos. La fuente no es opcional: sin ella no sabes si el sistema acertó por la razón correcta.",
+   "Las mejores preguntas salen de lo que la gente ya pregunta: el historial del chat, los correos a recursos humanos, los tiquetes de soporte. Incluye también preguntas difíciles a propósito, como códigos exactos o preguntas que cruzan dos documentos. Y, muy importante, preguntas cuya respuesta no está en la base: ahí lo correcto es decir que no se encontró, en lugar de inventar.",
+   "No necesitas miles de preguntas para empezar: unas decenas de casos bien escogidos ya detectan los errores graves. Lo importante es que el conjunto sea fijo, con las mismas preguntas y respuestas cada vez que midas, y que lo revise alguien que conoce los documentos, porque una respuesta esperada mal escrita te hará perseguir errores que no existen."
+  ],
+  "Qué medir": [
+   "Una respuesta de un RAG puede fallar en tres lugares distintos, y conviene medir cada uno por separado, porque cada falla se arregla en una parte diferente del sistema. La primera medida es la recuperación: antes de mirar la respuesta, mira si el buscador trajo el pasaje correcto. La métrica más simple es recall@5, en cuántas preguntas apareció el documento fuente entre los cinco primeros resultados. Si la fuente no llegó, el modelo no tenía cómo responder bien.",
+   "La segunda es la fidelidad: si la respuesta dice lo mismo que los pasajes recuperados, sin agregar nada. Una respuesta puede sonar perfecta y contener un dato que no está en ningún documento; eso es una alucinación, y es lo que más daña la confianza. Se revisa con una persona o con otro modelo que actúa como juez, afirmación por afirmación. La tercera es la cita: aunque la respuesta sea correcta, si la cita apunta al documento equivocado, quien verifica llega a otro lado y deja de confiar. Se mide fácil, porque la cita debe incluir el documento fuente anotado en el conjunto.",
+   "Separar las tres medidas te dice dónde está el problema. Si falla la recuperación, revisa los bloques, la búsqueda o el umbral. Si recupera bien pero la respuesta inventa, el problema está en el prompt o en el modelo. Y si responde bien pero cita mal, revisa cómo se arman las citas."
+  ],
+  "Regresión": [
+   "Una prueba de regresión responde una sola pregunta: lo que funcionaba ayer, ¿sigue funcionando hoy? Cada cambio, por pequeño que parezca, se corre contra el mismo conjunto antes de salir a producción.",
+   "El flujo es siempre el mismo. Propones un cambio, por ejemplo pasar los bloques de 300 a 800 palabras. Corres la evaluación con el sistema actual y con el nuevo, y comparas las tres medidas caso por caso. Si alguna empeora, el cambio vuelve a la mesa; si todas se mantienen o mejoran, sale.",
+   "No te quedes solo con el promedio. Un cambio puede subir el promedio y, al mismo tiempo, romper justo la pregunta que tu equipo usa todos los días. Por eso el reporte debe listar qué casos pasaron de bien a mal."
+  ],
+  "Demo": [
+   "La demo mide la recuperación sobre la base de Nortera indexada con SQLite FTS5. El conjunto vive en un archivo «eval.jsonl», una línea por caso, con pregunta, respuesta y fuente. La función «buscar» convierte la pregunta en una consulta de palabras y devuelve los cinco títulos con mejor puntaje BM25. La evaluación son dos líneas: para cada caso se comprueba si la fuente esperada está entre los resultados y se cuentan los aciertos. Eso es el recall@5, un número que puedes repetir mañana con el mismo archivo y comparar.",
+   "Una segunda función suma las otras dos medidas. Recibe un caso y la salida completa del sistema, con el texto, los documentos recuperados y las citas. Revisa si recuperó la fuente, si la citó, y hace una aproximación barata a la fidelidad: si el texto contiene la respuesta esperada. Para la fidelidad completa necesitas un juez, humano o modelo, pero esta prueba simple ya atrapa muchos errores.",
+   "En el ejemplo, la respuesta es correcta y el sistema recuperó la política de vacaciones, pero citó la resolución. La revisión lo marca como cita incorrecta; a ojo, esa respuesta habría pasado como buena.",
+   "La regresión compara bloques de 300 palabras con bloques de 800, con números ilustrativos. La recuperación y las citas suben, pero la respuesta empeora en un caso, y el reporte lo señala: el preaviso del contrato con Transportes Andinos, que en un bloque más largo quedó enterrado. Con eso decides con evidencia, no con intuición."
+  ],
+  "En resumen": [
+   "Un conjunto de evaluación son preguntas reales con su respuesta y su fuente esperadas. Mide por separado la recuperación, la fidelidad y la cita, porque cada falla se arregla en un lugar distinto. Y corre el mismo conjunto antes y después de cada cambio, revisando caso por caso."
+  ]
+ },
+ "deepen": {
+  "Conjunto de evaluación": [
+   "Mira por qué cada caso de la tabla prueba algo distinto. «¿Días de vacaciones al año?» es una pregunta en lenguaje natural que pone a prueba la búsqueda por significado. «¿Total de la factura FE-20931?» depende de un código exacto y castiga cualquier confusión con facturas de número parecido. «¿Preaviso con Transportes Andinos?» exige encontrar una cláusula concreta dentro de un contrato largo. Un conjunto que solo tuviera preguntas del primer tipo diría que el sistema funciona bien, y no avisaría cuando se rompen las otras dos.",
+   "Un formato práctico es una línea por caso en «eval.jsonl», con los campos pregunta, respuesta y fuente, y opcionalmente una etiqueta de tipo: exacta, sinónimo, cruza documentos, sin respuesta. La etiqueta permite ver los resultados por grupo. Si un cambio sube el total pero baja todas las preguntas sin respuesta, el sistema empezó a inventar, y eso se ve en el grupo aunque no se note en el promedio. Guardar el archivo junto al código hace que cada versión del sistema tenga su conjunto asociado."
+  ],
+  "Qué medir": [
+   "Recorre las tres medidas con el caso de las vacaciones. Recuperación: ¿la política de vacaciones está entre los 5 pasajes recuperados? Si no, el modelo solo puede adivinar. Fidelidad: si la respuesta dice 15 días hábiles y además agrega que se pueden acumular, ¿alguno de los pasajes dice eso? Si ninguno lo dice, es una alucinación aunque suene razonable. Cita: ¿la cita lleva a la política de vacaciones o a otro documento? Cada pregunta del conjunto produce tres respuestas de sí o no, y eso es lo que se cuenta.",
+   "Para la fidelidad, un juez puede ser una persona o un modelo, y conviene saber qué hace cada uno bien. Una persona que conoce los documentos es el juez más confiable, pero revisar decenas de respuestas en cada cambio cansa. Un modelo como juez escala mejor: recibe los pasajes y la respuesta, separa la respuesta en afirmaciones y marca cuáles están respaldadas. A cambio, también se equivoca. Una práctica razonable es revisar a mano una muestra de los veredictos del juez para saber cuánto confiar en él."
+  ],
+  "Regresión": [
+   "El caso de los bloques muestra por qué se compara caso por caso. Con bloques de 800 palabras, el contrato con Transportes Andinos queda en menos pedazos, así que es más fácil recuperarlo y la cita acierta más. Pero la cláusula del preaviso ahora comparte bloque con muchas otras cláusulas, y el modelo, al leer un bloque tan largo, ya no menciona los 30 días. El promedio sube y una respuesta que la gente usa empeora. El reporte que lista los casos que pasaron de bien a mal convierte esa contradicción en algo visible."
+  ],
+  "Demo": [
+   "Lee «revisar» como un ejemplo de por qué medir por separado. En el caso de ejemplo, «recupero» es verdadero y «menciona» también: el sistema trajo la política de vacaciones y el texto dice 15 días hábiles. Solo «cita_ok» es falso, porque la cita apunta a la Resolución 2024-117. Si se hubiera evaluado solo si la respuesta es correcta, este caso habría pasado. Con las tres medidas, el problema queda localizado: no es la búsqueda ni el modelo, es la forma en que se arman las citas.",
+   "La medida «menciona» tiene límites que conviene conocer. Busca la respuesta esperada como texto dentro de la respuesta del sistema, así que «15 días hábiles» no coincide con «quince días hábiles» ni con «15 días laborables», aunque sean correctas. Y a la inversa, una respuesta que diga «no son 15 días hábiles» la pasaría. Por eso es una aproximación barata, útil para detectar caídas grandes, que se complementa con un juez cuando la decisión importa."
+  ]
+ },
+ "diagrams": {
+  "Conjunto de evaluación": [
+   {
+    "title": "De dónde salen los casos del conjunto",
+    "caption": "Las fuentes reales y los casos difíciles se mezclan, y alguien que conoce los documentos los revisa antes de fijarlos.",
+    "mermaid": "flowchart LR\n  A[\"Historial del chat\"] --> D[\"Casos candidatos\"]\n  B[\"Correos a recursos humanos\"] --> D\n  C[\"Tiquetes de soporte\"] --> D\n  E[\"Casos difíciles a propósito<br/>códigos, sinónimos, sin respuesta\"] --> D\n  D --> F[\"Revisión por alguien<br/>que conoce los documentos\"]\n  F --> G[(\"eval.jsonl versionado\")]"
+   }
+  ],
+  "Qué medir": [
+   {
+    "title": "Diagnóstico según la medida que falla",
+    "caption": "Sigue el árbol desde arriba: la primera medida que falla indica dónde arreglar.",
+    "mermaid": "flowchart TD\n  A[\"Caso que falla\"] --> B{\"¿La fuente está<br/>en el top 5?\"}\n  B -->|\"no\"| C[\"Revisar bloques, búsqueda o umbral\"]\n  B -->|\"sí\"| D{\"¿La respuesta dice solo<br/>lo que dicen los pasajes?\"}\n  D -->|\"no\"| E[\"Revisar prompt o modelo\"]\n  D -->|\"sí\"| F{\"¿La cita apunta<br/>a la fuente?\"}\n  F -->|\"no\"| G[\"Revisar cómo se arman las citas\"]\n  F -->|\"sí\"| H[\"Revisar la respuesta esperada\"]"
+   }
+  ],
+  "Regresión": [
+   {
+    "title": "Una regresión en secuencia",
+    "caption": "El cambio solo sale si el reporte caso por caso no muestra nada que empeoró.",
+    "mermaid": "sequenceDiagram\n  participant D as Equipo\n  participant E as Evaluación\n  participant A as Sistema actual\n  participant N as Sistema nuevo\n  D->>E: propone bloques de 800 palabras\n  E->>A: correr eval.jsonl\n  E->>N: correr eval.jsonl\n  A-->>E: resultados por caso\n  N-->>E: resultados por caso\n  E-->>D: preaviso pasó de bien a mal\n  D->>D: el cambio vuelve a la mesa"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Probar a mano dos preguntas",
+   "text": "Que dos respuestas se vean bien no dice nada del resto. Sin un conjunto fijo, los errores aparecen cuando alguien los sufre."
+  },
+  {
+   "title": "Omitir la fuente esperada",
+   "text": "Sin la fuente anotada no se puede medir recuperación ni cita, y no sabes si el sistema acertó por la razón correcta."
+  },
+  {
+   "title": "Olvidar las preguntas sin respuesta",
+   "text": "Si todas las preguntas tienen respuesta, nunca se mide si el sistema inventa. Incluye casos donde lo correcto es decir que no se encontró."
+  },
+  {
+   "title": "Mirar solo el promedio",
+   "text": "Un promedio que sube puede esconder una pregunta clave que se rompió. Lista siempre los casos que pasaron de bien a mal."
+  },
+  {
+   "title": "Cambiar el conjunto entre mediciones",
+   "text": "Si las preguntas cambian entre el antes y el después, la diferencia ya no se debe al cambio del sistema. El conjunto se mantiene fijo y versionado."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Escribe diez casos",
+   "text": "Crea un «eval.jsonl» con 10 preguntas sobre documentos que conozcas: 3 con códigos exactos, 3 con sinónimos, 2 que crucen dos documentos y 2 sin respuesta. Para cada una anota respuesta y fuente. Notarás que escribir la respuesta esperada te obliga a releer el documento."
+  },
+  {
+   "title": "Rompe la cita a propósito",
+   "text": "Con la función «revisar», cambia la lista «citas» a la fuente correcta y vuelve a ejecutar. Luego quita la política de vacaciones de «recuperados». Observa qué campo cambia en cada caso y qué parte del sistema señalaría."
+  },
+  {
+   "title": "Compara dos configuraciones",
+   "text": "Ejecuta «evaluar.py» con k = 3 y con k = 10 en la función «buscar». Anota qué casos entran o salen entre una y otra. Verás que el recall sube con k mayor, y piensa qué costo tiene mandar más pasajes al modelo."
+  }
+ ],
+ "image": {
+  "prompt": "A calm laboratory bench with a row of identical small glass jars, each holding a folded note, being checked one by one by three different simple instruments: a magnifier, a balance scale and a thread that links each jar to a matching book on a shelf; two jars are softly highlighted as having changed. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Una fila de frascos con notas revisados uno a uno por una lupa, una balanza y un hilo que los une con libros de una estantería."
+ }
+}

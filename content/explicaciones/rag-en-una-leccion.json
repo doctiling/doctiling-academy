@@ -36,5 +36,85 @@
   "En resumen": [
    "Recuperar es buscar en tu base los bloques que responden, por significado y por palabras, con top-k y umbral. Aumentar es ponerlos en el contexto con identificadores e instrucciones claras. Generar es redactar solo desde esos pasajes, citando cada dato, y decir «no lo sé» cuando no alcanzan. Todo, sin reentrenar nada."
   ]
+ },
+ "deepen": {
+  "El problema": [
+   "La comparación entre reentrenar y RAG no es solo de costo. Cuando reentrenas, el dato queda disuelto en los parámetros junto con todo lo demás que el modelo aprendió, y no hay forma de señalar de qué documento salió. Además, un contrato que vence sigue dentro del modelo hasta el próximo reentrenamiento. Con RAG, el dato vive en un bloque concreto con su procedencia: se puede citar, actualizar o retirar. Para documentos que cambian y respuestas que alguien tiene que comprobar, esa diferencia decide."
+  ],
+  "Recuperar": [
+   "Mira por qué la pregunta del ejemplo necesita las dos búsquedas. «Penalidad por retraso» se parece en significado a la cláusula 7, que habla de entregas que se retrasan más de 48 horas, así que la búsqueda por embeddings la sube. Pero «CT-0412» es un código: para los embeddings se parece a cualquier otro código de contrato, mientras que la búsqueda por palabras lo encuentra exacto. Combinadas, queda arriba la cláusula correcta del contrato correcto, y no la cláusula de penalidades de otro contrato parecido.",
+   "Como todo depende de este paso, es el primero que se mide. Con un grupo de preguntas cuya respuesta sabes dónde está, revisa si el bloque correcto aparece entre los k recuperados. Si no aparece, ningún ajuste a las instrucciones lo va a arreglar: el problema está en cómo se partieron los documentos, en el modelo de embeddings o en el umbral."
+  ],
+  "Aumentar": [
+   "Cada parte del contexto tiene una función. La instrucción «responde SOLO con los pasajes» cierra la puerta a la memoria del modelo. Pedir el id entre corchetes, con el ejemplo [B7], le muestra el formato exacto que después se va a verificar. Poner el documento entre paréntesis, como (CT-0412), ayuda a no mezclar pasajes de contratos distintos. Y dejar la pregunta al final hace que sea lo último que lee el modelo antes de empezar a escribir.",
+   "Un caso límite frecuente es que dos pasajes se contradigan, por ejemplo una cláusula original y una modificación posterior. Si las instrucciones no dicen qué hacer, el modelo elige una, a veces la equivocada. Hay dos salidas razonables: incluir en cada pasaje su fecha o versión para que el modelo pueda preferir la más reciente, o pedirle que, si encuentra diferencias, muestre ambas con sus citas. En los dos casos la persona ve de dónde sale cada versión."
+  ],
+  "Generar": [
+   "La segunda afirmación de la respuesta, que la penalidad solo aplica si la entrega se retrasa más de 48 horas, muestra por qué importa citar cada dato. Una respuesta que dijera solo «la penalidad es del 5 %» sería correcta pero incompleta, y quien la lea podría cobrarla por un retraso de un día. Cuando cada dato lleva su cita, es fácil notar si falta una condición: basta abrir B7 y comparar lo que dice el pasaje con lo que dice la respuesta."
+  ],
+  "Ejemplo práctico": [
+   "Fíjate en el orden de la función «responder». La comprobación de pasajes vacíos va antes de armar el contexto y de llamar al modelo. Eso tiene tres efectos: no se gasta una llamada cuando no hay nada que leer, la respuesta llega antes y, sobre todo, el modelo nunca recibe una pregunta sin pasajes, que es justo la situación en la que inventa. El texto de esa respuesta lo escribe tu código, no el modelo, así que siempre es el mismo y siempre es honesto."
+  ]
+ },
+ "diagrams": {
+  "Recuperar": [
+   {
+    "title": "Recuperar con búsqueda híbrida",
+    "caption": "Sigue los dos caminos de búsqueda hasta el umbral: B31 se queda fuera aunque haya aparecido.",
+    "mermaid": "flowchart LR\nA[\"«¿Penalidad por retraso del CT-0412?»\"] --> B[\"Por significado<br/>embeddings\"]\nA --> C[\"Por palabras<br/>CT-0412 exacto\"]\nB --> D[\"Combinar resultados\"]\nC --> D\nD --> E[\"Top-k\"]\nE --> F{\"¿Supera el umbral?\"}\nF -->|\"sí\"| G[\"B7 y B9 llegan al modelo\"]\nF -->|\"no\"| H[\"B31 se descarta\"]"
+   }
+  ],
+  "Ejemplo práctico": [
+   {
+    "title": "Una pregunta que cruza dos pasajes",
+    "caption": "Observa que cada dato de la respuesta vuelve con el id del pasaje del que salió.",
+    "mermaid": "sequenceDiagram\nparticipant U as Usuario\nparticipant R as responder\nparticipant I as Índice\nparticipant M as Modelo\nU->>R: Un envío Bogotá–Cali llegó 3 días tarde. ¿Qué cobramos?\nR->>I: Buscar pasajes\nI-->>R: B7 y B9 sobre el umbral\nR->>R: Armar instrucciones, pasajes con id y pregunta\nR->>M: Contexto armado\nM-->>R: Penalidad del 5 % del flete citando B7 y tarifa de 455 COP por kg citando B9\nR-->>U: Respuesta con 2 citas"
+   },
+   {
+    "title": "Dónde falla un RAG",
+    "caption": "Usa este árbol para diagnosticar: la primera pregunta siempre es si el bloque correcto llegó.",
+    "mermaid": "flowchart TD\nA[\"Respuesta incorrecta\"] --> B{\"¿El bloque correcto<br/>estaba entre los recuperados?\"}\nB -->|\"no\"| C[\"Falla al recuperar<br/>mejores bloques, búsqueda híbrida\"]\nB -->|\"sí\"| D{\"¿Llegó con mucho ruido?\"}\nD -->|\"sí\"| E[\"Falla al aumentar<br/>umbral y menos pasajes\"]\nD -->|\"no\"| F[\"Falla al generar<br/>verificar las citas\"]"
+   }
+  ]
+ },
+ "pitfalls": [
+  {
+   "title": "Llamar al modelo sin pasajes",
+   "text": "Si no hay nada sobre el umbral y aun así se llama al modelo, se le pide responder de memoria, que es justo lo que RAG quería evitar."
+  },
+  {
+   "title": "Meter pasajes por si acaso",
+   "text": "Diez pasajes regulares cuestan más, tardan más y esconden el bueno entre el ruido. Pocos y buenos rinden más."
+  },
+  {
+   "title": "Olvidar el «no lo sé»",
+   "text": "Unas instrucciones que solo dicen qué hacer cuando hay respuesta empujan al modelo a rellenar cuando no la hay."
+  },
+  {
+   "title": "Buscar códigos solo por significado",
+   "text": "Un código como CT-0412 se pierde entre códigos parecidos si solo se busca por embeddings. Combina con búsqueda por palabras."
+  },
+  {
+   "title": "Culpar al modelo de un fallo de recuperación",
+   "text": "Si el pasaje correcto nunca llegó, cambiar de modelo o reescribir instrucciones no arregla nada. Mide primero qué se recuperó."
+  }
+ ],
+ "practice": [
+  {
+   "title": "Predice la abstención",
+   "text": "Llama a «armar_prompt» con la pregunta del almuerzo en el casino y los pasajes B7 y B9, e imprime el resultado. Antes de enviarlo a un modelo, escribe qué debería responder según las instrucciones; luego compruébalo con cualquier modelo local."
+  },
+  {
+   "title": "Reduce k a 1",
+   "text": "En «responder», cambia k=4 por k=1 y razona qué pasa con la pregunta del envío Bogotá–Cali. Deberías concluir que solo llega B7: la respuesta puede dar la penalidad, pero ya no tiene la tarifa por kilo para calcularla."
+  },
+  {
+   "title": "Agrega un documento sin reentrenar",
+   "text": "Suma a tu lista de bloques una modificación ficticia del CT-0412 con otra tarifa para Bogotá–Cali, indexa de nuevo y repite la pregunta. Observa que el modelo es el mismo y la respuesta cambia; piensa qué instrucción añadirías para que, si ve dos tarifas, muestre ambas con su cita."
+  }
+ ],
+ "image": {
+  "prompt": "A library where a small cart glides between tall shelves and lifts out just two marked index cards, then lays them open beside a slender mechanical pen writing a short answer, with fine threads linking each written line back to its card; the rest of the library rests in shadow. Editorial flat vector illustration, calm and precise, deep slate-navy background, muted sage green, warm sand and soft navy accents, small touches of brick red, subtle paper grain, generous negative space, 16:9. Absolutely no text, letters, numbers, logos or UI screenshots.",
+  "alt": "Un carrito saca dos fichas de una biblioteca y las deja junto a una pluma que escribe una respuesta, con hilos que unen cada línea a su ficha."
  }
 }
