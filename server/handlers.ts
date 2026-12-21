@@ -131,11 +131,13 @@ export async function handle(request: Request, config: ServerConfig): Promise<Re
     const now = config.now?.() ?? Date.now();
 
     // Spec 003 US4: anyone can verify a certificate; no session needed.
-    if (route === "/api/certificate-page" || route === "/api/certificate") {
+    // Vercel hands the rewritten function the ORIGINAL url (/certificados/<code>); local dev rewrites to the query.
+    const certPath = /^\/certificados\/([A-Za-z0-9]+)$/.exec(route);
+    if (certPath || route === "/api/certificate-page" || route === "/api/certificate") {
       if (method !== "GET") return fail(405, "método no permitido");
-      const code = new URL(request.url).searchParams.get("code") ?? "";
+      const code = certPath?.[1] ?? new URL(request.url).searchParams.get("code") ?? "";
       const cert = /^[A-Za-z0-9]{6,16}$/.test(code) ? await certificateByCode(c, code) : null;
-      if (route === "/api/certificate") return cert ? json({ certificate: cert }) : fail(404, "no existe");
+      if (!certPath && route === "/api/certificate") return cert ? json({ certificate: cert }) : fail(404, "no existe");
       return new Response(certificatePage(cert, new URL(request.url).origin), {
         status: cert ? 200 : 404,
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },

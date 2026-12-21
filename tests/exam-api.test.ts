@@ -159,6 +159,12 @@ describe("exam API (spec 003)", () => {
     expect(page.text).toContain('content="noindex"');
     expect(page.text).toContain(`/img/certificado/${P}.jpg`);
     expect((await s.call("GET", "/api/certificate-page?code=ZZZZZZZZZZ")).status).toBe(404);
+    // In Vercel the rewritten function sees the original path.
+    const direct = await s.call("GET", `/certificados/${c.code}`);
+    expect(direct.status).toBe(200);
+    expect(direct.text).toContain("Verificado por Doctiling Academy");
+    const none = await s.call("GET", "/certificados/ZZZZZZZZZZ");
+    expect([none.status, none.text.includes("Este certificado no existe")]).toEqual([404, true]);
 
     await s.signIn();
     await s.call("DELETE", "/api/account");
