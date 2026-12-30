@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { LEGAL_UPDATED } from "./legalVersion";
 
 /** Spec 002: minimal Google sign-in. The session is an HttpOnly cookie set by `/api/session`. */
 export interface User { id: string; email: string; name: string }
@@ -63,11 +64,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signedIn = useCallback((u: User) => { setUser(u); setStatus("ready"); return u; }, []);
   const signInWithGoogle = useCallback(
-    (credential: string) => api<{ user: User }>("/api/session", { method: "POST", body: JSON.stringify({ credential }) }).then((r) => signedIn(r.user)),
+    (credential: string) => api<{ user: User }>("/api/session", { method: "POST", body: JSON.stringify({ credential, terms: LEGAL_UPDATED }) }).then((r) => signedIn(r.user)),
     [signedIn],
   );
   const signInDev = useCallback(
-    () => api<{ user: User }>("/api/session", { method: "POST", body: JSON.stringify({ dev: true }) }).then((r) => signedIn(r.user)),
+    () => api<{ user: User }>("/api/session", { method: "POST", body: JSON.stringify({ dev: true, terms: LEGAL_UPDATED }) }).then((r) => signedIn(r.user)),
     [signedIn],
   );
   const signOut = useCallback(async () => { await api("/api/session", { method: "DELETE" }); setUser(null); }, []);

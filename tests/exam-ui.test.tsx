@@ -40,6 +40,7 @@ describe("final exam and certificate (spec 003)", () => {
     const block = await screen.findByTestId("exam-block");
     await waitFor(() => expect(block).toHaveTextContent("faltan 2 lecciones"));
     expect(within(block).queryByRole("link", { name: "Presentar el examen final" })).toBeNull();
+    expect(block).toHaveTextContent("El examen se basa en las lecciones escritas");
   });
 
   it("signed out, the block asks to sign in", async () => {

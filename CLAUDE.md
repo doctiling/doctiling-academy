@@ -26,6 +26,9 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
   `content/examenes-ejemplo.json`. The browser never receives answers. Certificates are public at
   `/certificados/<código>` (a function: `vercel.json` rewrite → `api/certificate-page.ts`, `noindex`), printable to PDF,
   with «Agregar a LinkedIn». Lessons are marked only after watching the tutorial (≥ 90 %).
+- **Reading metrics**: page views from Vercel Web Analytics (cookie-less); how far lessons are read from our own
+  anonymous counters (`/api/events` → Turso `lesson_events`: day, lesson, event, n — no user, no IP), events listed in
+  `src/analytics.ts`. Report: `npm run lectura [días]` (uses the owner's `turso` CLI session).
 - **Deploy**: Vercel, only when the owner says so (skill `desplegar`). Local check first: `npm run build && npm run preview`.
 - **Gate (BLOCKING)**: `npm run gate` — content · typecheck · build + prerender · tests (+ the harness signals).
 - **Agent harness**: [raalzate/agent-harness](https://github.com/raalzate/agent-harness) — this repo's harness in
@@ -45,6 +48,7 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
 | `server/` · `api/` | the `/api/*` handler (session, progress, account) on libSQL/Turso; Vercel entry points |
 | `server/exams.ts` · `server/certificate-page.ts` | exam draw/grade/time/retry + certificates (spec 003); the public certificate page |
 | `src/pages/ExamPage.tsx` · `src/pages/MyCertificates.tsx` · `src/components/ExamBlock.tsx` | exam, result, issuing; my certificates; the block on each pathway page |
+| `src/legal.ts` · `src/pages/LegalPage.tsx` | `/terminos` and `/privacidad` (with cookies): they state what this site stores and loads — change them with any change to data, cookies or third parties, and bump `src/legalVersion.ts`: sign-in stores the accepted version and date in Turso `legal_acceptances` |
 | `src/seo.ts` | title, description, canonical, OG, JSON-LD per route |
 | `src/pages/` · `src/components/` | Home, PathwayPage (map + badge), LessonPage (player + chapters/transcript, written lesson, live demo steps, quiz), NotFound |
 | `content/lecciones/<id>.json` · `src/lessonExtra.ts` | per-lesson written version, chapters and transcripts, built from the published videos by `node scripts/import-lecciones.mjs` (reads `../marketing/piezas/videos/academia`); loaded per lesson, embedded in its pre-rendered page |

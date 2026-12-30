@@ -1,7 +1,9 @@
+import { Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth";
 import { FREE_LESSONS_PER_PATHWAY } from "../progress";
 import { pathwayOf } from "../content";
+import { privacy, terms } from "../legal";
 
 interface GoogleId {
   initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: "popup" }) => void;
@@ -106,7 +108,11 @@ export function SignInDialog() {
           {error && <p role="alert" className="text-sm text-alert">{error} Lo que llevas sigue guardado en este navegador.</p>}
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-4 text-xs text-muted-ink">
+        <p className="mt-6 text-xs text-muted-ink">
+          Al entrar aceptas los <Link to={terms.path} target="_blank" className="underline underline-offset-2 hover:text-ink">Términos y condiciones</Link> y
+          autorizas el tratamiento de tus datos según la <Link to={privacy.path} target="_blank" className="underline underline-offset-2 hover:text-ink">política de privacidad</Link>.
+        </p>
+        <div className="mt-3 flex items-center justify-between gap-4 text-xs text-muted-ink">
           <span>Guardamos tu nombre, correo, las lecciones que completas y, si presentas el examen final, tus respuestas y tu certificado. Nada más.</span>
           <button type="button" onClick={closeSignIn} className="shrink-0 text-sm hover:text-ink">Ahora no</button>
         </div>

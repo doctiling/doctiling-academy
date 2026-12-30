@@ -604,7 +604,7 @@
     {
      "type": "mermaid",
      "title": "Tres tamaños de bloque",
-     "caption": "Compara los tres caminos: solo el del medio se encuentra y además responde.",
+     "caption": "Compara los tres caminos: solo el último, una idea completa, se encuentra y además responde.",
      "code": "flowchart LR\nA[\"Bloque muy grande<br/>10 páginas\"] -->|\"el vector promedia\"| B[\"Se diluye<br/>la cita apunta a todo\"]\nC[\"Bloque muy pequeño<br/>«paga una penalidad del 5 %»\"] -->|\"falta quién y cuándo\"| D[\"Se encuentra<br/>pero no responde\"]\nE[\"Una idea completa<br/>la cláusula 7 entera\"] -->|\"con algo de solapamiento\"| F[\"Se encuentra<br/>y responde\"]"
     }
    ],

@@ -1,4 +1,5 @@
 import { getLesson, getPathway, lessonsOf, pathwayOf, site, LEVEL_LABEL } from "./content";
+import { getLegal } from "./legal";
 import { getLessonExtra } from "./lessonExtra";
 
 export interface Meta {
@@ -104,6 +105,10 @@ export function metaFor(pathname: string): Meta {
       description: "Examen final de la ruta y certificado de finalización.",
       canonical: abs(path), ogType: "website", jsonLd: [], status: 200, noindex: true,
     };
+  }
+  const legal = getLegal(path);
+  if (legal) {
+    return { title: `${legal.title} · ${site.name}`, description: legal.description, canonical: abs(path), ogType: "website", jsonLd: [], status: 200 };
   }
   if (path === "/mis-certificados") {
     return { title: `Mis certificados · ${site.name}`, description: site.description, canonical: abs(path), ogType: "website", jsonLd: [], status: 200, noindex: true };

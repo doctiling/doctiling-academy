@@ -1,3 +1,4 @@
+import { LEGAL_UPDATED } from "../src/legalVersion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -78,6 +79,8 @@ describe("signed in (spec 002 US2)", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guarda tu avance" })).toBeNull());
     await waitFor(() => expect(done).toEqual(new Set([a.id, b.id, c.id])));
     expect(calls.find((x) => x.method === "POST" && x.path === "/api/progress")).toBeTruthy();
+    // The dialog's legal notice is what the person accepts: its version travels with the sign-in.
+    expect(calls.find((x) => x.method === "POST" && x.path === "/api/session")?.body).toMatchObject({ terms: LEGAL_UPDATED });
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect((await screen.findAllByRole("button", { name: /Completada/ }))[0]).toBeInTheDocument();
   });

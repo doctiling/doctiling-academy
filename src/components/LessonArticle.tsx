@@ -1,12 +1,16 @@
-import { clock, type Block, type LessonExtra } from "../lessonExtra";
-import { Mermaid } from "./Mermaid";
+import { type Block, type LessonExtra } from "../lessonExtra";
+import { useEffect } from "react";
+import { Mermaid, preloadMermaid } from "./Mermaid";
+import { mermaidToText } from "../mermaidText";
+import { ClipPeek, type Peek } from "./ClipPeek";
 
 export const slug = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** The lesson in writing: what the tutorial shows on screen — definitions, lists, comparisons, tables, the code
  *  and its real output — section by section, each with a link to that moment of the video. */
-export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (t: number) => void }) {
+export function LessonArticle({ extra, onSeek, peek }: { extra: LessonExtra; onSeek: (t: number) => void; peek?: Peek }) {
+  useEffect(() => { preloadMermaid(); }, []);
   return (
     <section className="mt-12" aria-labelledby="leccion-escrita">
       <h2 id="leccion-escrita" className="font-display text-2xl font-semibold">La lección, por escrito</h2>
@@ -29,7 +33,7 @@ export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (
         <div key={s.title} className="mt-10 scroll-mt-36" id={slug(s.title)}>
           <div className="flex items-baseline justify-between gap-4">
             <h3 className="font-display text-xl font-semibold">{s.title}</h3>
-            <SeekLink t={s.t} onSeek={onSeek} />
+            <ClipPeek t={s.t} onSeek={onSeek} peek={peek} />
           </div>
           {s.intro && <p className="mt-2 text-lg leading-relaxed text-muted-ink">{s.intro}</p>}
           {s.text.map((p, i) => <p key={i} className="mt-4 leading-relaxed">{p}</p>)}
@@ -69,7 +73,7 @@ export function LessonArticle({ extra, onSeek }: { extra: LessonExtra; onSeek: (
 }
 
 /** The live demo (the annex), step by step, each step linked to its moment. */
-export function DemoSteps({ extra, onSeek }: { extra: LessonExtra; onSeek: (t: number) => void }) {
+export function DemoSteps({ extra, onSeek, peek }: { extra: LessonExtra; onSeek: (t: number) => void; peek?: Peek }) {
   if (!extra.demoSteps.length) return null;
   return (
     <section className="mt-12" aria-labelledby="demo-pasos">
@@ -82,7 +86,7 @@ export function DemoSteps({ extra, onSeek }: { extra: LessonExtra; onSeek: (t: n
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="font-semibold">{s.title}</p>
-                <SeekLink t={s.t} onSeek={onSeek} />
+                <ClipPeek t={s.t} onSeek={onSeek} peek={peek} />
               </div>
               <p className="mt-1 text-muted-ink">{s.text}</p>
             </div>
@@ -90,14 +94,6 @@ export function DemoSteps({ extra, onSeek }: { extra: LessonExtra; onSeek: (t: n
         ))}
       </ol>
     </section>
-  );
-}
-
-function SeekLink({ t, onSeek }: { t: number; onSeek: (t: number) => void }) {
-  return (
-    <button type="button" onClick={() => onSeek(t)} className="shrink-0 text-sm tabular-nums text-primary hover:underline" aria-label={`Ver en el video desde ${clock(t)}`}>
-      ▶ {clock(t)}
-    </button>
   );
 }
 
@@ -175,7 +171,7 @@ function BlockView({ b }: { b: Block }) {
         <figure className="rounded-xl border border-line bg-card/40 p-5">
           <figcaption className="font-semibold">{b.title}</figcaption>
           <div className="mt-4">
-            <Mermaid code={b.code} title={b.title} fallback={<pre className="overflow-x-auto whitespace-pre-wrap text-sm text-muted-ink">{b.code}</pre>} />
+            <Mermaid code={b.code} title={b.title} fallback={<DiagramLines code={b.code} />} />
           </div>
           {b.caption && <p className="mt-3 text-sm text-muted-ink">{b.caption}</p>}
         </figure>
@@ -232,5 +228,16 @@ function DiagramText({ b }: { b: Extract<Block, { type: "diagram" }> }) {
         </ol>
       )}
     </>
+  );
+}
+
+/** The diagram as readable steps: shown until the drawing is ready, if it cannot be drawn, and to search engines. */
+function DiagramLines({ code }: { code: string }) {
+  return (
+    <ol className="mt-1 grid gap-1.5 text-sm text-muted-ink" data-testid="diagram-text">
+      {mermaidToText(code).map((line, i) => (
+        <li key={i} className="rounded-lg border border-line/60 px-3 py-2">{line}</li>
+      ))}
+    </ol>
   );
 }

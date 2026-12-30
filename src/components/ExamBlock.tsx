@@ -71,7 +71,7 @@ export function ExamBlock({ pathway }: { pathway: Pathway }) {
         <p className="mt-1 text-muted-ink">Puedes volver a presentarlo desde el {whenText(st.nextAttemptAt)}. Mientras tanto, repasa:</p>
         <ul className="mt-2 flex flex-wrap gap-2 text-sm">
           {st.last?.review.map((id) => (
-            <li key={id}><Link to={`/lecciones/${id}`} className="inline-block rounded-full border border-line px-3 py-1 hover:border-primary">{getLesson(id)?.title ?? id}</Link></li>
+            <li key={id}><Link to={`/lecciones/${id}#leccion-escrita`} className="inline-block rounded-full border border-line px-3 py-1 hover:border-primary">{getLesson(id)?.title ?? id}</Link></li>
           ))}
         </ul>
       </>
@@ -92,6 +92,7 @@ export function ExamBlock({ pathway }: { pathway: Pathway }) {
       <p className="text-xs font-medium uppercase tracking-wider text-primary">Examen final y certificado</p>
       <h2 id="examen-final" className="mt-1 font-display text-2xl font-semibold">Certifica lo que aprendiste</h2>
       <div className="mt-3">{body}</div>
+      <p className="mt-4 text-sm text-muted-ink">📖 El examen se basa en las <b className="text-ink">lecciones escritas</b> de la ruta: los ejemplos, las tablas y los errores comunes que explica cada una.</p>
     </section>
   );
 }

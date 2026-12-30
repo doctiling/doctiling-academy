@@ -94,3 +94,24 @@ describe("moving to another lesson", () => {
     expect(readDone().has(b.id)).toBe(false);
   });
 });
+
+describe("anonymous reading counters (client)", () => {
+  it("a lesson view, the «read» button, a tab and the watched tutorial are counted once each", async () => {
+    const { resetTracked } = await import("../src/analytics");
+    resetTracked();
+    const events: { lesson: string; event: string }[] = [];
+    vi.stubGlobal("fetch", async (path: string, init: RequestInit = {}) => {
+      if (path === "/api/events") events.push(JSON.parse(String(init.body)));
+      return new Response("{}", { status: path === "/api/events" ? 204 : 404 });
+    });
+    const { lessonsOf, pathways } = await import("../src/content");
+    const l = lessonsOf(pathways[0])[0];
+    renderAt(`/lecciones/${l.id}`);
+    await userEvent.click(screen.getByRole("tab", { name: "Resumen y repaso" }));
+    await userEvent.click(screen.getByRole("button", { name: /Leer la lección · \d+ min/ }));
+    await userEvent.click(screen.getByRole("tab", { name: "Resumen y repaso" }));
+    await watchTutorial();
+    await waitFor(() => expect(events.map((e) => e.event).sort()).toEqual(["boton_leer", "pestana_resumen", "tutorial_visto", "vista"]));
+    expect(events.every((e) => e.lesson === l.id)).toBe(true);
+  });
+});

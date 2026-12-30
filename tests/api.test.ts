@@ -8,6 +8,8 @@ import { productionConfig, type ServerConfig } from "../server/config";
 import { verifyGoogleIdToken } from "../server/google";
 import { handle } from "../server/handlers";
 import { academy } from "../src/content";
+import { LEGAL_UPDATED } from "../src/legalVersion";
+import { db } from "../server/db";
 
 const dir = mkdtempSync(join(tmpdir(), "academy-api-"));
 let n = 0;
@@ -78,9 +80,31 @@ describe("API (spec 002)", () => {
 
   it("Google: a rejected token is 401 and creates no account; a valid one signs in as google:<sub>", async () => {
     const bad = client(config({ verifyGoogle: async () => { throw new Error("aud"); } }));
-    expect((await bad("POST", "/api/session", { credential: "x" })).status).toBe(401);
+    expect((await bad("POST", "/api/session", { credential: "x", terms: LEGAL_UPDATED })).status).toBe(401);
     const good = client(config({ verifyGoogle: async () => ({ sub: "123", email: "a@b.co", name: "Ana" }) }));
-    expect((await good("POST", "/api/session", { credential: "x" })).body.user).toEqual({ id: "google:123", email: "a@b.co", name: "Ana" });
+    expect((await good("POST", "/api/session", { credential: "x", terms: LEGAL_UPDATED })).body.user).toEqual({ id: "google:123", email: "a@b.co", name: "Ana" });
+  });
+
+  it("Google sign-in needs the accepted terms and stores version and first date; deleting the account removes them", async () => {
+    let now = 1000;
+    const cfg = config({ now: () => now, verifyGoogle: async () => ({ sub: "9", email: "a@b.co", name: "Ana" }) });
+    const call = client(cfg);
+    const rows = async () => (await (await db(cfg.dbUrl)).execute("SELECT user_id, version, accepted_at FROM legal_acceptances ORDER BY version")).rows
+      .map((r) => [r.user_id, r.version, r.accepted_at]);
+    for (const terms of [undefined, "x", "2999-01-01"]) {
+      const res = await call("POST", "/api/session", { credential: "x", terms });
+      expect(res.status).toBe(400);
+      expect(res.setCookie).toBeNull();
+    }
+    expect((await (await db(cfg.dbUrl)).execute("SELECT id FROM users")).rows).toHaveLength(0);
+    await call("POST", "/api/session", { credential: "x", terms: "2026-01-01" });
+    now = 2000;
+    await call("POST", "/api/session", { credential: "x", terms: LEGAL_UPDATED });
+    now = 3000;
+    await call("POST", "/api/session", { credential: "x", terms: LEGAL_UPDATED });
+    expect(await rows()).toEqual([["google:9", "2026-01-01", 1000], ["google:9", LEGAL_UPDATED, 2000]]);
+    await call("DELETE", "/api/account");
+    expect(await rows()).toEqual([]);
   });
 
   it("mutations from another origin are refused", async () => {

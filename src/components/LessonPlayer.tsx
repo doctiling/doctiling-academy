@@ -89,7 +89,7 @@ export function usePlayer(videoId: string | null, demoVideoId: string | null | u
 }
 
 /** The stage: the video as large as the window allows, on a dark band; the live demo is offered when the tutorial ends. */
-export function PlayerStage({ player, title, req, onRequest }: { player: Player; title: string; req: PlayRequest; onRequest: (w: Which, t: number) => void }) {
+export function PlayerStage({ player, title, req, onRequest, onRead }: { player: Player; title: string; req: PlayRequest; onRequest: (w: Which, t: number) => void; onRead?: () => void }) {
   const { which, vid, src, playing, frame, listen } = player;
   const label = which === "demo" ? `${title} · demo en vivo` : title;
   return (
@@ -122,7 +122,7 @@ export function PlayerStage({ player, title, req, onRequest }: { player: Player;
           </button>
         )}
         {player.ended && which === "tutorial" && player.ids.demo && (
-          <UpNext onGo={() => onRequest("demo", 0)} onCancel={player.dismissEnded} thumb={player.ids.demo} />
+          <UpNext onGo={() => onRequest("demo", 0)} onCancel={player.dismissEnded} onRead={onRead && (() => { player.dismissEnded(); onRead(); })} thumb={player.ids.demo} />
         )}
       </div>
     </div>
@@ -134,7 +134,7 @@ type SideTab = "contenido" | "capitulos" | "transcripcion";
 /** The side panel: the pathway's lessons (with the current one's two videos), and the chapters and transcript of
  *  whatever is playing — clickable, the current line highlighted. */
 export function LessonSidebar({
-  pathway, lesson, extra, player, isDone, onToggle, onRequest,
+  pathway, lesson, extra, player, isDone, onToggle, onRequest, onRead, readMinutes,
 }: {
   pathway: Pathway;
   lesson: Lesson;
@@ -143,6 +143,9 @@ export function LessonSidebar({
   isDone: (id: string) => boolean;
   onToggle: (id: string) => void;
   onRequest: (w: Which, t: number) => void;
+  /** Opens the written lesson (shown as the last step of the current lesson). */
+  onRead?: () => void;
+  readMinutes?: number;
 }) {
   const [tab, setTab] = useState<SideTab>("contenido");
   const track = extra?.[player.which];
@@ -220,6 +223,14 @@ export function LessonSidebar({
                                 </button>
                               </li>
                             ))}
+                            {onRead && (
+                              <li>
+                                <button type="button" onClick={onRead} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted-ink hover:text-ink">
+                                  <span className="w-4 text-xs">📖</span>
+                                  Lección escrita{readMinutes ? ` · ${readMinutes} min de lectura` : ""}
+                                </button>
+                              </li>
+                            )}
                           </ol>
                         )}
                       </li>
@@ -278,7 +289,7 @@ function Lines({ items, now, onPick, label, dense }: { items: { t: number; text:
   );
 }
 
-function UpNext({ onGo, onCancel, thumb }: { onGo: () => void; onCancel: () => void; thumb: string }) {
+function UpNext({ onGo, onCancel, onRead, thumb }: { onGo: () => void; onCancel: () => void; onRead?: () => void; thumb: string }) {
   const [left, setLeft] = useState(NEXT_SECONDS);
   useEffect(() => {
     if (left <= 0) { onGo(); return; }
@@ -297,6 +308,11 @@ function UpNext({ onGo, onCancel, thumb }: { onGo: () => void; onCancel: () => v
           <button type="button" onClick={onGo} className="rounded-full bg-primary px-5 py-2 font-medium text-primary-ink">Ver la demo</button>
           <button type="button" onClick={onCancel} className="rounded-full border border-line px-5 py-2 text-muted-ink hover:text-ink">Cancelar</button>
         </div>
+        {onRead && (
+          <button type="button" onClick={onRead} className="mt-4 text-sm text-primary underline underline-offset-4">
+            📖 O lee la lección escrita: ejemplos, diagramas y errores comunes
+          </button>
+        )}
       </div>
     </div>
   );

@@ -36,6 +36,7 @@ function setup() {
   };
   return {
     call,
+    dbUrl: cfg.dbUrl,
     tick: (ms: number) => { clock += ms; },
     signIn: () => call("POST", "/api/session", { dev: true }),
     finishPathway: () => call("POST", "/api/progress", { done: LESSONS }),
@@ -179,5 +180,23 @@ describe("exam API (spec 003)", () => {
     expect([q.get("issueYear"), q.get("issueMonth"), q.get("certId")]).toEqual(["2026", "12", "ABCDEFGH23"]);
     expect(q.get("certUrl")).toContain("/certificados/ABCDEFGH23");
     expect(certificatePage(null, "https://x")).toContain("no existe");
+  });
+});
+
+describe("anonymous reading counters", () => {
+  it("counts known lesson events per day; rejects unknown ones; stores nothing personal", async () => {
+    const s = setup();
+    const lesson = LESSONS[0];
+    expect((await s.call("POST", "/api/events", { lesson, event: "vista" })).status).toBe(204);
+    expect((await s.call("POST", "/api/events", { lesson, event: "vista" })).status).toBe(204);
+    expect((await s.call("POST", "/api/events", { lesson, event: "escrita_final" })).status).toBe(204);
+    expect((await s.call("POST", "/api/events", { lesson: "no-existe", event: "vista" })).status).toBe(400);
+    expect((await s.call("POST", "/api/events", { lesson, event: "<script>" })).status).toBe(400);
+    expect((await s.call("GET", "/api/events")).status).toBe(405);
+    const { db } = await import("../server/db");
+    const c = await db(s.dbUrl);
+    const r = await c.execute("SELECT * FROM lesson_events ORDER BY event");
+    expect(r.columns).toEqual(["day", "lesson_id", "event", "n"]);
+    expect(r.rows.map((x) => [x.lesson_id, x.event, Number(x.n)])).toEqual([[lesson, "escrita_final", 1], [lesson, "vista", 2]]);
   });
 });

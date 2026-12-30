@@ -88,7 +88,7 @@ export function ExamPage() {
   return frame(
     <div className="rounded-2xl border border-line bg-card p-6">
       <ul className="grid gap-2 text-muted-ink">
-        <li>• <b className="text-ink">{st.size} preguntas</b> de opción múltiple sobre las lecciones de la ruta.</li>
+        <li>• <b className="text-ink">{st.size} preguntas</b> de opción múltiple sobre las lecciones de la ruta: lo que explican sus <b className="text-ink">lecciones escritas</b>.</li>
         <li>• <b className="text-ink">{st.minutes} minutos</b>. Al acabarse el tiempo se corrige lo que respondiste.</li>
         <li>• Apruebas con <b className="text-ink">{st.passPercent} %</b>. Si no, puedes reintentar a las 24 horas.</li>
         <li>• Puedes volver atrás y cambiar respuestas antes de entregar. Si recargas, retomas el mismo intento.</li>
@@ -207,10 +207,10 @@ function Result({ r, st, pathwayId }: { r: ExamResult; st: ExamStatus; pathwayId
         <p className="mt-2 text-muted-ink">Necesitas {st.passPercent} % para aprobar. {st.nextAttemptAt ? `Puedes reintentar desde el ${whenText(st.nextAttemptAt)}.` : ""}</p>
         {r.review.length > 0 && (
           <>
-            <p className="mt-5 font-medium">Repasa estas lecciones:</p>
+            <p className="mt-5 font-medium">Repasa la lección escrita de:</p>
             <ul className="mt-2 flex flex-wrap gap-2 text-sm">
               {r.review.map((id) => (
-                <li key={id}><Link to={`/lecciones/${id}`} className="inline-block rounded-full border border-line px-3 py-1 hover:border-primary">{getLesson(id)?.title ?? id}</Link></li>
+                <li key={id}><Link to={`/lecciones/${id}#leccion-escrita`} className="inline-block rounded-full border border-line px-3 py-1 hover:border-primary">{getLesson(id)?.title ?? id}</Link></li>
               ))}
             </ul>
           </>

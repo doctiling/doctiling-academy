@@ -41,6 +41,26 @@ function load() {
   return ready;
 }
 
+/** Starts loading mermaid ahead of time (when a written lesson is on screen), so diagrams draw sooner. */
+export function preloadMermaid() {
+  if (typeof window !== "undefined") void load().catch(() => { ready = null; });
+}
+
+// mermaid.render is not safe to run twice at once: diagrams draw one after another.
+let queue: Promise<unknown> = Promise.resolve();
+function draw(code: string): Promise<string> {
+  const job = queue.then(async () => {
+    const m = await load();
+    try {
+      return (await m.render(`mmd-${++seq}`, code)).svg;
+    } catch {
+      return (await m.render(`mmd-${++seq}`, code)).svg; // one retry: a transient failure is not a broken diagram
+    }
+  });
+  queue = job.catch(() => {});
+  return job;
+}
+
 /** A mermaid diagram drawn in the browser. The pre-rendered page (and anyone without JavaScript) gets `fallback`,
  *  readable text with the same content; the SVG replaces it once it is drawn. */
 export function Mermaid({ code, title, fallback }: { code: string; title: string; fallback: ReactNode }) {
@@ -53,14 +73,13 @@ export function Mermaid({ code, title, fallback }: { code: string; title: string
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      load()
-        .then((m) => m.render(`mmd-${++seq}`, code))
-        .then(({ svg }) => { if (live) setSvg(svg); })
-        .catch(() => { /* keep the text version */ });
+      draw(code)
+        .then((svg) => { if (live) setSvg(svg); })
+        .catch((e) => console.error("[academy] no se pudo dibujar el diagrama", title, e)); // the text version stays
     }, { rootMargin: "400px" });
     io.observe(el);
     return () => { live = false; io.disconnect(); };
-  }, [code]);
+  }, [code, title]);
   return (
     <div ref={box}>
       {svg ? (

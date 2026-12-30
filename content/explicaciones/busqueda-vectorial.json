@@ -53,7 +53,7 @@
   "Top-k y umbral": [
    {
     "title": "Top-k con umbral",
-    "caption": "Mira la salida de la derecha: si nada supera el umbral, la respuesta honesta sale sin llamar al modelo.",
+    "caption": "Mira la salida del «no»: si nada supera el umbral, la respuesta honesta sale sin llamar al modelo.",
     "mermaid": "flowchart TD\nA[\"Pregunta convertida en vector\"] --> B[\"Ordenar bloques por similitud\"]\nB --> C[\"Quedarse con los k primeros\"]\nC --> D{\"¿Alguno supera el umbral?\"}\nD -->|\"sí\"| E[\"Enviar solo esos al modelo\"]\nD -->|\"no\"| F[\"Responder «no lo encontré»\"]"
    }
   ],

@@ -1,7 +1,9 @@
 import raw from "../content/academy.json" with { type: "json" };
 import type { ServerConfig } from "./config.js";
-import { addDone, db, deleteUser, getUser, listDone, removeDone, upsertUser } from "./db.js";
+import { acceptLegal, addDone, countEvent, db, deleteUser, getUser, listDone, removeDone, upsertUser } from "./db.js";
 import { verifyGoogleIdToken } from "./google.js";
+import { EVENTS } from "../src/analytics.js";
+import { LEGAL_UPDATED } from "../src/legalVersion.js";
 import sample from "../content/examenes-ejemplo.json" with { type: "json" };
 import { certificatePage } from "./certificate-page.js";
 import {
@@ -54,6 +56,11 @@ function cleanAnswers(a: Attempt, raw: unknown): Record<string, number> {
   return out;
 }
 
+/** The version the sign-in dialog showed: a tab opened before an update may send an older one, never a future one. */
+function acceptedVersion(raw: unknown): string | null {
+  return typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw) && raw <= LEGAL_UPDATED ? raw : null;
+}
+
 /** Mutations must come from our own pages (cookies are SameSite=Lax; this closes the rest). */
 function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
@@ -83,6 +90,7 @@ export async function handle(request: Request, config: ServerConfig): Promise<Re
       }
       if (method === "POST") {
         const b = await body(request);
+        const terms = acceptedVersion(b.terms);
         let user;
         if (b.dev === true) {
           if (!config.devLogin) return fail(404, "no existe");
@@ -90,6 +98,7 @@ export async function handle(request: Request, config: ServerConfig): Promise<Re
         } else {
           if (!config.googleClientId) return fail(503, "login con Google sin configurar");
           if (typeof b.credential !== "string") return fail(400, "falta credential");
+          if (!terms) return fail(400, "falta aceptar los términos");
           try {
             const g = await (config.verifyGoogle ?? verifyGoogleIdToken)(b.credential, config.googleClientId);
             user = { id: `google:${g.sub}`, email: g.email, name: g.name };
@@ -98,6 +107,7 @@ export async function handle(request: Request, config: ServerConfig): Promise<Re
           }
         }
         await upsertUser(c, user);
+        if (terms) await acceptLegal(c, user.id, terms, config.now?.() ?? Date.now());
         const token = await signSession(user.id, config.sessionSecret);
         return json({ user }, 200, { "set-cookie": sessionCookie(token, config.secureCookie) });
       }
@@ -129,6 +139,18 @@ export async function handle(request: Request, config: ServerConfig): Promise<Re
     }
 
     const now = config.now?.() ?? Date.now();
+
+    // Anonymous reading counters (no session, nothing personal): only known lessons and events.
+    if (route === "/api/events") {
+      if (method !== "POST") return fail(405, "método no permitido");
+      const b = await body(request);
+      const lesson = String(b.lesson ?? "");
+      const event = String(b.event ?? "");
+      if (!LESSON_IDS.has(lesson) || !(EVENTS as readonly string[]).includes(event)) return fail(400, "evento desconocido");
+      await countEvent(c, new Date(now).toISOString().slice(0, 10), lesson, event);
+      return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+    }
+
 
     // Spec 003 US4: anyone can verify a certificate; no session needed.
     // Vercel hands the rewritten function the ORIGINAL url (/certificados/<code>); local dev rewrites to the query.

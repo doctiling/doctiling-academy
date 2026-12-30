@@ -22,3 +22,33 @@ describe("lesson diagrams (mermaid)", () => {
     await expect(mermaid.parse(code)).resolves.toBeTruthy();
   });
 });
+
+describe("diagrams as text (fallback and what search engines read)", () => {
+  it("every diagram turns into readable lines, with no mermaid syntax left", async () => {
+    const { mermaidToText } = await import("../src/mermaidText");
+    const bad: string[] = [];
+    let n = 0;
+    for (const l of academy.lessons) {
+      for (const s of getLessonExtra(l.id)!.article) for (const b of s.blocks) {
+        const code = b.type === "mermaid" ? b.code : b.type === "diagram" ? b.mermaid : null;
+        if (!code) continue;
+        n++;
+        const lines = mermaidToText(code);
+        const txt = lines.join("\n");
+        if (!lines.length || /-->|->>|<br|\|"|\["|"\]|\(\[|\]\)|:::|flowchart|sequenceDiagram|participant /.test(txt)) bad.push(`${l.id} «${(b as { title?: string }).title}»:\n${txt}`);
+      }
+    }
+    expect(n).toBeGreaterThan(100);
+    expect(bad).toEqual([]);
+  });
+
+  it("reads a flowchart and a sequence the way a person would", async () => {
+    const { mermaidToText } = await import("../src/mermaidText");
+    expect(mermaidToText('flowchart LR\nA["Bloque muy grande<br/>10 páginas"] -->|"el vector promedia"| B["Se diluye"]')).toEqual([
+      "Bloque muy grande — 10 páginas → el vector promedia → Se diluye",
+    ]);
+    expect(mermaidToText("sequenceDiagram\nparticipant U as Usuario\nparticipant A as Agente\nU->>A: pregunta\nNote over A: busca\nA-->>U: responde")).toEqual([
+      "Usuario → Agente: pregunta", "Nota: busca", "Agente → Usuario: responde",
+    ]);
+  });
+});
