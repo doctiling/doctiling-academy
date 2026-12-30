@@ -48,6 +48,7 @@ Spec: doctiling-workspace `specs/academy/` (PRD + plan + tasks).
 | `server/` · `api/` | the `/api/*` handler (session, progress, account) on libSQL/Turso; Vercel entry points |
 | `server/exams.ts` · `server/certificate-page.ts` | exam draw/grade/time/retry + certificates (spec 003); the public certificate page |
 | `src/pages/ExamPage.tsx` · `src/pages/MyCertificates.tsx` · `src/components/ExamBlock.tsx` | exam, result, issuing; my certificates; the block on each pathway page |
+| `src/legal.ts` · `src/pages/LegalPage.tsx` | `/terminos` and `/privacidad` (with cookies): they state what this site stores and loads — change them with any change to data, cookies or third parties, and bump `src/legalVersion.ts`: sign-in stores the accepted version and date in Turso `legal_acceptances` |
 | `src/seo.ts` | title, description, canonical, OG, JSON-LD per route |
 | `src/pages/` · `src/components/` | Home, PathwayPage (map + badge), LessonPage (player + chapters/transcript, written lesson, live demo steps, quiz), NotFound |
 | `content/lecciones/<id>.json` · `src/lessonExtra.ts` | per-lesson written version, chapters and transcripts, built from the published videos by `node scripts/import-lecciones.mjs` (reads `../marketing/piezas/videos/academia`); loaded per lesson, embedded in its pre-rendered page |

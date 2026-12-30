@@ -16,6 +16,13 @@ const SCHEMA = [
      done_at INTEGER NOT NULL,
      PRIMARY KEY (user_id, lesson_id)
    )`,
+  // Proof of authorization (Ley 1581): which version of the legal texts each account accepted, and when first.
+  `CREATE TABLE IF NOT EXISTS legal_acceptances (
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     version TEXT NOT NULL,
+     accepted_at INTEGER NOT NULL,
+     PRIMARY KEY (user_id, version)
+   )`,
   ...EXAM_SCHEMA,
   // Anonymous reading counters: no user, no IP — day, lesson, event, how many.
   `CREATE TABLE IF NOT EXISTS lesson_events (
@@ -46,6 +53,14 @@ export async function upsertUser(c: Client, u: User): Promise<void> {
     sql: `INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET email = excluded.email, name = excluded.name`,
     args: [u.id, u.email, u.name, Date.now()],
+  });
+}
+
+/** Signing in again with the same version keeps the first date. */
+export async function acceptLegal(c: Client, userId: string, version: string, at: number): Promise<void> {
+  await c.execute({
+    sql: "INSERT INTO legal_acceptances (user_id, version, accepted_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+    args: [userId, version, at],
   });
 }
 
@@ -80,6 +95,7 @@ export async function deleteUser(c: Client, userId: string): Promise<void> {
   await c.batch(
     [
       { sql: "DELETE FROM progress WHERE user_id = ?", args: [userId] },
+      { sql: "DELETE FROM legal_acceptances WHERE user_id = ?", args: [userId] },
       { sql: "DELETE FROM exam_attempts WHERE user_id = ?", args: [userId] },
       { sql: "DELETE FROM certificates WHERE user_id = ?", args: [userId] },
       { sql: "DELETE FROM users WHERE id = ?", args: [userId] },

@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router";
 import type { ReactNode } from "react";
+import { Footer } from "./Footer";
 import { Logo } from "./Logo";
 import { UserMenu } from "./UserMenu";
 import { pathways, productLink, site } from "../content";
@@ -43,21 +44,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="contenido" className="flex-1">{children}</main>
-      <footer className="border-t border-line/60">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted-ink md:flex-row md:items-center">
-          <div className="flex items-center gap-2.5">
-            <Logo size={20} />
-            <span>{site.name} · aprende IA con ejemplos reales de Doctiling.</span>
-          </div>
-          <div className="flex gap-5 md:ml-auto">
-            {site.youtube && <a className="hover:text-ink" href={site.youtube} rel="noopener" target="_blank">YouTube</a>}
-            <a className="hover:text-ink" href={productLink("footer", "nav")}>doctiling.app</a>
-          </div>
-        </div>
-        <p className="mx-auto max-w-6xl px-5 pb-8 text-xs text-muted-ink">
-          Contamos visitas de forma anónima, sin cookies ni datos personales, para saber qué partes de las lecciones se usan.
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

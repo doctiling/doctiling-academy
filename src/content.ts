@@ -105,5 +105,5 @@ export function appRoutes(): string[] {
 
 /** Every route of the site, in sitemap order (prerender + tests). */
 export function allRoutes(): string[] {
-  return ["/", ...pathways.map((p) => `/rutas/${p.id}`), ...pathways.flatMap((p) => lessonsOf(p).map((l) => `/lecciones/${l.id}`))];
+  return ["/", ...pathways.map((p) => `/rutas/${p.id}`), ...pathways.flatMap((p) => lessonsOf(p).map((l) => `/lecciones/${l.id}`)), "/terminos", "/privacidad"];
 }
